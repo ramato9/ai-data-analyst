@@ -15,15 +15,19 @@ def add(ws: Workspace, turn_id: str, step_id: str) -> None:
     step = next((s for t in ws.chat() if t["id"] == turn_id for s in t["steps"] if s["id"] == step_id), None)
     if not step or not step["ok"] or step["tool"] not in ("create_chart", "run_sql"):
         raise DataError("This result can't be saved to the dashboard.")
+    keep(ws, step_id, step["tool"], step["args"], step["view"])
+
+
+def keep(ws: Workspace, step_id: str, tool: str, args: dict, view: dict, wide: bool = False) -> None:
     with ws.board_lock:
         cards = ws.board()
         if any(c["step"] == step_id for c in cards):
             return
         if len(cards) >= MAX_CARDS:
             raise DataError(f"A dashboard holds up to {MAX_CARDS} cards. Remove one first.")
-        title = step["args"].get("title") or step["args"].get("purpose") or "Result"
-        cards.append({"id": uuid.uuid4().hex[:8], "step": step_id, "tool": step["tool"], "args": step["args"],
-                      "title": title[:120], "wide": False, "view": step["view"], "error": ""})
+        title = args.get("title") or args.get("purpose") or "Result"
+        cards.append({"id": uuid.uuid4().hex[:8], "step": step_id, "tool": tool, "args": args,
+                      "title": title[:120], "wide": wide, "view": view, "error": ""})
         ws.save_board(cards)
 
 

@@ -17,7 +17,7 @@ export function full(v, unit) {
   const digits = Number.isInteger(v) ? 0 : /^[$€£]$/.test(unit) ? 2 : a >= 100 ? 1 : a >= 1 ? 2 : 4;
   return withUnit(v.toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: /^[$€£]$/.test(unit) && digits ? 2 : 0 }), unit);
 }
-function short(v, unit, top = Math.abs(v)) {
+export function short(v, unit, top = Math.abs(v)) {
   const [div, suffix] = top >= 1e9 ? [1e9, 'B'] : top >= 1e6 ? [1e6, 'M'] : top >= 1e4 ? [1e3, 'K'] : [1, ''];
   const n = v / div;
   const text = n.toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) >= 100 ? 0 : Math.abs(n) >= 1 ? 1 : 3 }) + (v ? suffix : '');
@@ -34,6 +34,12 @@ function dateLabel(value, spanDays) {
   if (spanDays > 90) return `${mon} ${d.getUTCFullYear()}`;
   if (spanDays > 2) return `${d.getUTCDate()} ${mon}`;
   return `${d.getUTCDate()} ${mon} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+}
+// A date as a person would write it, at the size of the step it stands for.
+export function moment(value, grain) {
+  const d = new Date(toTime(value));
+  if (grain === 'year') return String(d.getUTCFullYear());
+  return d.toLocaleDateString('en-GB', { ...(grain === 'month' ? {} : { day: 'numeric' }), month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 function ticks(lo, hi, count) {
   const step0 = (hi - lo || Math.abs(hi) || 1) / Math.max(1, count);
@@ -95,6 +101,7 @@ function bar(x, y, w, h, dir) {
   return `M${x} ${y}h${w}v${h}h${-w}z`;
 }
 
+let fades = 0;
 function draw(c, data, W) {
   const { xs, times, series } = data;
   const parts = [], hits = [];
@@ -114,8 +121,8 @@ function draw(c, data, W) {
   if (lo === hi) { lo -= 1; hi += 1; }
 
   if (isH) {
-    const thick = series.length > 1 ? Math.max(8, Math.min(16, 44 / series.length)) : 20;
-    const band = thick * series.length + 2 * (series.length - 1) + 12;
+    const thick = series.length > 1 ? Math.max(8, Math.min(16, 44 / series.length)) : 22;
+    const band = thick * series.length + 2 * (series.length - 1) + 14;
     const left = Math.min(W * 0.38, Math.max(...xs.map((_, i) => measure(xName(i)))) + 12);
     const labels = series.length === 1;
     const room = labels ? Math.max(...all.map((v) => measure(short(v, c.unit), true))) + 10 : 8;
@@ -125,14 +132,14 @@ function draw(c, data, W) {
     const X = (v) => left + ((v - a) / (b - a)) * (W - left - room - (lo < 0 && labels ? room : 0)) + (lo < 0 && labels ? room : 0);
     if (!labels) ts.forEach((t) => { P(`<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${H - 24}" stroke="var(--grid)"/><text x="${X(t)}" y="${H - 6}" text-anchor="middle">${esc(short(t, c.unit, Math.max(Math.abs(a), b)))}</text>`); });
     xs.forEach((_, i) => {
-      const y0 = i * band + 6;
-      P(`<text x="${left - 10}" y="${y0 + (band - 12) / 2}" dy=".35em" text-anchor="end">${esc(clip(xName(i), left - 12))}</text>`);
+      const y0 = i * band + 7;
+      P(`<text x="${left - 10}" y="${y0 + (band - 14) / 2}" dy=".35em" text-anchor="end">${esc(clip(xName(i), left - 12))}</text>`);
       P(`<g class="mark" data-i="${i}">`);
       series.forEach((s, k) => {
         const v = s.values[i];
         if (v === null) return;
         const y = y0 + k * (thick + 2);
-        P(`<path d="${bar(Math.min(X(0), X(v)), y, Math.max(1, Math.abs(X(v) - X(0))), thick, v < 0 ? 'left' : 'right')}" fill="${color(k)}"/>`);
+        P(`<path class="bh" style="--i:${i}" d="${bar(Math.min(X(0), X(v)), y, Math.max(1, Math.abs(X(v) - X(0))), thick, v < 0 ? 'left' : 'right')}" fill="${color(k)}"/>`);
         if (labels) P(`<text class="val" x="${X(v) + (v < 0 ? -6 : 6)}" y="${y + thick / 2}" dy=".35em" text-anchor="${v < 0 ? 'end' : 'start'}">${esc(short(v, c.unit))}</text>`);
       });
       P('</g>');
@@ -169,7 +176,7 @@ function draw(c, data, W) {
   if (isBar) {
     const band = plotW / xs.length;
     const k = stacked ? 1 : series.length;
-    const w = Math.max(1.5, Math.min(24, (band * 0.76 - 2 * (k - 1)) / k));
+    const w = Math.max(1.5, Math.min(34, (band * 0.66 - 2 * (k - 1)) / k));
     const labelW = Math.max(...xs.map((_, i) => measure(xName(i))));
     const every = times ? Math.max(1, Math.ceil((labelW + 12) / band)) : 1;
     const showValues = k === 1 && !stacked && xs.length <= 14 && Math.max(...all.map((v) => measure(short(v, c.unit), true))) < band - 2;
@@ -189,14 +196,14 @@ function draw(c, data, W) {
           if (v > 0) up = to; else down = to;
           const yTop = Y(Math.max(from, to)), h = Math.abs(Y(from) - Y(to));
           const gap = from !== 0 && h > 3 ? 2 : 0;
-          P(`<path d="${bar(mid - w / 2, yTop, w, h - gap, n === lastUp ? 'up' : '')}" fill="${color(n)}"/>`);
+          P(`<path class="bv" style="--i:${i}" d="${bar(mid - w / 2, yTop, w, h - gap, n === lastUp ? 'up' : '')}" fill="${color(n)}"/>`);
         });
       } else {
         const total = k * w + 2 * (k - 1);
         series.forEach((s, n) => {
           const v = s.values[i];
           if (v === null) return;
-          P(`<path d="${bar(mid - total / 2 + n * (w + 2), Math.min(Y(v), Y(0)), w, Math.max(1, Math.abs(Y(v) - Y(0))), v < 0 ? 'down' : 'up')}" fill="${color(n)}"/>`);
+          P(`<path class="bv" style="--i:${i}" d="${bar(mid - total / 2 + n * (w + 2), Math.min(Y(v), Y(0)), w, Math.max(1, Math.abs(Y(v) - Y(0))), v < 0 ? 'down' : 'up')}" fill="${color(n)}"/>`);
           if (showValues) P(`<text class="val" x="${mid}" y="${v < 0 ? Y(v) + 14 : Y(v) - 6}" text-anchor="middle">${esc(short(v, c.unit))}</text>`);
         });
       }
@@ -230,8 +237,11 @@ function draw(c, data, W) {
       d += seg; area += seg; open = true;
     });
     close(s.values.length - 1);
-    if (c.type === 'area') P(`<path d="${area}" fill="${color(k)}" fill-opacity=".1"/>`);
-    P(`<path d="${d}" fill="none" stroke="${color(k)}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`);
+    if (c.type === 'area') {
+      const id = `fade${++fades}`;
+      P(`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color(k)}" stop-opacity="${series.length > 1 ? 0.12 : 0.26}"/><stop offset="1" stop-color="${color(k)}" stop-opacity="0.02"/></linearGradient><path class="ar" d="${area}" fill="url(#${id})"/>`);
+    }
+    P(`<path class="ln" pathLength="1" d="${d}" fill="none" stroke="${color(k)}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`);
     // A lone point between two gaps draws no line, so give it a dot.
     s.values.forEach((v, i) => { if (v !== null && (s.values[i - 1] ?? null) === null && (s.values[i + 1] ?? null) === null) P(`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${color(k)}"/>`); });
   });
@@ -240,7 +250,8 @@ function draw(c, data, W) {
 
 /* ---------- the card ---------- */
 const tip = () => document.getElementById('tip');
-function showTip(e, title, items) {
+export const hideTip = () => { tip().hidden = true; };
+export function showTip(e, title, items) {
   const t = tip();
   t.innerHTML = `<b>${esc(title)}</b>` + items.map(([c, n, v]) => `<div>${c ? `<i style="background:${c}"></i>` : ''}<span>${esc(n)}</span><em>${esc(v)}</em></div>`).join('');
   t.hidden = false;
@@ -249,9 +260,10 @@ function showTip(e, title, items) {
   t.style.top = Math.max(8, Math.min(innerHeight - r.height - 8, e.clientY - r.height - 12)) + 'px';
 }
 
-export function chartCard(c, extra = '') {
+export function chartCard(c, extra = '', { onPick, picked } = {}) {
   const el = document.createElement('figure');
-  el.className = 'chart';
+  el.className = `chart draw${onPick ? ' pickable' : ''}`;
+  setTimeout(() => el.classList.remove('draw'), 1600); // drawn once: a resize must not play it again
   const data = shape(c);
   const labels = names(c, data);
   el.innerHTML = `<div class="chart-head"><h3>${esc(c.title)}</h3><div class="chart-tools">
@@ -269,6 +281,7 @@ export function chartCard(c, extra = '') {
     width = w;
     geo = draw(c, data, w);
     plot.innerHTML = `<svg xmlns="${SVG}" viewBox="0 0 ${w} ${geo.H}" height="${geo.H}" role="img" aria-label="${esc(c.title)}. Use Show as table for the values.">${geo.body}</svg>`;
+    if (picked !== undefined) data.xs.forEach((x, i) => plot.querySelector(`.mark[data-i="${i}"]`)?.classList.toggle('faded', String(x) !== picked));
   };
   new ResizeObserver(render).observe(plot);
 
@@ -308,6 +321,8 @@ export function chartCard(c, extra = '') {
   });
 
   el.addEventListener('click', async (e) => {
+    const hit = onPick && e.target.closest?.('.hit[data-i]');
+    if (hit) { clear(); return onPick(data.xs[hit.dataset.i]); }
     const b = e.target.closest('[data-do]');
     if (!b) return;
     const file = c.title.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60) || 'chart';

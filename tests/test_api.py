@@ -1,3 +1,4 @@
+import asyncio
 import json
 import threading
 
@@ -35,6 +36,22 @@ def test_upload_ask_and_reload(client, monkeypatch):
     assert saved["chat"][0]["answer"] == "Milan leads with 340." and not saved["busy"]
     assert client.get(f"/api/workspaces/{wid}/tables/a").json()["preview"]["rows"][0][0] == "Rome"
     assert client.delete(f"/api/workspaces/{wid}").json()["ok"] and client.get(f"/api/workspaces/{wid}").status_code == 404
+
+
+def test_stop_while_finding_the_model(client, monkeypatch):
+    from tests.test_agent import Script
+    wid = client.post("/api/workspaces", json={"name": "Early"}).json()["id"]
+    client.post(f"/api/workspaces/{wid}/files", files=[("files", ("a.csv", b"n\n1\n2\n"))])
+
+    async def slow():
+        await asyncio.sleep(0.6)
+        return {"provider": "ollama", "model": "script"}
+    monkeypatch.setattr(main, "model_status", slow)
+    monkeypatch.setattr(main, "make_chat", lambda *a: Script(Reply("There are 2 rows.")))
+    threading.Timer(0.2, lambda: main.stops[wid].set()).start()
+    client.post(f"/api/workspaces/{wid}/ask", json={"question": "How many?"})
+    w = client.get(f"/api/workspaces/{wid}").json()
+    assert w["chat"][0]["status"] == "stopped" and not w["busy"] and wid not in main.stops
 
 
 def test_stop_during_query(client, monkeypatch):

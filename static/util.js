@@ -8,8 +8,8 @@ const PATHS = {
   check: 'm5 12.5 4.5 4.5L19 7.5', alert: 'M12 8v5M12 16.5h.01M12 3 2.5 20h19z', loop: 'M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1', down: 'M12 4v11M7 11l5 5 5-5M5 20h14', image: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01',
   upload: 'M12 16V5M7 9l5-5 5 5M5 20h14', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5',
-  moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', pin: 'M4 5h7v6H4zM13 5h7v14h-7zM4 13h7v6H4z', share: 'M12 15V4M8 7.5 12 3.5l4 4M6 11H5v9h14v-9h-1', mail: 'M3.5 6h17v12.5h-17zM4 6.5l8 6.5 8-6.5',
-  chat: 'M4 5h16v11H11l-4.5 4V16H4z', swap: 'M4 8h15l-4-4M20 16H5l4 4', formula: 'M17 5H7l6 7-6 7h10', broom: 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', pin: 'M8.5 4h7l-1 6.5 3 3h-11l3-3zM12 13.5V20', share: 'M12 15V4M8 7.5 12 3.5l4 4M6 11H5v9h14v-9h-1', mail: 'M3.5 6h17v12.5h-17zM4 6.5l8 6.5 8-6.5',
+  chat: 'M4 5h16v11H11l-4.5 4V16H4z', swap: 'M4 8h15l-4-4M20 16H5l4 4', rise: 'M4 17l6-6 4 4 6-8M14 7h6v6', fall: 'M4 7l6 6 4-4 6 8M14 17h6v-6', peak: 'M3 19 9 9l4 6 3-5 5 9z', share_of: 'M12 3v9l7.5 4.5M12 3a9 9 0 1 0 7.5 13.5A9 9 0 0 0 12 3z', gauge: 'M4 5h7v5H4zM13 5h7v9h-7zM4 12h7v7H4zM13 16h7v3h-7z', search: 'M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM16 16l4.5 4.5', spark: 'M12 3.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z', expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', formula: 'M17 5H7l6 7-6 7h10', broom: 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4',
 };
 export const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 

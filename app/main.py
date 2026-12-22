@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from . import agent, dashboard, exports, share
 from .llm import CLAUDE_MODELS, ClaudeChat, OllamaChat, claude_ready, ollama_models
 from .samples import sample_store
+from .overview import Overview
 from .suggest import suggestions
 from .workspace import MAX_UPLOAD_BYTES, ROOT, DataError, Store, Workspace, quote
 
@@ -223,7 +224,14 @@ def clear_chat(wid: str):
     return detail(ws)
 
 
-# ---------------------------------------------------------------- dashboard
+# ---------------------------------------------------------------- overview and dashboard
+@app.get("/api/workspaces/{wid}/overview")
+def get_overview(wid: str, measure: str = "", split: str = "", period: str = "", dim: str = "", value: str = ""):
+    page = Overview(workspace(wid)).build(measure, split, period, dim, value)
+    page["cards"] = [{k: v for k, v in c.items() if k not in ("args", "view")} for c in page["cards"]]
+    return page
+
+
 @app.get("/api/workspaces/{wid}/dashboard")
 def get_dashboard(wid: str, saved: bool = False):
     ws = workspace(wid)
@@ -233,7 +241,15 @@ def get_dashboard(wid: str, saved: bool = False):
 @app.post("/api/workspaces/{wid}/dashboard")
 def add_card(wid: str, body: dict = Body(...)):
     ws = workspace(wid)
-    dashboard.add(ws, str(body.get("turn", "")), str(body.get("step", "")))
+    step = str(body.get("step", ""))
+    if isinstance(state := body.get("overview"), dict):  # built again here, so the browser never sends SQL to run
+        page = Overview(ws).build(**{k: str(state.get(k) or "") for k in ("measure", "split", "period", "dim", "value")})
+        card = next((c for c in page["cards"] if c["step"] == step), None)
+        if not card:
+            raise DataError("The data has changed. Open the overview again and retry.")
+        dashboard.keep(ws, step, "create_chart", card["args"], card["view"], card["wide"])
+    else:
+        dashboard.add(ws, str(body.get("turn", "")), step)
     return {c["step"]: c["id"] for c in ws.board()}
 
 
@@ -285,7 +301,7 @@ def make_chat(provider: str, model: str, messages: list[dict]):
 
 
 @app.post("/api/workspaces/{wid}/ask")
-async def ask(wid: str, body: dict = Body(...)):
+async def ask(wid: str, request: Request, body: dict = Body(...)):
     ws = idle(workspace(wid))
     question = str(body.get("question", "")).strip()
     if not question:
@@ -295,6 +311,7 @@ async def ask(wid: str, body: dict = Body(...)):
     if not ws.tables:
         raise DataError("Add some data first.")
     ws.busy = True  # claimed before the first await, so two requests cannot both pass
+    cancel = stops[wid] = threading.Event()  # finding the model can take a while, and Stop must already work then
     try:
         choice = await model_status()
         if not choice["provider"]:
@@ -302,14 +319,20 @@ async def ask(wid: str, body: dict = Body(...)):
         turns = ws.chat()
         turn = agent.new_turn(question, choice["model"])
         chat = await asyncio.to_thread(make_chat, choice["provider"], choice["model"], agent.build_messages(ws, turns, question))
+        if await request.is_disconnected():
+            cancel.set()
     except BaseException:
         ws.busy = False
+        stops.pop(wid, None)
         raise
-    cancel = stops[wid] = threading.Event()
     queue: asyncio.Queue = asyncio.Queue()
 
     async def work():
         try:
+            if cancel.is_set():
+                turn["status"] = "stopped"
+                queue.put_nowait({"type": "done", "turn": turn})
+                return
             async for event in agent.run(ws, chat, turn, cancel):
                 queue.put_nowait(event)
         except asyncio.CancelledError:

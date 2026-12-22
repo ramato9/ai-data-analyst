@@ -2,9 +2,11 @@
 
 Upload a file or connect a database, ask a question in plain words, and get an answer with the SQL, Python and charts behind it. Click any underlined figure to see the step it came from.
 
-![Asking a question, opening its source, and building a dashboard](docs/demo.gif)
+![The automatic overview, a filter, an answer with its source, and a dashboard](docs/demo.gif)
 
-*A real run with the free local model (qwen3:8b). The waiting time is cut: each answer took one to two minutes on a computer without a graphics card.*
+*The answers are real, from the free local model (qwen3:8b). Each took one to two minutes on a computer without a graphics card.*
+
+![The automatic overview](docs/overview.png)
 
 ![An answer with its chart](docs/answer.png)
 
@@ -12,6 +14,7 @@ Upload a file or connect a database, ask a question in plain words, and get an a
 
 ## What it can do
 
+- **See an overview at once.** Headline numbers, trends, breakdowns and a daily calendar are built from the data in seconds, without a model. Click a bar or a slice to filter the page, or ask why something changed.
 - **Ask in plain words.** The analyst writes the SQL or Python, runs it, and explains the result.
 - **Keep a dashboard.** Pin any chart or query result. Swap in a newer file and the whole dashboard updates.
 - **Read** CSV, Excel, Parquet, JSON, SQLite, DuckDB, Power BI (`.pbix`) and Tableau (`.twbx`, `.tdsx`, `.hyper`) files, or connect to PostgreSQL and MySQL.
@@ -53,6 +56,7 @@ question -> agent (plans, picks tools) -> run_sql | run_python | create_chart
 | `app/workspace.py` | Loads data into DuckDB, column profiles, read-only queries |
 | `app/sandbox.py`, `app/py_harness.py` | Runs the model's Python in a separate, restricted process |
 | `app/main.py` | Web API, with answers streamed as they are made |
+| `app/overview.py` | Builds the overview: picks the measures, links the tables, writes the queries |
 | `app/dashboard.py` | Saved cards, re-run on the current data |
 | `app/exports.py`, `app/bi_export.py` | Office, PDF and data files; Power BI and Tableau files |
 | `app/bi_import.py` | Reads tables and formulas out of Power BI and Tableau files |

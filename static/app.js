@@ -2,9 +2,10 @@ import { esc, icon, num, plural, duration, grid, toCsv, download, highlight, mar
 import { chartCard } from './charts.js';
 import { openExport } from './export.js';
 import { isMetrics, metrics } from './report.js';
+import { overviewView, skeleton } from './overview.js';
 
 const $ = (s, root = document) => root.querySelector(s);
-const S = { spaces: [], ws: null, status: null, live: null, open: new Set(), adding: '', view: 'chat', cards: null };
+const S = { spaces: [], ws: null, status: null, live: null, open: new Set(), adding: '', view: 'chat', cards: null, ov: {} };
 const main = $('#main'), sidebar = $('#sidebar'), dialog = $('#dialog'), fileInput = $('#file');
 
 /* ---------- server ---------- */
@@ -48,7 +49,8 @@ function drawSidebar() {
   const top = $('.side-scroll', sidebar)?.scrollTop ?? 0;
   sidebar.innerHTML = `<div class="brand"><img src="/static/icon.svg" alt="">AI Data Analyst</div>
     <div class="side-scroll">
-      <button class="row" data-act="new">${icon('plus')}<span class="grow">New dataset</span></button>
+      <button class="row new" data-act="new">${icon('plus')}<span class="grow">New dataset</span></button>
+      <button class="row find" data-act="find">${icon('search')}<span class="grow">Find anything</span><kbd>Ctrl K</kbd></button>
       ${S.spaces.length ? `<div class="side-head">Datasets</div>` : ''}
       ${S.spaces.map((w) => `<div class="ws"><button class="row ${w.id === S.ws?.id ? 'on' : ''}" data-ws="${w.id}" ${w.id === S.ws?.id ? 'aria-current="page"' : ''}>${icon('db')}<span class="grow">${esc(w.name)}</span></button>
         <button class="more" data-more="${w.id}" aria-label="Options for ${esc(w.name)}">${icon('more')}</button></div>`).join('')}
@@ -65,40 +67,55 @@ const closeNav = () => { $('#app').classList.remove('open'); $('#scrim').hidden 
 
 /* ---------- main area ---------- */
 const topBar = (title, extra = '') => `<header class="top"><button class="icon-btn menu" data-act="nav" aria-label="Open menu">${icon('menu')}</button><h1 class="grow">${esc(title)}</h1>${extra}</header>`;
-const addButtons = () => `<button class="dropzone" data-act="browse">${icon('upload')}<div><b>Drop files here, or choose them</b><span>CSV, Excel, Power BI, Tableau, Parquet, JSON, SQLite or DuckDB, up to 300 MB each</span></div></button>`;
+const addButtons = () => `<button class="dropzone" data-act="browse"><span class="tile">${icon('upload')}</span><div><b>Drop files here, or choose them</b><span>CSV, Excel, Power BI, Tableau, Parquet, JSON, SQLite or DuckDB, up to 300 MB each</span></div></button>`;
 const modelBanner = () => (modelName() || !S.status ? '' : `<div class="banner"><p>No AI model is set up yet, so questions can't be answered.</p><button class="btn small" data-act="settings">Set up a model</button></div>`);
+
+// Real figures from the sample store, so the picture shows what the app really does.
+const DEMO = [['Italy', 84.1], ['Germany', 76.7], ['France', 46.4], ['Spain', 38.8]];
+const demo = () => `<div class="demo" aria-hidden="true"><div class="bub">Which country brings in the most revenue?</div>
+  <div class="sql">${highlight('SELECT country, sum(revenue)\nFROM orders JOIN customers USING (customer_id)\nGROUP BY country', 'sql')}</div>
+  <div class="bars">${DEMO.map(([n, v], i) => `<div><span>${n}</span><i style="--w:${v / 84.1 * 100}%;--i:${i}"></i><b>$${v}K</b></div>`).join('')}</div>
+  <p class="say"><strong>Italy leads</strong> with <span class="fig">$84.1K</span>, 31% of the total.</p><small>From the sample coffee store, 2025</small></div>`;
 
 function drawMain() {
   if (!S.ws || !Object.keys(S.ws.tables).length) {
-    main.innerHTML = `${topBar(S.ws?.name ?? '')}<div class="scroll"><section class="welcome">
+    main.innerHTML = `${topBar(S.ws?.name ?? '')}<div class="scroll"><section class="welcome"><div class="hero-text">
       <h1>Ask your data a question. See how it got the answer.</h1>
       <p>Add a file or a database and ask in plain words. The analyst writes the SQL and Python, draws the charts, and links each figure to the step it came from.</p>
       ${S.adding ? `<div class="busy-line" role="status"><span class="spin"></span>${esc(S.adding)}</div>` : `${addButtons()}
-      <div class="alt"><button class="btn" data-act="sample">Try the sample coffee store</button><button class="btn" data-act="connect">Connect Postgres or MySQL</button></div>`}
-      ${modelBanner()}</section></div>`;
-    if (!S.ws) $('.top', main).style.borderBottomColor = 'transparent';
+      <div class="alt"><button class="btn primary big" data-act="sample">${icon('spark')}Try the sample coffee store</button><button class="btn big" data-act="connect">${icon('db')}Connect a database</button></div>`}
+      ${modelBanner()}</div>${demo()}</section></div>`;
+    if (!S.ws) Object.assign($('.top', main).style, { borderBottomColor: 'transparent', background: 'none' });
     return;
   }
   if (S.view === 'board') return void guard(drawBoard)();
+  if (S.view === 'overview') return void guard(drawOverview)(true);
   const chat = S.ws.chat;
-  main.innerHTML = `${topBar(S.ws.name, tools())}
-    <div class="scroll"><div class="lane"></div></div>
-    <div class="composer"><form><textarea rows="1" aria-label="Your question" placeholder="Ask a question about your data"></textarea><button class="send" aria-label="Ask">${icon('send')}</button></form></div>`;
+  main.innerHTML = `${topBar(S.ws.name, tools())}<div class="scroll"><div class="lane"></div></div>${composer}`;
   const lane = $('.lane', main);
   if (!chat.length && !S.live) lane.innerHTML = startView();
   chat.forEach((t) => lane.append(turnView(t)));
   if (S.live) lane.append(S.live.el);
   drawComposer();
-  if (chat.length) scrollDown(true);
+  if (chat.length || S.live) {
+    // Charts get their height a moment after they are added, so stay at the end until they have it.
+    scrollDown(true);
+    const settle = new ResizeObserver(() => scrollDown(true));
+    settle.observe(lane);
+    setTimeout(() => settle.disconnect(), 700);
+  }
   if (matchMedia('(min-width: 861px)').matches) $('textarea', main).focus({ preventScroll: true });
 }
+const composer = `<div class="composer"><form><textarea rows="1" aria-label="Your question" placeholder="Ask a question about your data"></textarea><button class="send" aria-label="Ask">${icon('send')}</button></form></div>`;
 // Which buttons make sense depends on what there is to export or clear.
 function tools() {
-  const n = Object.keys(S.ws.pins).length, board = S.view === 'board';
-  const some = board ? n : S.ws.chat.some((t) => t.status === 'done');
-  return `<nav class="tabs" aria-label="View"><button data-act="chat" ${board ? '' : 'aria-current="page"'}>Chat</button><button data-act="board" ${board ? 'aria-current="page"' : ''}>Dashboard${n ? `<i>${n}</i>` : ''}</button></nav>
+  const n = Object.keys(S.ws.pins).length, { view } = S, board = view === 'board';
+  const tab = (id, glyph, text) => `<button data-act="${id}" ${view === id ? 'aria-current="page"' : ''}>${icon(glyph)}${text}</button>`;
+  const some = board ? n : view === 'chat' && S.ws.chat.some((t) => t.status === 'done');
+  return `<nav class="tabs" aria-label="View">${tab('overview', 'gauge', 'Overview')}${tab('chat', 'chat', 'Chat')}${tab('board', 'pin', `Dashboard${n ? `<i>${n}</i>` : ''}`)}</nav>
     <span class="top-tools">${some ? `<button class="btn small" data-act="export" aria-label="Export or share" title="Export or share">${icon('share')}<span>Export</span></button>` : ''}
-    ${!board && (S.ws.chat.length || S.live) ? `<button class="icon-btn" data-act="clear" aria-label="Clear chat" title="Clear chat">${icon('trash')}</button>` : ''}</span>`;
+    ${view === 'overview' || (board && n) ? `<button class="icon-btn" data-act="present" aria-label="Present full screen" title="Present full screen">${icon('expand')}</button>` : ''}
+    ${view === 'chat' && (S.ws.chat.length || S.live) ? `<button class="icon-btn" data-act="clear" aria-label="Clear chat" title="Clear chat">${icon('trash')}</button>` : ''}</span>`;
 }
 function drawTools() {
   if (!S.ws || !$('.tabs', main)) return;
@@ -114,12 +131,37 @@ const pinButton = (turn, step) => {
 const togglePin = async (b) => {
   const step = b.dataset.stepId, card = S.ws.pins[step], ws = S.ws;
   ws.pins = card ? await api(`/workspaces/${ws.id}/dashboard/${card}`, { method: 'DELETE' })
-    : await api(`/workspaces/${ws.id}/dashboard`, { method: 'POST', json: { turn: b.dataset.pin, step } });
+    : await api(`/workspaces/${ws.id}/dashboard`, { method: 'POST', json: b.dataset.pin === 'overview' ? { overview: S.ov, step } : { turn: b.dataset.pin, step } });
   if (S.ws !== ws) return;
   main.querySelectorAll(`[data-step-id="${CSS.escape(step)}"]`).forEach((x) => { x.outerHTML = pinButton(x.dataset.pin, { id: step }); });
   drawTools();
   toast(card ? 'Removed from the dashboard' : 'Added to the dashboard');
 };
+/* The overview redraws in place, so a filter never loses the reader's place. */
+let asked = 0;
+async function drawOverview(first) {
+  const ws = S.ws, mine = ++asked, here = () => S.ws === ws && S.view === 'overview' && mine === asked;
+  if (first) { main.innerHTML = `${topBar(ws.name, tools())}<div class="scroll">${skeleton()}</div>${composer}`; drawComposer(); }
+  else $('.ov-lane', main)?.setAttribute('aria-busy', 'true');
+  let page;
+  try { page = await api(`/workspaces/${ws.id}/overview?${new URLSearchParams(S.ov)}`); }
+  catch (e) {
+    if (here()) pane().innerHTML = `<section class="empty"><h2>No overview for this data</h2><p>${esc(e.message)} You can still ask questions about it.</p><button class="btn primary" data-act="chat">Go to the chat</button></section>`;
+    return;
+  }
+  if (!here()) return;
+  S.ov = { measure: page.measure, split: page.split, period: page.period, ...(page.filter && { dim: page.filter.dim, value: page.filter.value }) };
+  const at = document.activeElement, keep = at?.id && $('.ov-lane', main)?.contains(at) ? '#' + at.id
+    : ['measure', 'period', 'pick'].map((k) => at?.dataset?.[k] && `[data-${k}="${CSS.escape(at.dataset[k])}"]`).find(Boolean);
+  const view = overviewView(page, { pinButton, first });
+  view.addEventListener('pick', (e) => setOverview(pickOf(e.detail.dim, e.detail.value)));
+  view.addEventListener('change', (e) => { if (e.target.id === 'measure' || e.target.id === 'split') setOverview({ [e.target.id]: e.target.value }); });
+  $('.ov-lane', main).replaceWith(view);
+  if (keep) $(keep, view)?.focus({ preventScroll: true });
+}
+const pickOf = (dim, value) => (S.ov.dim === dim && S.ov.value === value ? { dim: '', value: '' } : { dim, value });
+const setOverview = guard(async (change) => { S.ov = { ...S.ov, ...change }; await drawOverview(); });
+
 async function drawBoard() {
   const ws = S.ws;
   const here = () => S.ws === ws && S.view === 'board', path = `/workspaces/${ws.id}/dashboard`;
@@ -128,7 +170,9 @@ async function drawBoard() {
   // The last results appear at once; the queries then run again and only changed data is redrawn.
   const saved = await api(path + '?saved=true');
   if (!here()) return;
+  $('.board-lane', main).classList.add('enter');
   drawCards(saved);
+  $('.board-lane', main).classList.toggle('enter', saved.length > 0);
   if (!saved.length) return;
   const fresh = await api(path);
   if (here() && fresh.length === S.cards.length && JSON.stringify(fresh) !== JSON.stringify(S.cards)) drawCards(fresh);
@@ -137,11 +181,12 @@ function drawCards(cards) {
   S.cards = cards;
   const lane = $('.board-lane', main);
   if (!cards.length) {
-    lane.innerHTML = `<section class="empty"><h2>Your dashboard is empty</h2><p>Ask a question, then use the ${icon('pin')} button on a chart or a query result to keep it here. Everything on the dashboard updates when the data does.</p><button class="btn primary" data-act="chat">Go to the chat</button></section>`;
+    lane.innerHTML = `<section class="empty"><svg class="art" viewBox="0 0 200 110" aria-hidden="true"><g fill="var(--surface)" stroke="var(--line-strong)"><rect x="1" y="1" width="94" height="50" rx="9"/><rect x="105" y="1" width="94" height="50" rx="9"/><rect x="1" y="59" width="198" height="50" rx="9" stroke-dasharray="5 5"/></g><path d="M14 38l16-10 14 6 18-18 18 8" fill="none" stroke="var(--s1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 40V28M138 40V16M154 40V23M170 40V12" stroke="var(--s2)" stroke-width="8"/><path d="M100 77v14M93 84h14" stroke="var(--ink-3)" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <h2>Build your own dashboard</h2><p>Use the ${icon('pin')} button on any chart or query result to keep it here. It updates when the data does.</p><div class="alt"><button class="btn primary" data-act="fill">${icon('spark')}Start with the overview charts</button><button class="btn" data-act="chat">Ask a question</button></div></section>`;
     return;
   }
-  lane.innerHTML = '<div class="board"></div>';
-  cards.forEach((c) => lane.firstChild.append(cardView(c)));
+  lane.innerHTML = `<div class="ov-bar"><div class="grow"><h2>Dashboard</h2><p>${plural(cards.length, 'card')}, always showing the current data. Drag a title to rearrange.</p></div></div><div class="board"></div>`;
+  cards.forEach((c, i) => { const el = cardView(c); el.style.setProperty('--n', Math.min(i, 9)); lane.lastChild.append(el); });
 }
 function cardView(card) {
   const more = `<button class="icon-btn" data-card="${card.id}" title="Card options" aria-label="Options for ${esc(card.title)}">${icon('more')}</button>`;
@@ -189,10 +234,11 @@ function openCard(id) {
   dialog.querySelectorAll('[data-move]').forEach((b) => { b.onclick = guard(async () => { dialog.close(); await moveCard(id, +b.dataset.move); }); });
   $('[data-drop]', dialog).onclick = guard(async () => { S.ws.pins = await api(cardPath(id), { method: 'DELETE' }); dialog.close(); await drawBoard(); });
 }
+const address = () => '#' + S.ws.id + { board: '/dashboard', overview: '/overview', chat: '/chat' }[S.view];
 const setView = (view) => {
   if (!S.ws || S.view === view) return;
   S.view = view;
-  history.replaceState(null, '', '#' + S.ws.id + (view === 'board' ? '/dashboard' : ''));
+  history.replaceState(null, '', address());
   drawMain();
 };
 function startView() {
@@ -200,7 +246,7 @@ function startView() {
   return `<section class="start"><h2>What do you want to know?</h2>
     <p>${plural(tables.length, 'table')} ready, ${plural(tables.reduce((a, [, t]) => a + t.rows, 0), 'row')} in total.</p>${modelBanner()}
     ${S.adding ? `<div class="busy-line" role="status"><span class="spin"></span>${esc(S.adding)}</div>` : ''}
-    <div class="cards">${tables.map(([n, t]) => `<button class="card" data-table="${esc(n)}"><b>${esc(n)}</b><span>${plural(t.rows, 'row')}, ${plural(t.columns.length, 'column')}</span></button>`).join('')}</div>
+    <div class="cards">${tables.map(([n, t]) => `<button class="card" data-table="${esc(n)}">${icon('table')}<b>${esc(n)}</b><span>${plural(t.rows, 'row')}, ${plural(t.columns.length, 'column')}</span></button>`).join('')}</div>
     <div class="asks"><h3>Try one of these</h3>${S.ws.suggestions.map((q) => `<button data-ask="${esc(q)}"><span>${esc(q)}</span>${icon('chevron')}</button>`).join('')}</div></section>`;
 }
 function drawComposer() {
@@ -212,7 +258,7 @@ function drawComposer() {
   b.type = live ? 'button' : 'submit';
   b.dataset.act = live ? 'stop' : '';
   b.disabled = !live && !box.value.trim();
-  box.placeholder = live ? 'You can type the next question while you wait' : S.ws.chat.length ? 'Ask a follow-up' : 'Ask a question about your data';
+  box.placeholder = live ? 'You can type the next question while you wait' : S.view === 'chat' && S.ws.chat.length ? 'Ask a follow-up' : 'Ask a question about your data';
 }
 const pane = () => $('.scroll', main);
 const nearEnd = () => { const p = pane(); return p && p.scrollHeight - p.scrollTop - p.clientHeight < 140; };
@@ -371,6 +417,7 @@ async function ask(question) {
   await statusReady;
   if (!modelName()) return openSettings();
   if (S.live) return;
+  setView('chat');
   const ws = S.ws, el = document.createElement('article');
   el.className = 'turn';
   el.innerHTML = `<h2 class="q">${esc(question)}</h2><ol class="trace"></ol><div class="answer" hidden></div><div class="live" role="status"><span class="spin"></span><span class="what">${PHASE.plan}</span></div><div class="thought"></div>`;
@@ -446,11 +493,11 @@ async function refresh(id) {
 }
 async function loadSpaces() { S.spaces = await api('/workspaces'); }
 function show(ws, keep) {
-  if (!keep) S.view = 'chat';
+  if (!keep) S.view = ws && !ws.chat.length ? 'overview' : 'chat';
+  if (ws?.id !== S.ws?.id) S.ov = {};
   S.ws = ws;
   S.open.clear();
-  const url = ws ? '#' + ws.id + (S.view === 'board' ? '/dashboard' : '') : location.pathname;
-  history.replaceState(null, '', url);
+  history.replaceState(null, '', ws ? address() : location.pathname);
   drawSidebar(); drawMain(); closeNav();
 }
 const free = () => { if (S.live) { toast('Wait for the current answer, or stop it.'); return false; } return true; };
@@ -573,11 +620,52 @@ function openMore(id) {
   });
 }
 
+/* ---------- quick find ---------- */
+function openFind() {
+  const act = (label, glyph, name, hint = 'Action') => ({ label, glyph, hint, run: () => actions[name]() });
+  const all = [
+    ...(S.ws && Object.keys(S.ws.tables).length ? [act('Overview', 'gauge', 'overview', 'Page'), act('Chat', 'chat', 'chat', 'Page'), act('Dashboard', 'pin', 'board', 'Page'),
+      ...S.ws.suggestions.map((q) => ({ label: q, glyph: 'spark', hint: 'Ask', run: () => ask(q) })),
+      ...Object.keys(S.ws.tables).map((t) => ({ label: t, glyph: 'table', hint: 'Table', run: () => openTable(t) }))] : []),
+    ...S.spaces.filter((w) => w.id !== S.ws?.id).map((w) => ({ label: w.name, glyph: 'db', hint: 'Dataset', run: () => openSpace(w.id) })),
+    act('New dataset', 'plus', 'new'), ...(S.ws ? [act('Add data', 'upload', 'add')] : []), act('Choose the AI model', 'spark', 'settings'), act('Switch light or dark theme', isDark() ? 'sun' : 'moon', 'theme'),
+  ];
+  openDialog(`<div class="find-box">${icon('search')}<input role="combobox" aria-expanded="true" aria-controls="found" aria-label="Find a page, table, dataset or action" placeholder="Find, or type a question" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="found" id="found" role="listbox" aria-label="Results"></div>`);
+  dialog.className = 'find';
+  const box = $('input', dialog), list = $('.found', dialog);
+  let shown = [], at = 0;
+  const mark = () => { [...list.children].forEach((b, i) => b.setAttribute('aria-selected', i === at)); list.children[at]?.scrollIntoView({ block: 'nearest' }); box.setAttribute('aria-activedescendant', `f${at}`); };
+  const draw = () => {
+    const q = box.value.trim(), words = q.toLowerCase().split(/\s+/);
+    shown = all.filter((x) => words.every((w) => `${x.label} ${x.hint}`.toLowerCase().includes(w)));
+    if (q && S.ws) shown.push({ label: `Ask: ${q}`, glyph: 'chat', hint: 'Ask', run: () => ask(q) });
+    at = 0;
+    list.innerHTML = shown.map((x, i) => `<button role="option" id="f${i}" data-n="${i}" tabindex="-1">${icon(x.glyph)}<span>${esc(x.label)}</span><small>${x.hint}</small></button>`).join('') || '<p style="padding:14px">Nothing found</p>';
+    mark();
+  };
+  const go = guard(async (x) => { if (!x) return; dialog.close(); await x.run(); });
+  box.oninput = draw;
+  box.onkeydown = (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % (shown.length || 1); mark(); }
+    if (e.key === 'Enter') { e.preventDefault(); go(shown[at]); }
+  };
+  list.onclick = (e) => go(shown[e.target.closest('[data-n]')?.dataset.n]);
+  draw();
+  box.focus();
+}
+
 /* ---------- events ---------- */
 const exporter = { api, toast, openDialog, dlgHead, dialog, guard, status: (s) => (s ? (S.status = s) : S.status) };
 const actions = {
   new: () => free() && show(null),
   nav: () => { $('#app').classList.add('open'); $('#scrim').hidden = false; },
+  overview: () => setView('overview'), find: openFind,
+  present: async () => { $('#app').classList.add('present'); await document.documentElement.requestFullscreen(); toast('Press Esc to leave full screen'); },
+  fill: async () => {
+    const ws = S.ws, path = `/workspaces/${ws.id}`, page = await api(`${path}/overview`), overview = { measure: page.measure, split: page.split, period: page.period };
+    for (const c of page.cards) ws.pins = await api(`${path}/dashboard`, { method: 'POST', json: { overview, step: c.step } });
+    if (S.ws === ws && S.view === 'board') await drawBoard();
+  },
   chat: () => setView('chat'), board: () => setView('board'), formulas: openFormulas,
   export: () => (S.view === 'chat' || S.cards) && openExport(exporter, { ws: S.ws, cards: S.view === 'board' ? S.cards : null }),
   add: openAdd, connect: openConnect, settings: openSettings,
@@ -585,7 +673,7 @@ const actions = {
   browse: () => { if (dialog.open) dialog.close(); fileInput.click(); },
   sample: () => addTo('Creating the sample store', async () => ({ workspace: await api('/workspaces/sample', { method: 'POST' }), added: ['orders', 'customers', 'products'], errors: [] })),
   stop: () => S.live && api(`/workspaces/${S.live.ws}/stop`, { method: 'POST' }),
-  clear: () => free() && confirmBox('Clear this chat?', 'All questions and answers for this dataset will be removed. Your tables stay.', 'Clear chat', async () => show(await api(`/workspaces/${S.ws.id}/chat`, { method: 'DELETE' }))),
+  clear: () => free() && confirmBox('Clear this chat?', 'All questions and answers for this dataset will be removed. Your tables stay.', 'Clear chat', async () => show(await api(`/workspaces/${S.ws.id}/chat`, { method: 'DELETE' }), true)),
   theme: () => {
     const t = isDark() ? 'light' : 'dark';
     document.documentElement.dataset.theme = t;
@@ -605,6 +693,10 @@ document.addEventListener('click', guard(async (e) => {
   if (d.newer) { newer.dataset.table = d.newer; return newer.click(); }
   if (d.table) return await openTable(d.table);
   if (d.ask) return await ask(d.ask);
+  if (d.measure) return await setOverview({ measure: d.measure });
+  if (d.period) return await setOverview({ period: d.period });
+  if (d.pick) return await setOverview(pickOf(d.dim, d.pick));
+  if ('unfilter' in d) return await setOverview({ dim: '', value: '' });
   if (d.twist) { S.open.has(d.twist) ? S.open.delete(d.twist) : S.open.add(d.twist); drawSidebar(); $(`[data-twist="${CSS.escape(d.twist)}"]`)?.focus(); return; }
   if (d.remove) return free() && confirmBox(`Remove ${d.remove}?`, 'The table will be removed from this dataset. Your original file is not touched.', 'Remove', async () => {
     const ws = await api(`/workspaces/${S.ws.id}/tables/${encodeURIComponent(d.remove)}`, { method: 'DELETE' });
@@ -627,6 +719,16 @@ main.addEventListener('input', (e) => {
 main.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'TEXTAREA' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!S.live) e.target.form.requestSubmit(); }
 });
+// The soft light on cards follows the pointer.
+main.addEventListener('pointermove', (e) => {
+  const c = e.target.closest?.('.kpi,.card');
+  if (!c) return;
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  c.style.setProperty('--my', `${e.clientY - r.top}px`);
+}, { passive: true });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) $('#app').classList.remove('present'); });
+document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!dialog.open) openFind(); } });
 fileInput.onchange = () => { upload(fileInput.files); fileInput.value = ''; };
 const newer = $('#newer');
 newer.onchange = guard(async () => {
@@ -666,6 +768,7 @@ guard(async () => {
   await loadSpaces();
   const [id, view] = location.hash.slice(1).split('/');
   const want = S.spaces.find((w) => w.id === id) ?? S.spaces[0];
-  if (view === 'dashboard' && want?.id === id) S.view = 'board';
-  show(want ? await api('/workspaces/' + want.id) : null, true);
+  const asked = want?.id === id && { dashboard: 'board', overview: 'overview', chat: 'chat' }[view];
+  if (asked) S.view = asked;
+  show(want ? await api('/workspaces/' + want.id) : null, !!asked);
 })();
