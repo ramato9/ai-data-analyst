@@ -766,9 +766,14 @@ guard(async () => {
     });
   }).catch((e) => toast(e.message));
   await loadSpaces();
+  await follow();
+})();
+// Opens what the address asks for: a dataset, and optionally one of its pages.
+async function follow() {
   const [id, view] = location.hash.slice(1).split('/');
   const want = S.spaces.find((w) => w.id === id) ?? S.spaces[0];
   const asked = want?.id === id && { dashboard: 'board', overview: 'overview', chat: 'chat' }[view];
   if (asked) S.view = asked;
   show(want ? await api('/workspaces/' + want.id) : null, !!asked);
-})();
+}
+addEventListener('hashchange', guard(async () => { if (free()) await follow(); }));
