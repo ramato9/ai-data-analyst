@@ -80,3 +80,7 @@ pytest
 ```
 
 The tests need no API key: the Claude client runs against a local stand-in.
+
+## License
+
+[MIT](LICENSE). The Instrument Sans font in `static/fonts` has its own [license](static/fonts/LICENSE).
