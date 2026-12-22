@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Data Analyst</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/static/theme.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar" aria-label="Datasets"></aside>
+  <div id="scrim" hidden></div>
+  <main id="main"></main>
+</div>
+<div id="drop" hidden><p>Drop files to add them</p></div>
+<dialog id="dialog"></dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="tip" hidden></div>
+<input type="file" id="file" multiple hidden accept=".csv,.tsv,.txt,.xlsx,.xls,.parquet,.json,.jsonl,.ndjson,.db,.sqlite,.sqlite3,.duckdb,.pbix,.twbx,.tdsx,.hyper">
+<input type="file" id="newer" hidden accept=".csv,.tsv,.txt,.xlsx,.xls,.parquet,.json,.jsonl,.ndjson,.pbix,.twbx,.tdsx,.hyper">
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

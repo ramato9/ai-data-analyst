@@ -1,0 +1,82 @@
+# AI Data Analyst
+
+Upload a file or connect a database, ask a question in plain words, and get an answer with the SQL, Python and charts behind it. Click any underlined figure to see the step it came from.
+
+![Asking a question, opening its source, and building a dashboard](docs/demo.gif)
+
+*A real run with the free local model (qwen3:8b). The waiting time is cut: each answer took one to two minutes on a computer without a graphics card.*
+
+![An answer with its chart](docs/answer.png)
+
+![A dashboard of saved charts](docs/dashboard.png)
+
+## What it can do
+
+- **Ask in plain words.** The analyst writes the SQL or Python, runs it, and explains the result.
+- **Keep a dashboard.** Pin any chart or query result. Swap in a newer file and the whole dashboard updates.
+- **Read** CSV, Excel, Parquet, JSON, SQLite, DuckDB, Power BI (`.pbix`) and Tableau (`.twbx`, `.tdsx`, `.hyper`) files, or connect to PostgreSQL and MySQL.
+- **Export** to PDF, Word, PowerPoint, a web page, Excel, CSV, images, Power BI (`.pbip`) and Tableau (`.twbx`). Charts in PowerPoint, Excel, Power BI and Tableau stay editable.
+- **Share** by email or Teams chat, or post the summary in a Teams, Slack or Discord channel.
+
+## Start
+
+On Windows, double-click `start.bat`. The first start installs everything and takes a few minutes.
+
+On macOS or Linux (Python 3.11 or newer):
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python run.py
+```
+
+Then pick a model in Settings, at the bottom left:
+
+- **Claude** (best answers): paste an API key, or copy `.env.example` to `.env` and put it there. An `ant auth login` sign-in also works ([Anthropic CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)).
+- **Ollama** (free and private): `ollama pull qwen3:8b`. Without a graphics card, expect a few minutes per question.
+
+## How it works
+
+```
+question -> agent (plans, picks tools) -> run_sql | run_python | create_chart
+               ^                                       |
+               +---- looks at results, may go again ---+
+                                  |
+                     number check -> answer + charts
+```
+
+| File | What it does |
+|---|---|
+| `app/agent.py` | The agent loop, the prompt, and the re-check |
+| `app/tools.py` | The four tools, their input rules and limits |
+| `app/checks.py` | Looks up every figure of the answer in the tool results |
+| `app/llm.py` | Claude (Anthropic SDK) and Ollama clients |
+| `app/workspace.py` | Loads data into DuckDB, column profiles, read-only queries |
+| `app/sandbox.py`, `app/py_harness.py` | Runs the model's Python in a separate, restricted process |
+| `app/main.py` | Web API, with answers streamed as they are made |
+| `app/dashboard.py` | Saved cards, re-run on the current data |
+| `app/exports.py`, `app/bi_export.py` | Office, PDF and data files; Power BI and Tableau files |
+| `app/bi_import.py` | Reads tables and formulas out of Power BI and Tableau files |
+| `app/share.py` | Posts a message to a channel webhook |
+| `static/` | The interface: plain JavaScript and hand-drawn SVG charts, no build step |
+
+**The number check.** When the model finishes, each figure in its answer is looked up in what the tools returned. If some are missing, the model gets one chance to compute or correct them. Any that remain are marked with a wavy line. This catches invented and miscopied figures. It cannot tell whether the query itself was the right one, and a figure can match an unrelated result by chance.
+
+## Limits to know about
+
+- **Local use only.** The Python tool blocks network access, other programs, and files outside its own folder, but it is not a hard security boundary. Do not put this app on the internet without running that tool in a container.
+- With Claude, column names, sample values, query results and questions are sent to Anthropic. With Ollama, nothing leaves the computer unless you share it.
+- Claude Opus 5.6 requires 30-day data retention, so it does not work for organizations with zero data retention.
+- Databases are copied when you connect, up to 1 million rows and 60 tables. Connect again to refresh.
+- **Power BI and Tableau files:** tables and formulas are read, not the report pages. A `.pbix` that only points to a dataset online has no data inside, so it cannot be read. After opening an exported Power BI project, click Refresh once. You can close the sign-in prompt.
+- **Other tools** (Looker Studio, Qlik, Metabase and so on) have no file format to write, so use the Excel or CSV export there.
+- **Sharing:** web links cannot carry a file, so for email and Teams chat the app saves the file and you attach it. Channel posts contain the message only.
+- PDF export uses the Edge or Chrome on your computer.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The tests need no API key: the Claude client runs against a local stand-in.

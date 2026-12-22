@@ -1,0 +1,121 @@
+export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const PATHS = {
+  plus: 'M12 5v14M5 12h14', chevron: 'm9 6 6 6-6 6', x: 'M6 6l12 12M18 6 6 18', send: 'M12 19V5M6 11l6-6 6 6',
+  stop: 'M7 7h10v10H7z', menu: 'M4 7h16M4 12h16M4 17h16', more: 'M5 12h.01M12 12h.01M19 12h.01',
+  table: 'M4 5h16v14H4zM4 10h16M10 10v9', db: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
+  code: 'm8 7-5 5 5 5M16 7l5 5-5 5', chart: 'M5 20V11M12 20V4M19 20v-6', plan: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  check: 'm5 12.5 4.5 4.5L19 7.5', alert: 'M12 8v5M12 16.5h.01M12 3 2.5 20h19z', loop: 'M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1', down: 'M12 4v11M7 11l5 5 5-5M5 20h14', image: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9h.01',
+  upload: 'M12 16V5M7 9l5-5 5 5M5 20h14', sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', pin: 'M4 5h7v6H4zM13 5h7v14h-7zM4 13h7v6H4z', share: 'M12 15V4M8 7.5 12 3.5l4 4M6 11H5v9h14v-9h-1', mail: 'M3.5 6h17v12.5h-17zM4 6.5l8 6.5 8-6.5',
+  chat: 'M4 5h16v11H11l-4.5 4V16H4z', swap: 'M4 8h15l-4-4M20 16H5l4 4', formula: 'M17 5H7l6 7-6 7h10', broom: 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4',
+};
+export const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
+
+export const num = (n) => Number(n).toLocaleString('en-US');
+export const plural = (n, one, many = one + 's') => `${num(n)} ${n === 1 ? one : many}`;
+export function duration(ms) {
+  const s = ms / 1000;
+  return s < 10 ? `${s.toFixed(1)} s` : s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
+}
+
+/* ---------- table ---------- */
+export function cell(v) {
+  if (v === null || v === undefined) return '<span class="null">empty</span>';
+  if (typeof v === 'number') return Number.isInteger(v) ? String(v) : String(+v.toFixed(4));
+  return esc(v);
+}
+export function grid(columns, rows) {
+  const isNum = columns.map((_, i) => rows.some((r) => typeof r[i] === 'number') && rows.every((r) => r[i] === null || typeof r[i] === 'number'));
+  const cls = (i) => (isNum[i] ? ' class="num"' : '');
+  return `<div class="grid" tabindex="0"><table><thead><tr>${columns.map((c, i) => `<th${cls(i)}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${
+    rows.map((r) => `<tr>${r.map((v, i) => `<td${cls(i)}>${cell(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+export function toCsv(columns, rows) {
+  // A leading = + - @ in text would run as a formula in Excel.
+  const q = (v) => {
+    if (v === null || v === undefined) return '';
+    let s = String(v);
+    if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return '\ufeff' + [columns, ...rows].map((r) => r.map(q).join(',')).join('\r\n');
+}
+export function download(name, content, type) {
+  const url = content instanceof Blob ? URL.createObjectURL(content) : URL.createObjectURL(new Blob([content], { type }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+/* ---------- code colouring ---------- */
+const SQL_WORDS = 'select|from|where|group|by|order|limit|join|left|right|inner|full|outer|cross|on|using|as|with|and|or|not|in|is|null|case|when|then|else|end|distinct|having|union|all|between|like|ilike|over|partition|desc|asc|filter|cast|interval|qualify|sample|exists|true|false|rows|range|preceding|following|current|row|nulls|last|first';
+const PY_WORDS = 'import|from|as|def|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|lambda|with|try|except|finally|raise|class|pass|break|continue|yield|print';
+export function highlight(source, lang) {
+  const comment = lang === 'sql' ? '--[^\\n]*|/\\*[\\s\\S]*?\\*/' : '#[^\\n]*';
+  const string = lang === 'sql' ? "'(?:[^']|'')*'" : `"""[\\s\\S]*?"""|'''[\\s\\S]*?'''|"(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\\\n])*'`;
+  const re = new RegExp(`(${comment})|(${string})|\\b(${lang === 'sql' ? SQL_WORDS : PY_WORDS})\\b|\\b(\\d+(?:\\.\\d+)?)\\b`, lang === 'sql' ? 'gi' : 'g');
+  let out = '', at = 0;
+  for (const m of source.matchAll(re)) {
+    out += esc(source.slice(at, m.index));
+    out += `<span class="${m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : 'd'}">${esc(m[0])}</span>`;
+    at = m.index + m[0].length;
+  }
+  return out + esc(source.slice(at));
+}
+
+/* ---------- small, safe Markdown: everything is escaped first ---------- */
+function inline(text) {
+  const codes = [];
+  return esc(text)
+    .replace(/`([^`]+)`/g, (_, c) => `\u0001${codes.push(c) - 1}\u0001`)
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1') // no links or images from model output
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>')
+    .replace(/\u0001(\d+)\u0001/g, (_, i) => `<code>${codes[i]}</code>`);
+}
+export function markdown(src) {
+  const lines = src.replace(/\r/g, '').split('\n');
+  const out = [];
+  const splitRow = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    let m;
+    if (!line.trim()) continue;
+    if (line.startsWith('```')) {
+      const body = [];
+      while (++i < lines.length && !lines[i].startsWith('```')) body.push(lines[i]);
+      out.push(`<div class="code"><pre>${esc(body.join('\n'))}</pre></div>`);
+    } else if ((m = line.match(/^(#{1,4})\s+(.*)/))) {
+      out.push(`<h3>${inline(m[2])}</h3>`);
+    } else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) {
+      continue;
+    } else if (line.includes('|') && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1] ?? '')) {
+      const head = splitRow(line), rows = [];
+      i++;
+      while (lines[i + 1]?.includes('|')) rows.push(splitRow(lines[++i]));
+      const isNum = head.map((_, c) => rows.length && rows.every((r) => /^[*\s]*[-+−]?[$€£]?\d[\d.,\s]*(%|[kKMB]|\s?\w{1,5})?[*\s]*$/.test(r[c] ?? '')));
+      const cls = (c) => (isNum[c] ? ' class="num"' : '');
+      out.push(`<div class="tw"><table><thead><tr>${head.map((h, c) => `<th${cls(c)}>${inline(h)}</th>`).join('')}</tr></thead><tbody>${
+        rows.map((r) => `<tr>${head.map((_, c) => `<td${cls(c)}>${inline(r[c] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+    } else if ((m = line.match(/^\s*(?:[-*•]|(\d+)[.)])\s+/))) {
+      const tag = m[1] ? 'ol' : 'ul', items = [];
+      for (; i < lines.length; i++) {
+        const li = lines[i].match(/^(\s*)(?:[-*•]|\d+[.)])\s+(.*)/);
+        if (li) items.push(li[2]);
+        else if (lines[i].trim() && /^\s{2,}/.test(lines[i]) && items.length) items[items.length - 1] += ' ' + lines[i].trim();
+        else if (lines[i].trim() || !/^\s*(?:[-*•]|\d+[.)])\s+/.test(lines[i + 1] ?? '')) break;
+      }
+      i--;
+      out.push(`<${tag}>${items.map((t) => `<li>${inline(t)}</li>`).join('')}</${tag}>`);
+    } else if (line.startsWith('>')) {
+      out.push(`<blockquote>${inline(line.replace(/^>\s?/, ''))}</blockquote>`);
+    } else {
+      const para = [line];
+      while (lines[i + 1]?.trim() && !/^(\s*([-*•]|\d+[.)])\s|#{1,4}\s|```|>|\|)/.test(lines[i + 1])) para.push(lines[++i]);
+      out.push(`<p>${inline(para.join(' '))}</p>`);
+    }
+  }
+  return out.join('');
+}
