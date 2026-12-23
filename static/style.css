@@ -531,10 +531,23 @@ dialog.wide{width:min(980px,calc(100vw - 32px))}
 .arranging .tile{position:relative;cursor:grab;outline:1px dashed var(--line-strong);outline-offset:3px}
 .arranging .tile .plot{pointer-events:none}
 .arranging .chart-tools [data-do]{display:none}
-.grip{position:absolute;right:0;bottom:0;width:30px;height:30px;cursor:nwse-resize;touch-action:none;border-radius:0 0 16px 0;background:linear-gradient(135deg,transparent 55%,var(--ink-3) 55% 60%,transparent 60% 70%,var(--ink-3) 70% 75%,transparent 75%)}
-.grip:hover{background:linear-gradient(135deg,transparent 50%,var(--brand) 50%)}
+/* borders that can be pushed: the handle fills the gap, the pill shows when pointing near it */
+.st-board{position:relative;isolation:isolate}.st-board .tile{position:relative}
+.edge{position:absolute;z-index:4;touch-action:none}
+.edge-x{top:46px;bottom:26px;right:-18px;width:20px;cursor:ew-resize}.edge-y{left:14px;right:34px;bottom:-18px;height:20px;cursor:ns-resize}
+.edge-x::after,.edge-y::after{content:"";position:absolute;border-radius:99px;background:var(--line-strong);opacity:0;transition:opacity .15s,background .15s,transform .2s var(--ease)}
+.edge-x::after{left:7px;top:calc(50% - 26px);width:5px;height:52px}.edge-y::after{top:7px;left:calc(50% - 26px);height:5px;width:52px}
+.tile:hover>.edge::after,.arranging .edge::after{opacity:1}
+.edge-x:hover::after,.push-x .sizing>.edge-x::after{opacity:1;background:var(--brand);transform:scaleY(1.5)}.edge-y:hover::after,.push-y .sizing>.edge-y::after{opacity:1;background:var(--brand);transform:scaleX(1.5)}
+.edge-xy{right:-4px;bottom:-4px;z-index:5;width:30px;height:30px;cursor:nwse-resize}
+.edge-xy::after{content:"";position:absolute;right:10px;bottom:10px;width:11px;height:11px;border:solid var(--ink-3);border-width:0 3px 3px 0;border-radius:0 0 7px 0;opacity:0;transition:opacity .15s,transform .2s var(--ease)}
+.edge-xy:hover::after,.push-xy .sizing>.edge-xy::after{opacity:1;border-color:var(--brand);transform:scale(1.3)}.tile:hover>.edge-xy::after,.arranging .edge-xy::after{opacity:1}
+@media (hover:none){.edge::after{opacity:.8}.edge-y{left:calc(50% - 40px);right:auto;width:80px}.edge-x{top:calc(50% - 40px);bottom:auto;height:80px}}
+.pushing{user-select:none}.st-lane{overflow-x:clip}.pushing .tile .plot{pointer-events:none}
+.pushing::before{content:"";position:absolute;inset:-6px 0;z-index:-1;border-radius:14px;background:repeating-linear-gradient(90deg,var(--hover) 0 calc(var(--col) - 16px),transparent calc(var(--col) - 16px) var(--col))}
+.easing .tile{transition:margin .2s var(--ease)}
 .sizing{outline:2px solid var(--brand)!important;user-select:none}
-.size{position:absolute;right:34px;bottom:8px;padding:3px 10px;border-radius:99px;background:var(--brand);color:var(--brand-ink);font-size:13px;font-weight:600}
+.size{position:absolute;z-index:6;right:34px;bottom:12px;white-space:nowrap;pointer-events:none;padding:3px 10px;border-radius:99px;background:var(--brand);color:var(--brand-ink);font-size:13px;font-weight:600}
 .st-style{position:fixed;z-index:30;top:76px;right:20px;width:min(330px,calc(100vw - 32px));max-height:calc(100dvh - 96px);overflow-y:auto;padding:16px 18px 18px;border:1px solid var(--line-strong);border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:var(--lift);animation:pop .2s var(--ease)}
 .st-style-head{display:flex;align-items:center;justify-content:space-between}.st-style-head h3{font-size:17px}
 .st-style fieldset{margin:12px 0 0;padding:0;border:0}.st-style legend{padding:0;margin-bottom:4px;font-size:14px;font-weight:600}
@@ -586,9 +599,10 @@ input[type=color]{width:100%;height:36px;padding:2px;border:1px solid var(--line
 .st-add{margin-top:8px;padding-bottom:4px}.st-add .btn{margin-top:12px}
 .enter .st-kpis .kpi,.enter .tile{animation:up .55s var(--ease) both;animation-delay:calc(var(--n,0)*45ms)}
 .draw .web{transform-box:fill-box;transform-origin:center;animation:pop .6s .2s var(--ease) both}
-.present .st-acts,.present .st-arrange,.present .st-style,.present .tile-bar,.present .grip{display:none}.present .ov-lane.st-lane{max-width:1800px}
+.present .st-acts,.present .st-arrange,.present .st-style,.present .tile-bar,.present .edge{display:none}.present .ov-lane.st-lane{max-width:1800px}
 @media (max-width:1150px){.w3,.w4,.w5,.w7,.w8,.w9{grid-column:span 6}.w10,.w11{grid-column:1/-1}.only-narrow{display:inline}.tile-bar [data-go=wider],.tile-bar [data-go=narrower]{display:none}}
-@media (max-width:860px){.st-board .chart{grid-column:1/-1}.st-edit{grid-template-columns:minmax(0,1fr)}.st-acts .btn{flex:1 1 40%}.kpis.st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.st-board .chart{grid-column:1/-1}.edge-x{display:none}}
+@media (max-width:860px){.st-edit{grid-template-columns:minmax(0,1fr)}.st-acts .btn{flex:1 1 40%}.kpis.st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* welcome picture: the sample store's real figures */
 .demo{position:relative;padding:22px;border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:var(--lift)}

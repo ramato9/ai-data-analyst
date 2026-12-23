@@ -56,7 +56,7 @@ const draw = {
   },
 
   donut(t, W, c, more = 0) {
-    const wide = W > 390, tall = Math.max(t.rows.length * 30 + 10, 280 + more), R = wide ? clamp(74 + (tall - 280) / 2, 40, Math.min(170, W * .22)) : clamp(74 + more / 2, 44, Math.max(44, W / 2 - 24)), size = R * 2 + 48, C = 2 * Math.PI * R, H = wide ? tall : size + 24 + t.rows.length * 30;
+    const wide = W > 390, tall = Math.max(t.rows.length * 30 + 10, 280 + more), R = wide ? clamp(74 + (tall - 280) / 2, 40, Math.min(170, W * .22, Math.max(56, (W - 296) / 2))) : clamp(74 + more / 2, 44, Math.max(44, W / 2 - 24)), size = R * 2 + 48, C = 2 * Math.PI * R, H = wide ? tall : size + 24 + t.rows.length * 30;
     const cx = wide ? size / 2 + 6 : W / 2, cy = wide ? H / 2 : size / 2 + 4, x0 = wide ? size + 34 : 4, y0 = wide ? (H - t.rows.length * 30) / 2 : size + 24, out = [], hits = [];
     let at = 0;
     t.rows.forEach(([n, v], i) => {
@@ -261,12 +261,24 @@ function tileCard(t, c, { onPick, onRange, tools = '' } = {}) {
   new ResizeObserver(() => {
     const w = Math.round(plot.clientWidth);
     if (!w || w === width) return;
-    width = w; paint(w);
-    if (!STRETCH(t) || !tools || t.h) return;
+    el.base();
     // A taller neighbour in the same row leaves room below: use it for the chart.
-    requestAnimationFrame(() => { const next = [...plot.parentNode.children].filter((x) => x.offsetHeight && x.offsetTop > plot.offsetTop)[0], spare = next ? next.offsetTop - plot.offsetTop - plot.offsetHeight : 0; if (width === w && spare > 14) paint(w, Math.min(320, spare)); });
+    requestAnimationFrame(() => { if (width === w) el.fill(); });
   }).observe(plot);
-  el.tall = (h) => { t.h = h; if (width) paint(width); return geo?.H; };
+  let more = 0, late = 0;
+  // While an edge is pushed, a chart with thousands of marks is only stretched, then drawn sharp at the first pause.
+  const soft = (high) => {
+    if (!geo || geo.body.length < 60000) return false;
+    const svg = plot.firstElementChild;
+    svg.setAttribute('preserveAspectRatio', 'none'); svg.style.width = '100%';
+    if (high) svg.setAttribute('height', high);
+    clearTimeout(late); late = setTimeout(() => paint(width, more), 140);
+    return true;
+  };
+  el.base = (moving) => { width = Math.round(plot.clientWidth); if (!width || moving && soft()) return; more = 0; clearTimeout(late); paint(width); };
+  el.room = () => { const next = [...plot.parentNode.children].find((x) => x.offsetHeight && x.offsetTop > plot.offsetTop && !x.matches('.edge,.size')), end = next ? next.offsetTop : el.clientHeight - 14; return Math.max(0, end - plot.offsetTop - plot.offsetHeight); };
+  el.fill = (moving) => { if (moving && geo?.body.length >= 60000 || !STRETCH(t) || !tools || !width || plot.hidden) return; const spare = el.room(); if (spare > 6) paint(width, more = Math.min(320, more + spare)); };
+  el.tall = (h) => { t.h = h; more = 0; width = Math.round(plot.clientWidth); if (width && !soft(h)) paint(width); };
   el.plotHeight = () => geo?.H ?? 0;
   const at = (e) => { const g = e.target.closest?.('[data-h]'); return g ? +g.dataset.h : null; };
   const clear = () => { hideTip(); plot.querySelectorAll('.on').forEach((m) => m.classList.remove('on')); plot.firstElementChild?.classList.remove('hovering'); const near = plot.querySelector('.near'); if (near) near.innerHTML = ''; };
@@ -329,7 +341,7 @@ async function wholePicture(spec, data, c, chips) {
     y += 84 + gap;
   }
   let row = [], used = 0;
-  const flush = () => { const top = Math.max(...row.map((r) => r.p.H)), h = top + 36; row.forEach((r) => { if (STRETCH(r.t) && !r.t.h && top - r.p.H > 14) r.p = picture(r.t, c, r.w - 36, Math.min(320, top - r.p.H)); }); row.forEach(({ x, w, p }) => out.push(box(x, y, w, h), `<g transform="translate(${x + 18} ${y + 18})">${p.body}</g>`)); y += h + gap; row = []; used = 0; };
+  const flush = () => { const top = Math.max(...row.map((r) => r.p.H)), h = top + 36; row.forEach((r) => { if (STRETCH(r.t) && top - r.p.H > 14) r.p = picture(r.t, c, r.w - 36, Math.min(320, top - r.p.H)); }); row.forEach(({ x, w, p }) => out.push(box(x, y, w, h), `<g transform="translate(${x + 18} ${y + 18})">${p.body}</g>`)); y += h + gap; row = []; used = 0; };
   for (const t of data.tiles) {
     if (used + t.w > 12) flush();
     const w = col * t.w + gap * (t.w - 1);
@@ -353,7 +365,7 @@ async function webPage(spec, data, c, chips) {
     used += t.w;
     if (!t.error && !isEmpty(t)) { const g = drawn(t, wide(t), c); rows.at(-1).push([t, g, g.H + (g.legend?.length ? 28 : 0)]); }
   }
-  const shapes = new Map(rows.flatMap((row) => { const top = Math.max(...row.map((r) => r[2])); return row.map(([t, g, h]) => [t, STRETCH(t) && !t.h && top - h > 14 ? drawn(t, wide(t), c, Math.min(320, top - h)) : g]); }));
+  const shapes = new Map(rows.flatMap((row) => { const top = Math.max(...row.map((r) => r[2])); return row.map(([t, g, h]) => [t, STRETCH(t) && top - h > 14 ? drawn(t, wide(t), c, Math.min(320, top - h)) : g]); }));
   const cards = data.tiles.map((t) => {
     if (t.error || isEmpty(t)) return `<figure style="grid-column:span ${t.w}"><figcaption>${esc(t.title)}</figcaption><p>${esc(t.error || 'Nothing matches these filters.')}</p></figure>`;
     const w = wide(t), geo = shapes.get(t);
@@ -431,7 +443,7 @@ export async function openStudio(app, lane, ws, here) {
     const at = document.activeElement, keep = bar_.contains(at) && at.matches('input') ? [at.dataset.dim, at.value] : null;
     bar_.innerHTML = `${fields.periods.length > 1 ? `<div class="seg" role="group" aria-label="Period">${fields.periods.map((p) => `<button data-period="${p.id}" aria-pressed="${p.id === data.period}">${esc(p.label)}</button>`).join('')}</div>` : ''}
       ${fields.dims.slice(0, 10).map((d) => { const on = f.dims[d.id] ?? []; return `<details class="drop" name="st-filter" data-dim="${esc(d.id)}" ${open === d.id ? 'open' : ''}><summary class="${on.length ? 'on' : ''}">${esc(d.label)}${on.length ? `<b>${on.length}</b>` : ''}${icon('chevron')}</summary><div class="drop-list">${d.values.map(([v, n, count]) => `<label><input type="checkbox" data-dim="${esc(d.id)}" value="${esc(v)}" ${on.includes(v) ? 'checked' : ''}><span>${esc(n)}</span><em>${num(count)}</em></label>`).join('')}</div></details>`; }).join('')}
-      <div class="st-chips">${chips().map((x) => `<button class="chip" data-drop-filter="${esc(x.key)}" title="Remove this filter">${esc(x.text)}${icon('x')}</button>`).join('')}${chips().length ? '<button class="link" data-st="clear">Clear all</button>' : '<span class="tip-line">Click any part of a chart to filter the rest. Drag across a histogram to pick a range.</span>'}</div>`;
+      <div class="st-chips">${chips().map((x) => `<button class="chip" data-drop-filter="${esc(x.key)}" title="Remove this filter">${esc(x.text)}${icon('x')}</button>`).join('')}${chips().length ? '<button class="link" data-st="clear">Clear all</button>' : '<span class="tip-line">Click any part of a chart to filter the rest. Drag across a histogram to pick a range. Push or pull the edge of a chart to resize it.</span>'}</div>`;
     if (top) $('.drop[open] .drop-list').scrollTop = top;
     if (keep) [...bar_.querySelectorAll('input')].find((x) => x.dataset.dim === keep[0] && x.value === keep[1])?.focus({ preventScroll: true });
   }
@@ -444,7 +456,7 @@ export async function openStudio(app, lane, ws, here) {
     lane.classList.toggle('arranging', arranging);
     $('[data-st=arrange]').setAttribute('aria-pressed', arranging);
     box.hidden = !arranging;
-    box.innerHTML = `<p><b>Arrange.</b> Drag a chart to move it. Drag its corner to change the size.<span class="only-narrow"> This window is narrow, so charts are wider here than on a big screen.</span></p><details class="drop" ${open ? 'open' : ''}><summary>${icon('eye')}<span>Show or hide</span>${hidden ? `<b>${hidden} hidden</b>` : ''}</summary><div class="drop-list">${spec.tiles.map((t) => `<label><input type="checkbox" data-show-tile="${esc(t.id)}" ${t.hide ? '' : 'checked'}><span>${esc(nameOf(t))}</span></label>`).join('')}</div></details>
+    box.innerHTML = `<p><b>Arrange.</b> Drag a chart to move it. Push or pull its edges to change the size.<span class="only-narrow"> This window is narrow, so charts are wider here than on a big screen.</span></p><details class="drop" ${open ? 'open' : ''}><summary>${icon('eye')}<span>Show or hide</span>${hidden ? `<b>${hidden} hidden</b>` : ''}</summary><div class="drop-list">${spec.tiles.map((t) => `<label><input type="checkbox" data-show-tile="${esc(t.id)}" ${t.hide ? '' : 'checked'}><span>${esc(nameOf(t))}</span></label>`).join('')}</div></details>
       <button class="btn" data-st="fill" title="Widen charts so every row is full">Fill the gaps</button><button class="btn" data-st="undo" ${past.length ? '' : 'disabled'}>${icon('undo')}Undo</button><button class="btn primary" data-st="arrange">${icon('check')}Done</button>`;
     if (open) { $('.drop-list', box).scrollTop = top; $(`[data-show-tile="${at}"]`, box)?.focus({ preventScroll: true }); }
   }
@@ -485,23 +497,106 @@ export async function openStudio(app, lane, ws, here) {
     known.clear(); Object.assign(spec, { tiles, kpis, title, style });
     await store(); await refresh();
   }
-  function resizable(el, t) {
-    const grip = Object.assign(document.createElement('div'), { className: 'grip', title: 'Drag to change the size' });
-    el.append(grip);
-    grip.onpointerdown = (e) => {
-      if (e.button) return;
-      e.preventDefault(); e.stopPropagation(); el.draggable = false; grip.setPointerCapture(e.pointerId); // or the card itself would be dragged
-      const col = ($('.st-board').clientWidth + 16) / 12, free = innerWidth > 1150, x = e.clientX, y = e.clientY, w0 = t.w, h0 = el.plotHeight(), next = {};
-      const badge = Object.assign(document.createElement('span'), { className: 'size' }); el.append(badge); el.classList.add('sizing');
-      grip.onpointermove = (m) => {
-        const w = free ? clamp(Math.round(w0 + (m.clientX - x) / col), 3, 12) : w0, h = clamp(Math.round((h0 + m.clientY - y) / 20) * 20, 140, 1000);
-        if (w !== w0 || next.w) { next.w = w; el.className = el.className.replace(/\bw\d+\b/, `w${w}`); }
-        if (Math.abs(m.clientY - y) > 8 || next.h) { next.h = h; el.tall(h); }
-        badge.textContent = `${w} of 12 wide, ${Math.round(el.plotHeight())} high`;
-      };
-      grip.onpointerup = grip.onpointercancel = app.guard(async () => { grip.onpointermove = grip.onpointerup = grip.onpointercancel = null; badge.remove(); el.classList.remove('sizing'); el.draggable = true; if (Object.keys(next).length) await alter(t.id, next); });
-    };
+  /* The borders between charts can be pushed, at any time. A chart follows the pointer, the ones beside it give way,
+     and one that is pushed past its smallest size gets a row of its own. Everything is worked out from where the push
+     began, so moving back undoes it. */
+  const GAP = 16;
+  function refit(cards = [...$('.st-board').children], moving) { cards.forEach((x) => x.base?.(moving)); cards.forEach((x) => x.fill?.(moving)); }
+  function glide(change, still = []) {
+    const cards = [...$('.st-board').children], was = matchMedia('(prefers-reduced-motion:reduce)').matches ? null : cards.map((x) => x.getBoundingClientRect());
+    change();
+    if (was) cards.forEach((x, i) => {
+      if (still.includes(x)) return;
+      x.getAnimations().forEach((g) => g.id === 'glide' && g.cancel());
+      const at = x.getBoundingClientRect(), dx = was[i].left - at.left, dy = was[i].top - at.top;
+      if (Math.abs(dx) + Math.abs(dy) > 3) x.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)', id: 'glide' });
+    });
   }
+  function pushable(el, t) {
+    const edge = (axis, title) => { const x = Object.assign(document.createElement('div'), { className: `edge edge-${axis}`, title }); x.onpointerdown = (e) => push(e, el, t, axis, x); el.append(x); return x; };
+    edge('x', 'Push or pull to change the width');
+    if (!el.plotHeight) return;
+    edge('y', 'Push or pull to change the height. Double-click for the normal height.').ondblclick = app.guard(() => {
+      const ids = rowOf(el).map((x) => x.dataset.id);
+      if (spec.tiles.some((x) => ids.includes(x.id) && x.h)) return layout({ tiles: spec.tiles.map((x) => { const { h, ...rest } = x; return ids.includes(x.id) ? rest : x; }) });
+    });
+    edge('xy', 'Drag to change the width and height');
+  }
+  const rowOf = (el) => [...$('.st-board').children].filter((x) => Math.abs(x.offsetTop - el.offsetTop) < 4);
+  function push(e, el, t, axis, handle) {
+    if (e.button || pushing) return;
+    e.preventDefault(); e.stopPropagation(); hideTip();
+    const held = el.draggable; el.draggable = false; handle.setPointerCapture(e.pointerId); // or the card itself would be dragged
+    const board = $('.st-board'), halves = innerWidth <= 1150, one = innerWidth <= 640, unit = halves ? 6 : 1, least = halves ? 6 : 3;
+    const row = rowOf(el), at = row.indexOf(el), n = row.length, last = at === n - 1, wide = new Map(spec.tiles.map((x) => [x.id, halves ? (x.w > 9 ? 12 : 6) : x.w]));
+    const from = row.map((x) => wide.get(x.dataset.id)), col = (board.clientWidth + GAP) / 12, sum = (list) => list.reduce((p, q) => p + q, 0);
+    const tall = row.map((x) => (x.plotHeight ? x.plotHeight() + x.room() : 0)), x0 = e.clientX, y0 = e.clientY, top0 = page.scrollTop;
+    let x1 = x0, y1 = y0, moved = false, highs = null, shape = null, key = '', split = 0, timer;
+    const spread = (f, a, b) => { for (let i = a, spare = 12 - sum(f.slice(a, b)); spare > 0; i = i + 1 < b ? i + 1 : a, spare -= unit) f[i] += unit; };
+    function plan(d) {
+      const f = [...from]; let left = Math.abs(d);
+      const take = (i, to) => { const g = Math.min(left, f[i] - least); f[i] -= g; left -= g; if (to >= 0) f[to] += g; };
+      if (d > 0) { const g = Math.min(left, 12 - sum(from)); f[at] += g; left -= g; for (let i = at + 1; i < n; i++) take(i, at); }
+      else if (last) take(at, -1);
+      else for (let i = at; i >= 0; i--) take(i, at + 1);
+      if (left <= 1.2 || n === 1 || (last && d < 0)) return { f, cut: 0 };
+      const g = [...from], cut = d > 0 && last ? at : at + 1;
+      if (d > 0) { g[at] = 12 - (last ? 0 : sum(g.slice(0, at))); if (last) spread(g, 0, cut); else spread(g, cut, n); }
+      else { spread(g, 0, cut); g[cut] = 12 - sum(g.slice(cut + 1)); }
+      return { f: g, cut };
+    }
+    function whole({ f, cut }, done) {
+      if (cut) return f;
+      const near = (v) => Math.round(v / unit) * unit, s = f.map(near), total = near(sum(f));
+      if (last && at >= 0 && !done) s[at] = Math.min(12 - sum(s.slice(0, at)), Math.ceil((f[at] - .12) / unit) * unit); // the next row must not slip underneath
+      else { const giver = f.findIndex((v, i) => i !== at && Math.abs(v - s[i]) > .001); if (giver >= 0) s[giver] = total - sum(s.filter((_, i) => i !== giver)); }
+      return s;
+    }
+    function wearRow(p, s, done) {
+      const now = `${s}|${p.cut}`, set = () => row.forEach((x, i) => {
+        x.className = x.className.replace(/\bw\d+\b/, `w${s[i]}`);
+        const a = sum(p.f.slice(0, i)) - sum(s.slice(0, i)), b = a + p.f[i] - s[i];
+        x.style.marginLeft = p.cut || done || !a ? '' : `${a * col}px`; x.style.marginRight = p.cut || done || !b ? '' : `${-b * col}px`;
+      });
+      if (now === key) set(); else { glide(set, p.cut || split ? [] : row); key = now; split = p.cut; }
+    }
+    function move() {
+      const dx = axis === 'y' || one ? 0 : (x1 - x0) / col, dy = axis === 'x' ? 0 : y1 - y0 + page.scrollTop - top0;
+      if (!moved && Math.hypot(x1 - x0, y1 - y0) < 4) return;
+      if (!moved) { moved = true; lane.classList.remove('enter'); board.style.setProperty('--col', `${col}px`); board.classList.add('pushing', `push-${axis}`); }
+      if (axis !== 'y') { shape = plan(dx); wearRow(shape, whole(shape)); }
+      if (axis !== 'x' && (highs || Math.abs(dy) > 6)) { highs = tall.map((h) => clamp(Math.round(h + dy), 140, 1000)); row.forEach((x, i) => x.tall?.(highs[i])); }
+      if (axis === 'x' || !highs) refit(row, true);
+      badge.textContent = [axis !== 'y' && !one && `${Math.round(whole(shape, true)[at] / 12 * 100)}% wide`, axis !== 'x' && `${highs ? highs[at] : Math.round(el.plotHeight())} high`].filter(Boolean).join(', ');
+    }
+    const badge = Object.assign(document.createElement('span'), { className: 'size' }); el.append(badge); el.classList.add('sizing');
+    handle.onpointermove = (m) => { x1 = m.clientX; y1 = m.clientY; move(); };
+    if (axis !== 'x') timer = setInterval(() => { const by = y1 > innerHeight - 40 ? 14 : y1 < 70 ? -14 : 0; if (moved && by) { const was = page.scrollTop; page.scrollTo({ top: was + by, behavior: 'instant' }); if (page.scrollTop !== was) move(); } }, 16);
+    const end = app.guard(async (keepIt) => {
+      if (!pushing) return;
+      pushing = null; clearInterval(timer);
+      handle.onpointermove = handle.onpointerup = handle.onpointercancel = null;
+      badge.remove(); el.classList.remove('sizing'); el.draggable = held; board.classList.remove('pushing', `push-${axis}`);
+      if (!moved) return;
+      if (!keepIt) return redraw();
+      const s = shape ? whole(shape, true) : from, next = new Map(row.map((x, i) => [x.dataset.id, { ...(s[i] !== from[i] && { w: s[i] }), ...(highs && x.plotHeight && { h: highs[i] }) }]));
+      if (shape) { board.classList.add('easing'); key = ''; wearRow(shape, s, true); setTimeout(() => { board.classList.remove('easing'); if (here() && !pushing) { if (arranging) redraw(); else refit(); } }, 230); }
+      if (![...next.values()].some((x) => Object.keys(x).length)) return;
+      remember();
+      spec.tiles = spec.tiles.map((x) => ({ ...x, ...next.get(x.id) }));
+      if (!shape) { if (arranging) redraw(); else refit(); }
+      await store();
+    });
+    pushing = () => end(false);
+    handle.onpointerup = () => end(true); handle.onpointercancel = () => end(false);
+  }
+  let pushing = null;
+  const keys = (e) => {
+    if (!here()) return document.removeEventListener('keydown', keys, true);
+    if (e.key === 'Escape' && pushing) { e.preventDefault(); e.stopPropagation(); pushing(); }
+    else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && past.length && !pushing && !app.dialog?.open && !e.target.closest?.('input,textarea,select,[contenteditable]')) { e.preventDefault(); app.guard(undo)(); }
+  };
+  document.addEventListener('keydown', keys, true);
   const arrangeTools = (t, i, all) => `${step('left', 'left', 'Move earlier', !i)}${step('right', 'right', 'Move later', i === all.length - 1)}${step('narrower', 'narrower', 'Narrower', t.w <= 3)}${step('wider', 'wider', 'Wider', t.w >= 12)}${step('shorter', 'shorter', 'Shorter')}${step('taller', 'taller', 'Taller')}${step('hide', 'hide', 'Hide this chart')}`;
 
   function drawAll(first) {
@@ -516,7 +611,8 @@ export async function openStudio(app, lane, ws, here) {
     const cards = seen().filter((t) => known.has(t.id)).map((mine, i, all) => {
       const { h, paint, ...rest } = known.get(mine.id), t = { ...rest, w: mine.w, ...(mine.h && { h: mine.h }), ...(mine.paint && { paint: mine.paint }) };
       const el = tileCard(t, c, arranging ? { tools: tools(t) } : { onPick: pick, onRange: range, tools: tools(t) });
-      if (arranging) { $('.chart-head', el).insertAdjacentHTML('afterend', `<div class="tile-bar" role="group" aria-label="Arrange ${esc(t.title)}">${arrangeTools(t, i, all)}</div>`); if (el.plotHeight && $('.plot', el)) resizable(el, t); }
+      if (arranging) { $('.chart-head', el).insertAdjacentHTML('afterend', `<div class="tile-bar" role="group" aria-label="Arrange ${esc(t.title)}">${arrangeTools(t, i, all)}</div>`); }
+      pushable(el, t);
       movable(el, t.id); if (!first) el.classList.remove('draw');
       return el;
     });

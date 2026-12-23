@@ -90,7 +90,13 @@ def json_value(v):
 def write_json(path: Path, value) -> None:
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(path)
+    for wait in (.02, .05, .1, .2, .4, None):  # on Windows a virus scanner or a reader can hold the file for a moment
+        try:
+            return tmp.replace(path)
+        except PermissionError:
+            if wait is None:
+                raise
+            time.sleep(wait)
 
 
 class Workspace:
