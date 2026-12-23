@@ -6,6 +6,7 @@ import json
 import logging
 import os
 import threading
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import agent, dashboard, exports, share
+from . import agent, dashboard, exports, share, transform
 from .llm import CLAUDE_MODELS, ClaudeChat, OllamaChat, claude_ready, ollama_models
 from .samples import sample_store
 from .overview import Overview
@@ -222,6 +223,70 @@ def clear_chat(wid: str):
     ws = idle(workspace(wid))
     ws.save_chat([])
     return detail(ws)
+
+
+# ---------------------------------------------------------------- transforming files
+def draft(wid: str) -> Workspace:
+    ws = workspace(wid)
+    if not ws.meta.get("draft"):
+        raise HTTPException(404, "This file is no longer open. Add it again.")
+    return ws
+
+
+def chosen(ws: Workspace, names) -> list[str]:
+    picked = [t for t in ws.tables if not names or t in names]
+    if not picked:
+        raise DataError("Choose at least one table.")
+    return picked
+
+
+@app.post("/api/transform")
+async def transform_files(files: list[UploadFile] = File(...)):
+    await asyncio.to_thread(transform.forget_old_drafts, store, time.time() - 86400)
+    ws = store.create(Path((files[0].filename or "File").replace("\\", "/")).stem)
+    ws.meta["draft"] = True
+    work, errors = transform.Transformer(ws), []
+    try:
+        for f in files:
+            try:
+                async with received(ws, f) as (target, name):
+                    await asyncio.to_thread(work.add, target, name)
+            except DataError as e:
+                errors.append(str(e))
+        if not ws.tables:
+            raise DataError(" ".join(errors) or "No data was found.")
+        ws.save()
+        tables = [{"name": t, "rows": i["rows"], "columns": i["columns"], "source": i["source"], "preview": ws.query(f"SELECT * FROM {quote(t)}", 30)}
+                  for t, i in ws.tables.items()]
+    except BaseException:
+        store.delete(ws.id)
+        raise
+    return {"id": ws.id, "name": ws.meta["name"], "tables": tables, "notes": work.notes, "warnings": [*errors, *work.warnings]}
+
+
+@app.post("/api/transform/{wid}/keep")
+def keep_transformed(wid: str, body: dict = Body(...)):
+    ws = draft(wid)
+    names = chosen(ws, body.get("tables"))
+    if into := body.get("into"):
+        target = idle(workspace(str(into)))
+        added = transform.keep(ws, names, target)
+        store.delete(wid)
+        return {"added": added, "errors": [], "workspace": detail(target)}
+    for t in [t for t in ws.tables if t not in names]:
+        ws.drop_table(t)
+    del ws.meta["draft"]
+    ws.save()
+    return {"added": names, "errors": [], "workspace": detail(ws)}
+
+
+@app.post("/api/transform/{wid}/download")
+def download_transformed(wid: str, body: dict = Body(...)):
+    ws, kind = draft(wid), str(body.get("kind", ""))
+    if kind not in transform.KINDS:
+        raise DataError("Choose a file type.")
+    data, media, ext = transform.download(ws, chosen(ws, body.get("tables")), kind)
+    return Response(data, media_type=media, headers={"X-Extension": ext})
 
 
 # ---------------------------------------------------------------- overview and dashboard

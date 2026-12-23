@@ -17,3 +17,4 @@ python-pptx>=1.0
 xlsxwriter>=3.2
 tableauhyperapi>=0.0.19000
 pbixray>=0.3
+pypdfium2>=5.0

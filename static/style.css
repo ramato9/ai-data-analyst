@@ -71,6 +71,48 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .row.new .grow{flex:none}
 .row.new:hover{background:#1f3854;border-color:#48678a}
 .row.new svg.i{color:#f79a68}
+/* transform a file */
+.row.change{min-height:42px;padding:6px 12px;margin-bottom:4px;border-radius:12px;border:1px dashed #3a5674;font-weight:600}
+.row.change:hover{background:#182b42;border-color:#6f94bb}
+.row.change svg.i{color:#7bb6fa;transition:transform .3s var(--ease)}
+.row.change:hover svg.i{transform:rotate(-12deg) scale(1.1)}
+.link{color:var(--sql);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.tf-hint{margin-top:18px;font-size:14.5px;color:var(--ink-2)}
+.dlg .dropzone[data-pick]{margin-top:18px}
+.tf-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.tf-kinds li{padding:10px 14px;border-radius:12px;background:var(--sunken)}
+.tf-kinds b{display:block;font-weight:600;font-size:14.5px}
+.tf-kinds span{font-size:13px;color:var(--ink-2)}
+.tf-work{padding:34px 0 40px;text-align:center}
+.tf-work b{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.tf-art{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:24px;color:var(--ink-3)}
+.tf-art .sheet{display:grid;gap:7px;align-content:center;width:64px;height:80px;padding:12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);box-shadow:var(--shadow)}
+.tf-art .sheet i{height:5px;border-radius:3px;background:var(--line-strong);animation:tf-read 1.6s var(--ease) infinite}
+.tf-art .sheet i:nth-child(2){width:70%;animation-delay:.15s}.tf-art .sheet i:nth-child(3){width:90%;animation-delay:.3s}.tf-art .sheet i:nth-child(4){width:50%;animation-delay:.45s}
+.tf-art .cells{display:grid;grid-template-columns:repeat(3,24px);gap:4px}
+.tf-art .cells i{height:16px;border-radius:4px;background:var(--focus);animation:tf-cell 1.6s var(--ease) infinite}
+.tf-art .cells i:nth-child(3n+2){animation-delay:.12s}.tf-art .cells i:nth-child(3n){animation-delay:.24s}
+@keyframes tf-read{50%{background:var(--focus)}}
+@keyframes tf-cell{0%,100%{opacity:.2;transform:scale(.86)}50%{opacity:1;transform:none}}
+.tf-notes{display:grid;gap:10px;margin-top:10px}
+.tf-done{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 20px;margin:0;padding:0;list-style:none;font-size:14.5px}
+.tf-done li,.tf-warn{display:flex;gap:9px;align-items:flex-start;min-width:0;overflow-wrap:anywhere}
+.tf-done svg.i{width:18px;height:18px;margin-top:2px;color:var(--good);flex:none}
+.tf-warn{padding:9px 13px;border-radius:10px;background:var(--warn-bg);color:var(--ink);font-size:14px}
+.tf-warn svg.i{width:18px;height:18px;margin-top:1px;color:var(--warn);flex:none}
+.tf-tabs{display:flex;gap:8px;margin-top:16px;padding:2px 2px 6px;overflow-x:auto}
+.tf-tab{display:flex;align-items:center;flex:none;padding-left:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.tf-tab:has([aria-pressed=true]){border-color:var(--focus);background:var(--sql-bg)}
+.tf-tab input{width:17px;height:17px;accent-color:var(--focus)}
+.tf-tab button{padding:8px 14px 8px 10px;text-align:left}
+.tf-tab b{display:block;font-weight:600;font-size:14.5px}
+.tf-tab span{font-size:12.5px;color:var(--ink-2)}
+.tf-view{margin-top:14px}
+.tf-foot{align-items:center;flex-wrap:wrap}
+.tf-foot .grow{flex:1}
+.dlg .tf-as{display:flex;align-items:center;gap:8px;margin:0;font-weight:400;color:var(--ink-2)}
+.tf-as select{min-height:40px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink)}
+.btn.icon-only{padding:8px 11px;margin-left:-4px}
 .row.find{border-radius:12px;color:var(--ink-2)}
 kbd{padding:1px 6px;border:1px solid var(--line-strong);border-radius:5px;font:500 11.5px var(--sans);color:var(--ink-2)}
 #sidebar kbd{border-color:#34495f}
@@ -514,6 +556,7 @@ dialog.find .dlg{padding:0}
   .tabs button svg{display:none}.tabs button{padding:3px 8px;font-size:13.5px}.tabs i,[data-act=present]{display:none}
   .top-tools{margin-left:0;gap:0}.top{gap:4px;padding:8px}
   .pick{flex:1;min-width:0}.pick select{width:100%;min-width:0}.tip-line{width:100%;margin:0}
+  .tf-kinds{grid-template-columns:repeat(2,minmax(0,1fr))}.tf-foot .btn:not(.icon-only){flex:1 1 100%}.tf-foot .grow{display:none}.tf-as{flex:1}.tf-as select{flex:1}
   .row.find kbd{display:none}
   .lane{padding-left:16px;padding-right:16px}
   .composer{padding:0 12px 12px}

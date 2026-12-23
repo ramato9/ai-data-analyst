@@ -588,7 +588,8 @@ class Store:
             return self._items[wid]
 
     def list(self) -> list[dict]:
-        items = [self.get(p.parent.name).summary() for p in self.folder.glob("*/meta.json")]
+        found = [self.get(p.parent.name) for p in self.folder.glob("*/meta.json")]
+        items = [w.summary() for w in found if not w.meta.get("draft")]  # drafts are files being transformed
         return sorted(items, key=lambda i: -i["created"])
 
     def delete(self, wid: str) -> None:

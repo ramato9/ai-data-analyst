@@ -3,6 +3,7 @@ import { chartCard } from './charts.js';
 import { openExport } from './export.js';
 import { isMetrics, metrics } from './report.js';
 import { overviewView, skeleton } from './overview.js';
+import { openTransform } from './transform.js';
 
 const $ = (s, root = document) => root.querySelector(s);
 const S = { spaces: [], ws: null, status: null, live: null, open: new Set(), adding: '', view: 'chat', cards: null, ov: {} };
@@ -50,6 +51,7 @@ function drawSidebar() {
   sidebar.innerHTML = `<div class="brand"><img src="/static/icon.svg" alt="">AI Data Analyst</div>
     <div class="side-scroll">
       <button class="row new" data-act="new">${icon('plus')}<span class="grow">New dataset</span></button>
+      <button class="row change" data-act="transform" title="Turn a PDF, photo, web page or almost any file into clean tables">${icon('wand')}<span class="grow">Transform a file</span></button>
       <button class="row find" data-act="find">${icon('search')}<span class="grow">Find anything</span><kbd>Ctrl K</kbd></button>
       ${S.spaces.length ? `<div class="side-head">Datasets</div>` : ''}
       ${S.spaces.map((w) => `<div class="ws"><button class="row ${w.id === S.ws?.id ? 'on' : ''}" data-ws="${w.id}" ${w.id === S.ws?.id ? 'aria-current="page"' : ''}>${icon('db')}<span class="grow">${esc(w.name)}</span></button>
@@ -83,7 +85,8 @@ function drawMain() {
       <h1>Ask your data a question. See how it got the answer.</h1>
       <p>Add a file or a database and ask in plain words. The analyst writes the SQL and Python, draws the charts, and links each figure to the step it came from.</p>
       ${S.adding ? `<div class="busy-line" role="status"><span class="spin"></span>${esc(S.adding)}</div>` : `${addButtons()}
-      <div class="alt"><button class="btn primary big" data-act="sample">${icon('spark')}Try the sample coffee store</button><button class="btn big" data-act="connect">${icon('db')}Connect a database</button></div>`}
+      <div class="alt"><button class="btn primary big" data-act="sample">${icon('spark')}Try the sample coffee store</button><button class="btn big" data-act="connect">${icon('db')}Connect a database</button></div>
+      <p class="tf-hint">Have a PDF, a photo of a table or something else? <button class="link" data-act="transform">Transform any file</button></p>`}
       ${modelBanner()}</div>${demo()}</section></div>`;
     if (!S.ws) Object.assign($('.top', main).style, { borderBottomColor: 'transparent', background: 'none' });
     return;
@@ -527,6 +530,8 @@ async function inSpace(name, work) {
 const upload = guard(async (files) => {
   files = [...files];
   if (!files.length) return;
+  // Anything beyond plain data files goes through the transformer, which can read nearly everything.
+  if (files.some((f) => !fileInput.accept.split(',').includes(/\.[^.]*$/.exec(f.name.toLowerCase())?.[0]))) return void (free() && openTransform(transformer, files));
   const label = files.length === 1 ? files[0].name : `${files.length} files`;
   await addTo(`Reading ${label}`, () => inSpace(files[0].name.replace(/\.[^.]+$/, ''), (id) => {
     const form = new FormData();
@@ -628,7 +633,7 @@ function openFind() {
       ...S.ws.suggestions.map((q) => ({ label: q, glyph: 'spark', hint: 'Ask', run: () => ask(q) })),
       ...Object.keys(S.ws.tables).map((t) => ({ label: t, glyph: 'table', hint: 'Table', run: () => openTable(t) }))] : []),
     ...S.spaces.filter((w) => w.id !== S.ws?.id).map((w) => ({ label: w.name, glyph: 'db', hint: 'Dataset', run: () => openSpace(w.id) })),
-    act('New dataset', 'plus', 'new'), ...(S.ws ? [act('Add data', 'upload', 'add')] : []), act('Choose the AI model', 'spark', 'settings'), act('Switch light or dark theme', isDark() ? 'sun' : 'moon', 'theme'),
+    act('New dataset', 'plus', 'new'), act('Transform a file', 'wand', 'transform'), ...(S.ws ? [act('Add data', 'upload', 'add')] : []), act('Choose the AI model', 'spark', 'settings'), act('Switch light or dark theme', isDark() ? 'sun' : 'moon', 'theme'),
   ];
   openDialog(`<div class="find-box">${icon('search')}<input role="combobox" aria-expanded="true" aria-controls="found" aria-label="Find a page, table, dataset or action" placeholder="Find, or type a question" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="found" id="found" role="listbox" aria-label="Results"></div>`);
   dialog.className = 'find';
@@ -656,8 +661,11 @@ function openFind() {
 
 /* ---------- events ---------- */
 const exporter = { api, toast, openDialog, dlgHead, dialog, guard, status: (s) => (s ? (S.status = s) : S.status) };
+const transformer = { api, toast, openDialog, dlgHead, dialog, guard, current: () => S.ws,
+  kept: async (r) => { await loadSpaces(); show(r.workspace); toast(`Added ${r.added.join(', ')}`); } };
 const actions = {
   new: () => free() && show(null),
+  transform: () => free() && !S.adding && openTransform(transformer),
   nav: () => { $('#app').classList.add('open'); $('#scrim').hidden = false; },
   overview: () => setView('overview'), find: openFind,
   present: async () => { $('#app').classList.add('present'); await document.documentElement.requestFullscreen(); toast('Press Esc to leave full screen'); },
@@ -748,7 +756,7 @@ const hasFiles = (e) => e.dataTransfer?.types.includes('Files');
 addEventListener('dragenter', (e) => { if (hasFiles(e)) { depth++; $('#drop').hidden = false; } });
 addEventListener('dragleave', (e) => { if (hasFiles(e) && --depth <= 0) { depth = 0; $('#drop').hidden = true; } });
 addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
-addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; $('#drop').hidden = true; if (dialog.open) dialog.close(); upload(e.dataTransfer.files); });
+addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; $('#drop').hidden = true; if (dialog.open && dialog.take) return dialog.take(e.dataTransfer.files); if (dialog.open) dialog.close(); upload(e.dataTransfer.files); });
 
 /* ---------- start ---------- */
 let statusReady = Promise.resolve();

@@ -18,6 +18,7 @@ Upload a file or connect a database, ask a question in plain words, and get an a
 - **Ask in plain words.** The analyst writes the SQL or Python, runs it, and explains the result.
 - **Keep a dashboard.** Pin any chart or query result. Swap in a newer file and the whole dashboard updates.
 - **Read** CSV, Excel, Parquet, JSON, SQLite, DuckDB, Power BI (`.pbix`) and Tableau (`.twbx`, `.tdsx`, `.hyper`) files, or connect to PostgreSQL and MySQL.
+- **Transform almost any file.** Drop in a PDF, a scan or photo of a table, a Word or PowerPoint file, a web page, nested JSON or XML, a log, an email or a ZIP. The tables inside are found and cleaned, every change is listed, and you can open the result as a dataset or download it as Excel, CSV, JSON or Parquet. No model is involved. Scans and photos use the text reader built into Windows.
 - **Export** to PDF, Word, PowerPoint, a web page, Excel, CSV, images, Power BI (`.pbip`) and Tableau (`.twbx`). Charts in PowerPoint, Excel, Power BI and Tableau stay editable.
 - **Share** by email or Teams chat, or post the summary in a Teams, Slack or Discord channel.
 
@@ -56,6 +57,7 @@ question -> agent (plans, picks tools) -> run_sql | run_python | create_chart
 | `app/workspace.py` | Loads data into DuckDB, column profiles, read-only queries |
 | `app/sandbox.py`, `app/py_harness.py` | Runs the model's Python in a separate, restricted process |
 | `app/main.py` | Web API, with answers streamed as they are made |
+| `app/transform.py` | Finds and cleans the tables in PDFs, pictures, documents and other files (`app/ocr.py` reads pictures) |
 | `app/overview.py` | Builds the overview: picks the measures, links the tables, writes the queries |
 | `app/dashboard.py` | Saved cards, re-run on the current data |
 | `app/exports.py`, `app/bi_export.py` | Office, PDF and data files; Power BI and Tableau files |
