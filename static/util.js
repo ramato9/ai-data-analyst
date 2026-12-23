@@ -1,7 +1,7 @@
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const PATHS = {
-  plus: 'M12 5v14M5 12h14', chevron: 'm9 6 6 6-6 6', x: 'M6 6l12 12M18 6 6 18', send: 'M12 19V5M6 11l6-6 6 6',
+  plus: 'M12 5v14M5 12h14', edit: 'M4 20l1-4.5L16 4.5l3.5 3.5-11 11zM13.5 7l3.5 3.5', chevron: 'm9 6 6 6-6 6', x: 'M6 6l12 12M18 6 6 18', send: 'M12 19V5M6 11l6-6 6 6',
   stop: 'M7 7h10v10H7z', menu: 'M4 7h16M4 12h16M4 17h16', more: 'M5 12h.01M12 12h.01M19 12h.01',
   table: 'M4 5h16v14H4zM4 10h16M10 10v9', db: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
   code: 'm8 7-5 5 5 5M16 7l5 5-5 5', chart: 'M5 20V11M12 20V4M19 20v-6', plan: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',

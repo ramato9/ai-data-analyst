@@ -41,7 +41,7 @@ export function moment(value, grain) {
   if (grain === 'year') return String(d.getUTCFullYear());
   return d.toLocaleDateString('en-GB', { ...(grain === 'month' ? {} : { day: 'numeric' }), month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
-function ticks(lo, hi, count) {
+export function ticks(lo, hi, count) {
   const step0 = (hi - lo || Math.abs(hi) || 1) / Math.max(1, count);
   const mag = 10 ** Math.floor(Math.log10(step0));
   const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= step0 * 0.999);
@@ -79,19 +79,19 @@ const nice = (s) => { const t = String(s).replace(/_/g, ' '); return t.charAt(0)
 
 /* ---------- drawing ---------- */
 let ruler;
-function measure(text, bold) {
+export function measure(text, bold) {
   ruler ??= document.createElement('canvas').getContext('2d');
   ruler.font = `${bold ? 600 : 400} 12px "Instrument Sans", system-ui, sans-serif`;
   return ruler.measureText(text).width;
 }
-function clip(text, max) {
+export function clip(text, max) {
   text = String(text);
   if (measure(text) <= max) return text;
   while (text.length > 1 && measure(text + '…') > max) text = text.slice(0, -1);
   return text.trimEnd() + '…';
 }
 // A bar with rounded corners only at the end that carries the value.
-function bar(x, y, w, h, dir) {
+export function bar(x, y, w, h, dir) {
   const r = Math.min(4, w / 2, h / 2);
   if (h <= 0 || w <= 0) return '';
   if (dir === 'up') return `M${x} ${y + h}V${y + r}q0 ${-r} ${r} ${-r}H${x + w - r}q${r} 0 ${r} ${r}V${y + h}z`;
@@ -341,7 +341,7 @@ export function chartCard(c, extra = '', { onPick, picked } = {}) {
 }
 
 export const LIGHT = {
-  '--surface': '#fff', '--ink': '#14202b', '--ink-2': '#51606d', '--grid': '#e7e7e7', '--axis': '#c2c2c2', '--s1': '#257de0', '--s2': '#f47230', '--s3': '#00b894', '--s4': '#f2a600', '--s5': '#ee7fac', '--s6': '#008a17', '--s7': '#6a4ce2', '--s8': '#ec4647',
+  '--surface': '#fff', '--ink': '#14202b', '--ink-2': '#51606d', '--ink-3': '#5b6b7b', '--grid': '#e7e7e7', '--axis': '#c2c2c2', '--s1': '#257de0', '--s2': '#f47230', '--s3': '#00b894', '--s4': '#f2a600', '--s5': '#ee7fac', '--s6': '#008a17', '--s7': '#6a4ce2', '--s8': '#ec4647',
 };
 // Reports and exports are always light, whatever theme the app is in.
 const names = (c, data) => data.series.map((s) => (c.series ? String(s.name) : nice(s.name)));
@@ -365,9 +365,12 @@ export async function chartPng(c, title = c.title, w = 860) {
     return s;
   }).join('') : '';
   const head = legend ? ly + 28 : 36, W = w + pad * 2, H = h + head + pad * 2;
-  const markup = `<svg xmlns="${SVG}" width="${W}" height="${H}"><style>text{font:12px system-ui,"Segoe UI",sans-serif;fill:var(--ink-2)}.val{fill:var(--ink);font-weight:600}.title{font-size:15px;font-weight:600;fill:var(--ink)}</style>
-    <rect width="100%" height="100%" fill="var(--surface)"/><g transform="translate(${pad} ${pad})"><text class="title" y="14">${esc(title)}</text>${legend}<g transform="translate(0 ${head})">${body}</g></g></svg>`
-    .replace(/var\((--[\w-]+)\)/g, (_, n) => LIGHT[n]);
+  return toUrl(`<g transform="translate(${pad} ${pad})"><text class="title" y="14">${esc(title)}</text>${legend}<g transform="translate(0 ${head})">${body}</g></g>`, W, H);
+}
+async function toCanvas(inner, W, H, page) {
+  const markup = `<svg xmlns="${SVG}" width="${W}" height="${H}"><style>text{font:12px system-ui,"Segoe UI",sans-serif;fill:var(--ink-2)}.val,.cell,.big,.huge,.title{fill:var(--ink)}.val,.big,.huge,.title{font-weight:600}.title{font-size:15px}.big{font-size:22px}.huge{font-size:26px}.hit,.spot,.near{display:none}.faded{opacity:.28}</style>
+    <rect width="100%" height="100%" fill="${page}"/>${inner}</svg>`
+    .replace(/var\((--[\w-]+)\)/g, (_, n) => LIGHT[n]).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
   const img = new Image();
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
   await img.decode();
@@ -375,5 +378,7 @@ export async function chartPng(c, title = c.title, w = 860) {
   const ctx = canvas.getContext('2d');
   ctx.scale(2, 2);
   ctx.drawImage(img, 0, 0);
-  return canvas.toDataURL('image/png');
+  return canvas;
 }
+const toUrl = async (inner, W, H) => (await toCanvas(inner, W, H, 'var(--surface)')).toDataURL('image/png');
+export const svgPng = async (inner, W, H, page = 'var(--surface)') => { const canvas = await toCanvas(inner, W, H, page); return new Promise((done) => canvas.toBlob(done, 'image/png')); };

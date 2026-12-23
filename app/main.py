@@ -17,7 +17,7 @@ from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import agent, dashboard, exports, public, share, transform
+from . import agent, dashboard, exports, public, share, studio, transform
 from .llm import CLAUDE_MODELS, ClaudeChat, OllamaChat, claude_ready, ollama_models
 from .samples import DEMO, pokemon, sample_store
 from .overview import Overview
@@ -365,6 +365,37 @@ def get_overview(wid: str, measure: str = "", split: str = "", period: str = "",
     page = Overview(workspace(wid)).build(measure, split, period, dim, value)
     page["cards"] = [{k: v for k, v in c.items() if k not in ("args", "view")} for c in page["cards"]]
     return page
+
+
+@app.get("/api/workspaces/{wid}/studio")
+def get_studio(wid: str, measure: str = "", by: str = ""):
+    """The built dashboard. With a measure or a split it is planned again around those, without saving."""
+    ws = workspace(wid)
+    s = studio.Studio(ws)
+    spec, auto = (s.auto(measure, by), True) if measure or by else studio.load(ws, s)
+    return {**spec, "auto": auto, "fields": s.fields()}
+
+
+@app.post("/api/workspaces/{wid}/studio/data")
+def studio_data(wid: str, body: dict = Body(default={})):
+    """The numbers for a set of charts. Only names of columns and values come in: the queries are written in studio.py."""
+    ws = workspace(wid)
+    s = studio.Studio(ws)
+    tiles, kpis = body.get("tiles"), body.get("kpis")
+    if not isinstance(tiles, list) or not isinstance(kpis, list) or len(tiles) > studio.MAX_TILES or not all(isinstance(t, dict) for t in tiles):
+        raise DataError("This dashboard can't be read.")
+    return s.data({"tiles": tiles, "kpis": kpis[:studio.MAX_KPIS]}, body.get("filters"))
+
+
+@app.put("/api/workspaces/{wid}/studio")
+def save_studio(wid: str, body: dict = Body(...)):
+    return studio.save(workspace(wid), body)
+
+
+@app.delete("/api/workspaces/{wid}/studio")
+def reset_studio(wid: str):
+    studio.reset(workspace(wid))
+    return {"ok": True}
 
 
 @app.get("/api/workspaces/{wid}/dashboard")

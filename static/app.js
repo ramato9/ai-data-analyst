@@ -3,6 +3,7 @@ import { chartCard } from './charts.js';
 import { openExport } from './export.js';
 import { isMetrics, metrics } from './report.js';
 import { overviewView, skeleton } from './overview.js';
+import { openStudio } from './studio.js';
 import { openTransform } from './transform.js';
 
 const $ = (s, root = document) => root.querySelector(s);
@@ -94,6 +95,7 @@ function drawMain() {
     return;
   }
   if (S.view === 'board') return void guard(drawBoard)();
+  if (S.view === 'studio') return void guard(drawStudio)();
   if (S.view === 'overview') return void guard(drawOverview)(true);
   const chat = S.ws.chat;
   main.innerHTML = `${topBar(S.ws.name, tools())}<div class="scroll"><div class="lane"></div></div>${composer}`;
@@ -117,9 +119,9 @@ function tools() {
   const n = Object.keys(S.ws.pins).length, { view } = S, board = view === 'board';
   const tab = (id, glyph, text) => `<button data-act="${id}" ${view === id ? 'aria-current="page"' : ''}>${icon(glyph)}${text}</button>`;
   const some = board ? n : view === 'chat' && S.ws.chat.some((t) => t.status === 'done');
-  return `<nav class="tabs" aria-label="View">${tab('overview', 'gauge', 'Overview')}${tab('chat', 'chat', 'Chat')}${tab('board', 'pin', `Dashboard${n ? `<i>${n}</i>` : ''}`)}</nav>
+  return `<nav class="tabs" aria-label="View">${tab('overview', 'gauge', 'Overview')}${tab('studio', 'chart', 'Dashboard')}${tab('chat', 'chat', 'Chat')}${tab('board', 'pin', `Saved${n ? `<i>${n}</i>` : ''}`)}</nav>
     <span class="top-tools">${some ? `<button class="btn small" data-act="export" aria-label="Export or share" title="Export or share">${icon('share')}<span>Export</span></button>` : ''}
-    ${view === 'overview' || (board && n) ? `<button class="icon-btn" data-act="present" aria-label="Present full screen" title="Present full screen">${icon('expand')}</button>` : ''}
+    ${view === 'overview' || view === 'studio' || (board && n) ? `<button class="icon-btn" data-act="present" aria-label="Present full screen" title="Present full screen">${icon('expand')}</button>` : ''}
     ${view === 'chat' && (S.ws.chat.length || S.live) ? `<button class="icon-btn" data-act="clear" aria-label="Clear chat" title="Clear chat">${icon('trash')}</button>` : ''}</span>`;
 }
 function drawTools() {
@@ -130,7 +132,7 @@ function drawTools() {
 
 /* ---------- dashboard ---------- */
 const pinButton = (turn, step) => {
-  const on = step.id in S.ws.pins, text = on ? 'Remove from dashboard' : 'Add to dashboard';
+  const on = step.id in S.ws.pins, text = on ? 'Remove from saved charts' : 'Save this chart';
   return `<button class="icon-btn pin" data-pin="${esc(turn)}" data-step-id="${esc(step.id)}" aria-pressed="${on}" title="${text}" aria-label="${text}">${icon('pin')}</button>`;
 };
 const togglePin = async (b) => {
@@ -140,7 +142,7 @@ const togglePin = async (b) => {
   if (S.ws !== ws) return;
   main.querySelectorAll(`[data-step-id="${CSS.escape(step)}"]`).forEach((x) => { x.outerHTML = pinButton(x.dataset.pin, { id: step }); });
   drawTools();
-  toast(card ? 'Removed from the dashboard' : 'Added to the dashboard');
+  toast(card ? 'Removed from your saved charts' : 'Saved');
 };
 /* The overview redraws in place, so a filter never loses the reader's place. */
 let asked = 0;
@@ -167,6 +169,13 @@ async function drawOverview(first) {
 const pickOf = (dim, value) => (S.ov.dim === dim && S.ov.value === value ? { dim: '', value: '' } : { dim, value });
 const setOverview = guard(async (change) => { S.ov = { ...S.ov, ...change }; await drawOverview(); });
 
+async function drawStudio() {
+  const ws = S.ws, here = () => S.ws === ws && S.view === 'studio' && lane.isConnected;
+  main.innerHTML = `${topBar(ws.name, tools())}<div class="scroll"><div class="ov-lane st-lane" aria-busy="true">${$('.ov-lane', Object.assign(document.createElement('div'), { innerHTML: skeleton() })).innerHTML}</div></div>`;
+  const lane = $('.st-lane', main);
+  try { await openStudio({ api, guard, toast, openDialog, dlgHead, dialog }, lane, ws, here); }
+  catch (e) { if (here()) $('.scroll', main).innerHTML = `<section class="empty"><h2>No dashboard for this data</h2><p>${esc(e.message)}</p><button class="btn primary" data-act="chat">Go to the chat</button></section>`; }
+}
 async function drawBoard() {
   const ws = S.ws;
   const here = () => S.ws === ws && S.view === 'board', path = `/workspaces/${ws.id}/dashboard`;
@@ -187,10 +196,10 @@ function drawCards(cards) {
   const lane = $('.board-lane', main);
   if (!cards.length) {
     lane.innerHTML = `<section class="empty"><svg class="art" viewBox="0 0 200 110" aria-hidden="true"><g fill="var(--surface)" stroke="var(--line-strong)"><rect x="1" y="1" width="94" height="50" rx="9"/><rect x="105" y="1" width="94" height="50" rx="9"/><rect x="1" y="59" width="198" height="50" rx="9" stroke-dasharray="5 5"/></g><path d="M14 38l16-10 14 6 18-18 18 8" fill="none" stroke="var(--s1)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 40V28M138 40V16M154 40V23M170 40V12" stroke="var(--s2)" stroke-width="8"/><path d="M100 77v14M93 84h14" stroke="var(--ink-3)" stroke-width="2.5" stroke-linecap="round"/></svg>
-      <h2>Build your own dashboard</h2><p>Use the ${icon('pin')} button on any chart or query result to keep it here. It updates when the data does.</p><div class="alt"><button class="btn primary" data-act="fill">${icon('spark')}Start with the overview charts</button><button class="btn" data-act="chat">Ask a question</button></div></section>`;
+      <h2>Nothing saved yet</h2><p>Use the ${icon('pin')} button on any chart or query result to keep it here. It updates when the data does.</p><div class="alt"><button class="btn primary" data-act="fill">${icon('spark')}Start with the overview charts</button><button class="btn" data-act="chat">Ask a question</button></div></section>`;
     return;
   }
-  lane.innerHTML = `<div class="ov-bar"><div class="grow"><h2>Dashboard</h2><p>${plural(cards.length, 'card')}, always showing the current data. Drag a title to rearrange.</p></div></div><div class="board"></div>`;
+  lane.innerHTML = `<div class="ov-bar"><div class="grow"><h2>Saved charts</h2><p>${plural(cards.length, 'card')}, always showing the current data. Drag a title to rearrange.</p></div></div><div class="board"></div>`;
   cards.forEach((c, i) => { const el = cardView(c); el.style.setProperty('--n', Math.min(i, 9)); lane.lastChild.append(el); });
 }
 function cardView(card) {
@@ -239,7 +248,7 @@ function openCard(id) {
   dialog.querySelectorAll('[data-move]').forEach((b) => { b.onclick = guard(async () => { dialog.close(); await moveCard(id, +b.dataset.move); }); });
   $('[data-drop]', dialog).onclick = guard(async () => { S.ws.pins = await api(cardPath(id), { method: 'DELETE' }); dialog.close(); await drawBoard(); });
 }
-const address = () => '#' + S.ws.id + { board: '/dashboard', overview: '/overview', chat: '/chat' }[S.view];
+const address = () => '#' + S.ws.id + { studio: '/dashboard', board: '/saved', overview: '/overview', chat: '/chat' }[S.view];
 const setView = (view) => {
   if (!S.ws || S.view === view) return;
   S.view = view;
@@ -306,7 +315,7 @@ function toggleStep(li, step, open, turn) {
       ${view.error ? `<div class="err">${esc(view.error)}</div>` : ''}
       ${view.columns ? (view.rows.length ? grid(view.columns, view.rows) : '<p class="note">No rows</p>') : ''}
       ${view.truncated ? `<p class="note">Showing the first ${view.rows.length} rows</p>` : ''}
-      ${turn && step.tool === 'run_sql' && view.rows?.length ? `<p class="keep">${pinButton(turn, step)}<span>Keep this result on the dashboard</span></p>` : ''}
+      ${turn && step.tool === 'run_sql' && view.rows?.length ? `<p class="keep">${pinButton(turn, step)}<span>Keep this result with your saved charts</span></p>` : ''}
       ${view.output?.trim() ? `<div class="out" tabindex="0">${esc(view.output.trim())}</div>` : ''}`;
     $('.copy', body)?.addEventListener('click', guard(async () => { await navigator.clipboard.writeText(String(code)); toast('Code copied'); }));
   }
@@ -632,7 +641,7 @@ function openMore(id) {
 function openFind() {
   const act = (label, glyph, name, hint = 'Action') => ({ label, glyph, hint, run: () => actions[name]() });
   const all = [
-    ...(S.ws && Object.keys(S.ws.tables).length ? [act('Overview', 'gauge', 'overview', 'Page'), act('Chat', 'chat', 'chat', 'Page'), act('Dashboard', 'pin', 'board', 'Page'),
+    ...(S.ws && Object.keys(S.ws.tables).length ? [act('Overview', 'gauge', 'overview', 'Page'), act('Chat', 'chat', 'chat', 'Page'), act('Dashboard', 'chart', 'studio', 'Page'), act('Saved charts', 'pin', 'board', 'Page'),
       ...S.ws.suggestions.map((q) => ({ label: q, glyph: 'spark', hint: 'Ask', run: () => ask(q) })),
       ...Object.keys(S.ws.tables).map((t) => ({ label: t, glyph: 'table', hint: 'Table', run: () => openTable(t) }))] : []),
     ...S.spaces.filter((w) => w.id !== S.ws?.id).map((w) => ({ label: w.name, glyph: 'db', hint: 'Dataset', run: () => openSpace(w.id) })),
@@ -677,7 +686,7 @@ const actions = {
     for (const c of page.cards) ws.pins = await api(`${path}/dashboard`, { method: 'POST', json: { overview, step: c.step } });
     if (S.ws === ws && S.view === 'board') await drawBoard();
   },
-  chat: () => setView('chat'), board: () => setView('board'), formulas: openFormulas,
+  chat: () => setView('chat'), board: () => setView('board'), studio: () => setView('studio'), formulas: openFormulas,
   export: () => (S.view === 'chat' || S.cards) && openExport(exporter, { ws: S.ws, cards: S.view === 'board' ? S.cards : null }),
   add: openAdd, connect: openConnect, settings: openSettings,
   close: () => dialog.close(),
@@ -785,7 +794,7 @@ guard(async () => {
 async function follow() {
   const [id, view] = location.hash.slice(1).split('/');
   const want = S.spaces.find((w) => w.id === id) ?? S.spaces[0];
-  const asked = want?.id === id && { dashboard: 'board', overview: 'overview', chat: 'chat' }[view];
+  const asked = want?.id === id && { dashboard: 'studio', saved: 'board', overview: 'overview', chat: 'chat' }[view];
   if (asked) S.view = asked;
   show(want ? await api('/workspaces/' + want.id) : null, !!asked);
 }

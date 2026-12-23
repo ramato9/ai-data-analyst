@@ -45,7 +45,7 @@ def test_visitors_cannot_see_each_other(site):
     assert r.json()["added"] == ["a"] and len(ann.get("/api/workspaces").json()) == 1
     assert bob.get("/api/workspaces").json() == []
     for method, path, body in [("GET", "", None), ("DELETE", "", None), ("PATCH", "", {"name": "x"}), ("GET", "/tables/a", None), ("GET", "/overview", None),
-                               ("GET", "/dashboard", None), ("POST", "/ask", {"question": "?"}), ("POST", "/export", {"format": "csv"}), ("POST", "/stop", None)]:
+                               ("GET", "/dashboard", None), ("GET", "/studio", None), ("POST", "/studio/data", {"tiles": [], "kpis": []}), ("PUT", "/studio", {"tiles": [], "kpis": []}), ("DELETE", "/studio", None), ("POST", "/ask", {"question": "?"}), ("POST", "/export", {"format": "csv"}), ("POST", "/stop", None)]:
         assert bob.request(method, f"/api/workspaces/{wid}{path}", json=body).status_code == 404, path
     assert ann.get(f"/api/workspaces/{wid}").status_code == 200
     assert "owner" not in ann.get(f"/api/workspaces/{wid}").text
@@ -171,7 +171,8 @@ def test_pokemon_sample(site):
     for turn in ws["chat"]:  # the example answers must still be what the data says
         for s in turn["steps"]:
             if s["args"].get("sql"):
-                assert main.store._items[ws["id"]].query(s["args"]["sql"])["rows"] == s["view"].get("rows", s["view"].get("chart", {}).get("rows"))
+                now, then = main.store._items[ws["id"]].query(s["args"]["sql"])["rows"], s["view"].get("rows", s["view"].get("chart", {}).get("rows"))
+                assert sorted(now) == sorted(then)  # without ORDER BY, the order may differ
     page = c.get(f"/api/workspaces/{ws['id']}/overview").json()
     assert page["measure"] == "avg:total_stats" and page["split"] == "pokemon.primary_type"
     assert not [m["id"] for m in page["measures"] if m["id"].startswith("sum:")]  # adding up HP means nothing

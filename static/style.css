@@ -485,6 +485,78 @@ dialog.wide{width:min(980px,calc(100vw - 32px))}
 .ghost.tall{height:320px}.kpis+.board{margin-top:16px}
 @keyframes shimmer{from{background-position:120% 0}to{background-position:-30% 0}}
 
+/* ---------- dashboard builder ---------- */
+.ov-lane.st-lane{max-width:1440px}
+.st-acts{display:flex;flex-wrap:wrap;gap:8px}
+.st-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
+.st-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1 1 100%;min-height:40px}
+.st-chips .tip-line{margin:0}
+.st-chips .link{padding:8px}
+.drop{position:relative}
+.drop summary{display:flex;align-items:center;gap:7px;min-height:40px;padding:6px 10px 6px 14px;border:1px solid var(--line-strong);border-radius:11px;background:var(--surface);font-size:14px;font-weight:600;cursor:pointer;list-style:none;transition:border-color .15s,background .15s}
+.drop summary::-webkit-details-marker{display:none}
+.drop summary:hover{border-color:var(--ink-3)}
+.drop summary.on{border-color:var(--brand);background:var(--sql-bg)}
+.drop summary b{min-width:20px;padding:0 6px;border-radius:99px;background:var(--brand);color:var(--brand-ink);font-size:12px;text-align:center}
+.drop summary svg.i{width:15px;height:15px;color:var(--ink-3);transform:rotate(90deg);transition:transform .2s}
+.drop[open] summary svg.i{transform:rotate(-90deg)}
+.drop-list{position:absolute;z-index:20;top:calc(100% + 6px);left:0;width:max-content;min-width:220px;max-width:min(320px,80vw);max-height:320px;overflow-y:auto;padding:6px;border:1px solid var(--line-strong);border-radius:13px;background:var(--surface);box-shadow:var(--lift);animation:pop .18s var(--ease)}
+.drop-list label{display:flex;align-items:center;gap:10px;min-height:36px;padding:5px 10px;border-radius:8px;font-size:14px;cursor:pointer}
+.drop-list label:hover{background:var(--hover)}
+.drop-list input,.st-edit input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--focus);flex:none}
+.drop-list span{flex:1;min-width:0;overflow-wrap:anywhere}
+.drop-list em{font-style:normal;font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.kpis.st-kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}
+.kpi.still{padding:15px 18px 12px}
+.kpi.still:has(svg.spark){padding-bottom:0}
+.kpi.still:hover{transform:none}
+.kpi.still b{font-size:27px}
+.kpi.still small{font-size:13px;color:var(--ink-3)}
+.kpi.still .spark{width:calc(100% + 36px);margin:auto -18px 0}
+.st-board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.st-board .chart{margin:0;min-width:0}
+.tile{display:flex;flex-direction:column}
+.w4{grid-column:span 4}.w6{grid-column:span 6}.w8{grid-column:span 8}.w12{grid-column:1/-1}
+.st-board .chart-head{cursor:grab}
+.st-board .moving{opacity:.4}.st-board .over{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus)}
+.st-lane[aria-busy=true] .st-board,.st-lane[aria-busy=true] .st-kpis{opacity:.55;transition:opacity .2s .12s}
+.tile .plot{margin-top:12px}
+.tile .plot text{pointer-events:none}
+.tile .plot text.big{font-size:22px;font-weight:600;fill:var(--ink)}
+.tile .plot text.cell{fill:var(--ink)}
+.plot.pickable .mark{cursor:pointer}
+.plot.brushable{touch-action:pan-y;user-select:none}.plot.brushable .mark{cursor:col-resize}
+.spot>line,.spot>circle{opacity:0}.spot.on>line,.spot.on>circle{opacity:1}
+.caption{margin-top:auto;padding-top:12px;font-size:14px;color:var(--ink-2)}
+.tile-none{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-height:140px;color:var(--ink-2);text-align:center;grid-column:1/-1}
+.st-edit{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0 26px}
+.st-edit .dlg-foot{grid-column:1/-1;align-items:center;flex-wrap:wrap}
+.st-edit .dlg-foot .grow{flex:1}
+.st-kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.st-kinds button{display:grid;justify-items:center;gap:5px;padding:10px 2px 8px;border:1px solid var(--line);border-radius:11px;font-size:12.5px;font-weight:600;color:var(--ink-2);transition:background .15s,border-color .15s}
+.st-kinds button:hover{background:var(--hover)}
+.st-kinds [aria-pressed=true]{border-color:var(--brand);background:var(--sql-bg);color:var(--ink);box-shadow:0 0 0 1px var(--brand)}
+.st-kinds [aria-pressed=true] svg.i{color:var(--sql)}
+.dlg .st-measure,.st-fields{display:block}
+.dlg .st-measure label,.st-edit label:not(.tick),.dlg form>label{margin-top:12px}
+.st-measure select,.st-edit select,.dlg [data-by]{display:block;width:100%;min-height:42px;margin-top:6px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font-weight:400}
+.st-edit fieldset{max-height:210px;overflow-y:auto;margin:12px 0 0;padding:8px 12px 10px;border:1px solid var(--line);border-radius:10px}
+.st-edit legend{padding:0 4px;font-size:14px;font-weight:600}
+.st-edit .tick{margin-top:8px!important}
+.st-preview{min-width:0}
+.st-preview .chart{margin:12px 0 0;box-shadow:none}
+.st-preview .chart-tools{display:none}
+.st-preview .plot{max-height:440px;overflow-y:auto}
+.st-list{display:grid;gap:6px;margin:16px 0 0;padding:0;list-style:none}
+.st-list li{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 14px;border:1px solid var(--line);border-radius:10px}
+.st-list .grow{flex:1}
+.st-add{margin-top:8px;padding-bottom:4px}.st-add .btn{margin-top:12px}
+.enter .st-kpis .kpi,.enter .tile{animation:up .55s var(--ease) both;animation-delay:calc(var(--n,0)*45ms)}
+.draw .web{transform-box:fill-box;transform-origin:center;animation:pop .6s .2s var(--ease) both}
+.present .st-acts{display:none}.present .ov-lane.st-lane{max-width:1800px}
+@media (max-width:1150px){.w4,.w8{grid-column:span 6}}
+@media (max-width:860px){.st-board .chart{grid-column:1/-1}.st-edit{grid-template-columns:minmax(0,1fr)}.st-acts .btn{flex:1 1 40%}.kpis.st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* welcome picture: the sample store's real figures */
 .demo{position:relative;padding:22px;border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:var(--lift)}
 .demo .bub{width:fit-content;max-width:88%;margin-left:auto;padding:10px 16px;border-radius:16px 16px 4px 16px;background:var(--brand);color:var(--brand-ink);font-weight:500}

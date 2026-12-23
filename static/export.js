@@ -23,7 +23,7 @@ let last = SITE ? 'html' : 'pdf';
 export function openExport(app, { ws, cards }) {
   const turns = ws.chat.filter((t) => t.status === 'done');
   const $ = (s) => app.dialog.querySelector(s);
-  app.openDialog(`${app.dlgHead(cards ? 'Export dashboard' : 'Export answers')}<form>
+  app.openDialog(`${app.dlgHead(cards ? 'Export saved charts' : 'Export answers')}<form>
     <label for="ex-title">Title</label><input class="field" id="ex-title" maxlength="120" value="${esc(cards || turns.length > 1 ? ws.name : turns[0].question.slice(0, 120))}">
     ${!cards && turns.length > 1 ? `<fieldset class="picks"><legend>Include</legend>${turns.map((t) => `<label class="tick"><input type="checkbox" name="turn" value="${t.id}" checked><span>${esc(t.question)}</span></label>`).join('')}</fieldset>` : ''}
     ${FORMATS.map(([group, list]) => `<fieldset class="formats"><legend>${group}</legend>${list.map(([id, name, note]) => `<label class="fmt"><input type="radio" name="format" value="${id}" ${id === last ? 'checked' : ''}><b>${name}</b><span>${note}</span></label>`).join('')}</fieldset>`).join('')}
