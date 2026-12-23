@@ -7,6 +7,8 @@ import { openTransform } from './transform.js';
 
 const $ = (s, root = document) => root.querySelector(s);
 const S = { spaces: [], ws: null, status: null, live: null, open: new Set(), adding: '', view: 'chat', cards: null, ov: {} };
+// Set when the app runs as a website for others: the largest file in MB. Some tools are off there.
+const SITE = +document.documentElement.dataset.site || 0;
 const main = $('#main'), sidebar = $('#sidebar'), dialog = $('#dialog'), fileInput = $('#file');
 
 /* ---------- server ---------- */
@@ -14,7 +16,7 @@ async function api(path, options = {}) {
   const init = { ...options, headers: { 'X-Analyst': '1', ...(options.headers ?? {}) } };
   if (options.json !== undefined) { init.body = JSON.stringify(options.json); init.headers['Content-Type'] = 'application/json'; }
   let r;
-  try { r = await fetch('/api' + path, init); } catch { throw new Error('The app is not responding. Is it still running in the terminal?'); }
+  try { r = await fetch('/api' + path, init); } catch { throw new Error(SITE ? 'The site is not responding. Check your connection and try again.' : 'The app is not responding. Is it still running in the terminal?'); }
   if (!r.ok) {
     const body = await r.json().catch(() => ({}));
     throw new Error(typeof body.detail === 'string' ? body.detail : `Request failed (${r.status}).`);
@@ -69,8 +71,8 @@ const closeNav = () => { $('#app').classList.remove('open'); $('#scrim').hidden 
 
 /* ---------- main area ---------- */
 const topBar = (title, extra = '') => `<header class="top"><button class="icon-btn menu" data-act="nav" aria-label="Open menu">${icon('menu')}</button><h1 class="grow">${esc(title)}</h1>${extra}</header>`;
-const addButtons = () => `<button class="dropzone" data-act="browse"><span class="tile">${icon('upload')}</span><div><b>Drop files here, or choose them</b><span>CSV, Excel, Power BI, Tableau, Parquet, JSON, SQLite or DuckDB, up to 300 MB each</span></div></button>`;
-const modelBanner = () => (modelName() || !S.status ? '' : `<div class="banner"><p>No AI model is set up yet, so questions can't be answered.</p><button class="btn small" data-act="settings">Set up a model</button></div>`);
+const addButtons = () => `<button class="dropzone" data-act="browse"><span class="tile">${icon('upload')}</span><div><b>Drop files here, or choose them</b><span>${SITE ? `CSV, Excel, Parquet, JSON or SQLite, up to ${SITE} MB each` : 'CSV, Excel, Power BI, Tableau, Parquet, JSON, SQLite or DuckDB, up to 300 MB each'}</span></div></button>`;
+const modelBanner = () => (modelName() || !S.status ? '' : `<div class="banner"><p>${SITE ? 'New questions need a Claude API key. Everything else works without one.' : "No AI model is set up yet, so questions can't be answered."}</p><button class="btn small" data-act="settings">${SITE ? 'Add a key' : 'Set up a model'}</button></div>`);
 
 // Real figures from the sample store, so the picture shows what the app really does.
 const DEMO = [['Italy', 84.1], ['Germany', 76.7], ['France', 46.4], ['Spain', 38.8]];
@@ -83,10 +85,10 @@ function drawMain() {
   if (!S.ws || !Object.keys(S.ws.tables).length) {
     main.innerHTML = `${topBar(S.ws?.name ?? '')}<div class="scroll"><section class="welcome"><div class="hero-text">
       <h1>Ask your data a question. See how it got the answer.</h1>
-      <p>Add a file or a database and ask in plain words. The analyst writes the SQL and Python, draws the charts, and links each figure to the step it came from.</p>
+      <p>${SITE ? 'Add a file and ask in plain words. The analyst writes the SQL' : 'Add a file or a database and ask in plain words. The analyst writes the SQL and Python'}, draws the charts, and links each figure to the step it came from.</p>
       ${S.adding ? `<div class="busy-line" role="status"><span class="spin"></span>${esc(S.adding)}</div>` : `${addButtons()}
-      <div class="alt"><button class="btn primary big" data-act="sample">${icon('spark')}Try the sample coffee store</button><button class="btn big" data-act="connect">${icon('db')}Connect a database</button></div>
-      <p class="tf-hint">Have a PDF, a photo of a table or something else? <button class="link" data-act="transform">Transform any file</button></p>`}
+      <div class="alt"><button class="btn primary big" data-act="pokemon">${icon('spark')}Explore 1,025 Pokémon</button><button class="btn big" data-act="sample">${icon('chart')}Try a coffee store</button>${SITE ? '' : `<button class="btn big" data-act="connect">${icon('db')}Connect a database</button>`}</div>
+      <p class="tf-hint">Have a PDF, a photo of a table or something else? <button class="link" data-act="transform">Transform any file</button></p>${SITE ? '<p class="tf-hint">Only you can see what you add. It is deleted after 24 hours.</p>' : ''}`}
       ${modelBanner()}</div>${demo()}</section></div>`;
     if (!S.ws) Object.assign($('.top', main).style, { borderBottomColor: 'transparent', background: 'none' });
     return;
@@ -506,7 +508,7 @@ function show(ws, keep) {
 const free = () => { if (S.live) { toast('Wait for the current answer, or stop it.'); return false; } return true; };
 async function openSpace(id) { if (free()) show(await api('/workspaces/' + id)); }
 
-async function addTo(label, work) {
+async function addTo(label, work, view) {
   if (!free() || S.adding) return;
   S.adding = label;
   drawMain();
@@ -515,6 +517,7 @@ async function addTo(label, work) {
     S.adding = '';
     await loadSpaces();
     show(result.workspace);
+    if (view) setView(view);
     if (result.errors.length) toast(result.errors.join(' '));
     else toast(`Added ${result.added.join(', ')}`);
     return true;
@@ -555,9 +558,9 @@ async function openSettings() {
   openDialog(`${dlgHead('Model')}<p>The model decides which queries to run and writes the answer.</p>
     <form class="models"><h3>Claude, by Anthropic</h3>${s.claude_models.map((m) => opt('claude', m, !s.claude_ready)).join('')}
     <label for="key">${s.claude_ready ? 'Replace the API key' : 'Claude API key'}</label><input class="field" id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
-    <p class="hint">Kept in memory until you close the app. To keep it for good, put it in the .env file. With Claude, column details, results and your questions are sent to Anthropic.</p>
-    <h3>On this computer, with Ollama</h3>${s.ollama_models.map((m) => opt('ollama', m)).join('') || '<p class="hint">No model that can use tools was found. Install Ollama, then run: <span class="mono">ollama pull qwen3:8b</span></p>'}
-    ${s.ollama_models.length ? '<p class="hint">Free and private: nothing leaves this computer. Slower, and more likely to misread hard questions.</p>' : ''}
+    <p class="hint">${SITE ? `Only used for your own questions, never shown to anyone, and forgotten when the site restarts. ${s.own_key ? '' : s.left ? `Without a key you have ${plural(s.left, 'free question')} left today.` : ''} Column details, results and your questions are sent to Anthropic.` : 'Kept in memory until you close the app. To keep it for good, put it in the .env file. With Claude, column details, results and your questions are sent to Anthropic.'}</p>
+    ${SITE ? '' : `<h3>On this computer, with Ollama</h3>${s.ollama_models.map((m) => opt('ollama', m)).join('') || '<p class="hint">No model that can use tools was found. Install Ollama, then run: <span class="mono">ollama pull qwen3:8b</span></p>'}
+    ${s.ollama_models.length ? '<p class="hint">Free and private: nothing leaves this computer. Slower, and more likely to misread hard questions.</p>' : ''}`}
     <div class="dlg-foot"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn primary">Save</button></div></form>`);
   $('form', dialog).onsubmit = guard(async (e) => {
     e.preventDefault();
@@ -588,7 +591,7 @@ function openConnect() {
   };
 }
 function openAdd() {
-  openDialog(`${dlgHead('Add data')}<p>New tables join this dataset, so one question can use all of them.</p>${addButtons().replace('class="dropzone"', 'class="dropzone" style="margin-top:18px"')}<div class="alt"><button class="btn" data-act="connect">Connect Postgres or MySQL</button></div>`);
+  openDialog(`${dlgHead('Add data')}<p>New tables join this dataset, so one question can use all of them.</p>${addButtons().replace('class="dropzone"', 'class="dropzone" style="margin-top:18px"')}${SITE ? '' : '<div class="alt"><button class="btn" data-act="connect">Connect Postgres or MySQL</button></div>'}`);
 }
 const openTable = guard(async (name) => {
   const t = await api(`/workspaces/${S.ws.id}/tables/${encodeURIComponent(name)}`);
@@ -680,6 +683,7 @@ const actions = {
   close: () => dialog.close(),
   browse: () => { if (dialog.open) dialog.close(); fileInput.click(); },
   sample: () => addTo('Creating the sample store', async () => ({ workspace: await api('/workspaces/sample', { method: 'POST' }), added: ['orders', 'customers', 'products'], errors: [] })),
+  pokemon: () => addTo('Catching all 1,025 Pokémon', async () => ({ workspace: await api('/workspaces/sample', { method: 'POST', json: { name: 'pokemon' } }), added: ['pokemon'], errors: [] }), 'overview'),
   stop: () => S.live && api(`/workspaces/${S.live.ws}/stop`, { method: 'POST' }),
   clear: () => free() && confirmBox('Clear this chat?', 'All questions and answers for this dataset will be removed. Your tables stay.', 'Clear chat', async () => show(await api(`/workspaces/${S.ws.id}/chat`, { method: 'DELETE' }), true)),
   theme: () => {
@@ -767,7 +771,8 @@ guard(async () => {
     S.status = s;
     drawSidebar();
     // On a busy computer Ollama can miss the first check, so look once more before giving up.
-    if (!s.provider) return new Promise((r) => setTimeout(r, 4000)).then(() => api('/status')).then((again) => {
+    if (!s.provider && SITE && !S.live && !S.adding) drawMain();
+    if (!s.provider && !SITE) return new Promise((r) => setTimeout(r, 4000)).then(() => api('/status')).then((again) => {
       S.status = again;
       drawSidebar();
       if (!again.provider && !S.live && !S.adding) drawMain();

@@ -23,8 +23,10 @@ from urllib.parse import unquote, urlparse
 import duckdb
 import pandas as pd
 
+from . import public
+
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data" / "workspaces"
+DATA_DIR = ROOT / "data" / ("website" if public.on() else "workspaces")
 
 MAX_UPLOAD_BYTES = 300 * 1024 * 1024
 MAX_IMPORT_ROWS = 1_000_000  # per table, when copying from a live database
@@ -138,7 +140,7 @@ class Workspace:
     @contextmanager
     def writer(self):
         with self.lock:
-            con = duckdb.connect(str(self.db))
+            con = duckdb.connect(str(self.db), config=public.DATABASE if public.on() else {})
             try:
                 yield con
             finally:
@@ -151,7 +153,7 @@ class Workspace:
             con = duckdb.connect(
                 str(self.db),
                 read_only=True,
-                config={"enable_external_access": "false", "lock_configuration": "true"},
+                config={"enable_external_access": "false", "lock_configuration": "true", **(public.DATABASE if public.on() else {})},
             )
             try:
                 yield con
@@ -222,6 +224,8 @@ class Workspace:
         ext = Path(original).suffix.lower()
         if ext not in FILE_TYPES:
             raise DataError(f"{ext or 'This file type'} is not supported. Use CSV, Excel, Power BI, Tableau, Parquet, JSON, SQLite or DuckDB.")
+        if public.on() and ext in public.BLOCKED_FILES:
+            raise DataError(f"{ext} files can only be opened when you run the app on your own computer. Use CSV, Excel, JSON, Parquet or SQLite here.")
         stem = Path(original).stem
         with self.writer() as con:
             before = set(self.tables)
@@ -572,10 +576,13 @@ class Store:
         self._lock = threading.Lock()
 
     def create(self, name: str) -> Workspace:
+        if public.on():
+            self._make_room()
         folder = self.folder / uuid.uuid4().hex[:12]
         folder.mkdir()
         write_json(folder / "meta.json", {
-            "name": name.strip()[:80] or "Untitled", "created": time.time(), "tables": {}, "sample": False})
+            "name": name.strip()[:80] or "Untitled", "created": time.time(), "tables": {}, "sample": False,
+            **({"owner": public.owner()} if public.on() else {})})
         duckdb.connect(str(folder / "data.duckdb")).close()
         return self.get(folder.name)
 
@@ -585,10 +592,40 @@ class Store:
         with self._lock:
             if wid not in self._items:
                 self._items[wid] = Workspace(self.folder / wid)
-            return self._items[wid]
+            ws = self._items[wid]
+        if not public.owns(ws.meta):  # the same answer as for one that never existed
+            raise KeyError(wid)
+        return ws
+
+    def _make_room(self) -> None:
+        """On a website: old datasets go, and nobody can fill the disk."""
+        mine = total = 0
+        for path in self.folder.glob("*/meta.json"):
+            try:
+                meta = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if "owner" not in meta:
+                continue
+            if meta["created"] < time.time() - public.KEEP_HOURS * 3600:
+                with self._lock:
+                    self._items.pop(path.parent.name, None)
+                shutil.rmtree(path.parent, ignore_errors=True)
+                continue
+            total += 1
+            mine += meta["owner"] == public.owner()
+        if mine >= public.MAX_DATASETS:
+            raise DataError(f"You can have {public.MAX_DATASETS} datasets here. Delete one first.")
+        if total >= public.MAX_ALL_DATASETS:
+            raise DataError("The site is full right now. Try again later.")
 
     def list(self) -> list[dict]:
-        found = [self.get(p.parent.name) for p in self.folder.glob("*/meta.json")]
+        found = []
+        for p in self.folder.glob("*/meta.json"):
+            try:
+                found.append(self.get(p.parent.name))
+            except KeyError:  # someone else's
+                continue
         items = [w.summary() for w in found if not w.meta.get("draft")]  # drafts are files being transformed
         return sorted(items, key=lambda i: -i["created"])
 

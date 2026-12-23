@@ -10,6 +10,7 @@ import threading
 import time
 from pathlib import Path
 
+from . import public
 from .workspace import DataError, Workspace
 
 HARNESS = Path(__file__).with_name("py_harness.py")
@@ -22,6 +23,8 @@ MAX_OUTPUT = 16_000
 
 def run_python(ws: Workspace, code: str, cancel: threading.Event | None = None, timeout: float = TIMEOUT,
                cpu_limit: float = CPU_LIMIT) -> dict:
+    if public.on():  # the last line of defence: strangers never run code on the server
+        raise DataError("Python is not available on this site. Use SQL.")
     started = time.perf_counter()
     with ws.lock, tempfile.TemporaryDirectory(prefix="analyst_", ignore_cleanup_errors=True) as tmp:
         work = Path(tmp)

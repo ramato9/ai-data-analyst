@@ -1,0 +1,16 @@
+# For the website (ANALYST_PUBLIC=1). Smaller than requirements.txt: the tools that need the rest are off there.
+fastapi>=0.115
+uvicorn>=0.32
+python-multipart>=0.0.18
+python-dotenv>=1.0
+httpx>=0.27
+anthropic>=2.24
+duckdb>=1.4
+pandas>=2.2
+numpy>=2.0
+openpyxl>=3.1
+python-calamine>=0.3
+python-docx>=1.1
+python-pptx>=1.0
+xlsxwriter>=3.2
+pypdfium2>=5.0

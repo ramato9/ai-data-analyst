@@ -1,0 +1,1026 @@
+pokedex_id,name,primary_type,secondary_type,generation,category,legendary,total_stats,hp,attack,defense,special_attack,special_defense,speed,height_m,weight_kg,catch_rate,base_friendship,base_experience,growth_rate,percent_female,egg_group,ability,hidden_ability,species
+1,Bulbasaur,Grass,Poison,Gen 1,Ordinary,False,318,45,49,49,65,65,45,0.7,6.9,45,50,64,Medium Slow,12.5,Grass,Overgrow,,Seed Pokémon
+2,Ivysaur,Grass,Poison,Gen 1,Ordinary,False,405,60,62,63,80,80,60,1.0,13.0,45,50,142,Medium Slow,12.5,Grass,Overgrow,,Seed Pokémon
+3,Venusaur,Grass,Poison,Gen 1,Ordinary,False,525,80,82,83,100,100,80,2.0,100.0,45,50,236,Medium Slow,12.5,Grass,Overgrow,,Seed Pokémon
+4,Charmander,Fire,,Gen 1,Ordinary,False,309,39,52,43,60,50,65,0.6,8.5,45,50,62,Medium Slow,12.5,Dragon,Blaze,,Lizard Pokémon
+5,Charmeleon,Fire,,Gen 1,Ordinary,False,405,58,64,58,80,65,80,1.1,19.0,45,50,142,Medium Slow,12.5,Dragon,Blaze,,Flame Pokémon
+6,Charizard,Fire,Flying,Gen 1,Ordinary,False,534,78,84,78,109,85,100,1.7,90.5,45,50,267,Medium Slow,12.5,Dragon,Blaze,,Flame Pokémon
+7,Squirtle,Water,,Gen 1,Ordinary,False,314,44,48,65,50,64,43,0.5,9.0,45,50,63,Medium Slow,12.5,Monster,Torrent,,Tiny Turtle Pokémon
+8,Wartortle,Water,,Gen 1,Ordinary,False,405,59,63,80,65,80,58,1.0,22.5,45,50,142,Medium Slow,12.5,Monster,Torrent,,Turtle Pokémon
+9,Blastoise,Water,,Gen 1,Ordinary,False,530,79,83,100,85,105,78,1.6,85.5,45,50,239,Medium Slow,12.5,Monster,Torrent,,Shellfish Pokémon
+10,Caterpie,Bug,,Gen 1,Ordinary,False,195,45,30,35,20,20,45,0.3,2.9,255,50,39,Medium Fast,50.0,Bug,Shield Dust,,Worm Pokémon
+11,Metapod,Bug,,Gen 1,Ordinary,False,205,50,20,55,25,25,30,0.7,9.9,120,50,72,Medium Fast,50.0,Bug,Shed Skin,,Cocoon Pokémon
+12,Butterfree,Bug,Flying,Gen 1,Ordinary,False,395,60,45,50,90,80,70,1.1,32.0,45,50,178,Medium Fast,50.0,Bug,Compound Eyes,,Butterfly Pokémon
+13,Weedle,Bug,Poison,Gen 1,Ordinary,False,195,40,35,30,20,20,50,0.3,3.2,255,50,39,Medium Fast,50.0,Bug,Shield Dust,,Hairy Bug Pokémon
+14,Kakuna,Bug,Poison,Gen 1,Ordinary,False,205,45,25,50,25,25,35,0.6,10.0,120,50,72,Medium Fast,50.0,Bug,Shed Skin,,Cocoon Pokémon
+15,Beedrill,Bug,Poison,Gen 1,Ordinary,False,395,65,90,40,45,80,75,1.0,29.5,45,50,178,Medium Fast,50.0,Bug,Swarm,,Poison Bee Pokémon
+16,Pidgey,Normal,Flying,Gen 1,Ordinary,False,251,40,45,40,35,35,56,0.3,1.8,255,50,50,Medium Slow,50.0,Flying,Keen Eye,Big Pecks,Tiny Bird Pokémon
+17,Pidgeotto,Normal,Flying,Gen 1,Ordinary,False,349,63,60,55,50,50,71,1.1,30.0,120,50,122,Medium Slow,50.0,Flying,Keen Eye,Big Pecks,Bird Pokémon
+18,Pidgeot,Normal,Flying,Gen 1,Ordinary,False,479,83,80,75,70,70,101,1.5,39.5,45,50,216,Medium Slow,50.0,Flying,Keen Eye,Big Pecks,Bird Pokémon
+19,Rattata,Normal,,Gen 1,Ordinary,False,253,30,56,35,25,35,72,0.3,3.5,255,50,51,Medium Fast,50.0,Field,Run Away,Hustle,Mouse Pokémon
+20,Raticate,Normal,,Gen 1,Ordinary,False,413,55,81,60,50,70,97,0.7,18.5,127,50,145,Medium Fast,50.0,Field,Run Away,Hustle,Mouse Pokémon
+21,Spearow,Normal,Flying,Gen 1,Ordinary,False,262,40,60,30,31,31,70,0.3,2.0,255,50,52,Medium Fast,50.0,Flying,Keen Eye,,Tiny Bird Pokémon
+22,Fearow,Normal,Flying,Gen 1,Ordinary,False,442,65,90,65,61,61,100,1.2,38.0,90,50,155,Medium Fast,50.0,Flying,Keen Eye,,Beak Pokémon
+23,Ekans,Poison,,Gen 1,Ordinary,False,288,35,60,44,40,54,55,2.0,6.9,255,50,58,Medium Fast,50.0,Dragon,Intimidate,Unnerve,Snake Pokémon
+24,Arbok,Poison,,Gen 1,Ordinary,False,448,60,95,69,65,79,80,3.5,65.0,90,50,157,Medium Fast,50.0,Dragon,Intimidate,Unnerve,Cobra Pokémon
+25,Pikachu,Electric,,Gen 1,Ordinary,False,320,35,55,40,50,50,90,0.4,6.0,190,50,112,Medium Fast,50.0,Fairy,Static,,Mouse Pokémon
+26,Raichu,Electric,,Gen 1,Ordinary,False,485,60,90,55,90,80,110,0.8,30.0,75,50,243,Medium Fast,50.0,Fairy,Static,,Mouse Pokémon
+27,Sandshrew,Ground,,Gen 1,Ordinary,False,300,50,75,85,20,30,40,0.6,12.0,255,50,60,Medium Fast,50.0,Field,Sand Veil,,Mouse Pokémon
+28,Sandslash,Ground,,Gen 1,Ordinary,False,450,75,100,110,45,55,65,1.0,29.5,90,50,158,Medium Fast,50.0,Field,Sand Veil,,Mouse Pokémon
+29,Nidoran♀ (female),Poison,,Gen 1,Ordinary,False,275,55,47,52,40,40,41,0.4,7.0,235,50,55,Medium Slow,100.0,Field,Poison Point,Hustle,Poison Pin Pokémon
+30,Nidorina,Poison,,Gen 1,Ordinary,False,365,70,62,67,55,55,56,0.8,20.0,120,50,128,Medium Slow,100.0,Undiscovered,Poison Point,Hustle,Poison Pin Pokémon
+31,Nidoqueen,Poison,Ground,Gen 1,Ordinary,False,505,90,92,87,75,85,76,1.3,60.0,45,50,227,Medium Slow,100.0,Undiscovered,Poison Point,Sheer Force,Drill Pokémon
+32,Nidoran♂ (male),Poison,,Gen 1,Ordinary,False,273,46,57,40,40,40,50,0.5,9.0,235,50,55,Medium Slow,0.0,Field,Poison Point,Hustle,Poison Pin Pokémon
+33,Nidorino,Poison,,Gen 1,Ordinary,False,365,61,72,57,55,55,65,0.9,19.5,120,50,128,Medium Slow,0.0,Field,Poison Point,Hustle,Poison Pin Pokémon
+34,Nidoking,Poison,Ground,Gen 1,Ordinary,False,505,81,102,77,85,75,85,1.4,62.0,45,50,227,Medium Slow,0.0,Field,Poison Point,Sheer Force,Drill Pokémon
+35,Clefairy,Fairy,,Gen 1,Ordinary,False,323,70,45,48,60,65,35,0.6,7.5,150,140,113,Fast,75.0,Fairy,Cute Charm,Friend Guard,Fairy Pokémon
+36,Clefable,Fairy,,Gen 1,Ordinary,False,483,95,70,73,95,90,60,1.3,40.0,25,140,217,Fast,75.0,Fairy,Cute Charm,Unaware,Fairy Pokémon
+37,Vulpix,Fire,,Gen 1,Ordinary,False,299,38,41,40,50,65,65,0.6,9.9,190,50,60,Medium Fast,75.0,Field,Flash Fire,,Fox Pokémon
+38,Ninetales,Fire,,Gen 1,Ordinary,False,505,73,76,75,81,100,100,1.1,19.9,75,50,177,Medium Fast,75.0,Field,Flash Fire,,Fox Pokémon
+39,Jigglypuff,Normal,Fairy,Gen 1,Ordinary,False,270,115,45,20,45,25,20,0.5,5.5,170,50,95,Fast,75.0,Fairy,Cute Charm,Friend Guard,Balloon Pokémon
+40,Wigglytuff,Normal,Fairy,Gen 1,Ordinary,False,435,140,70,45,85,50,45,1.0,12.0,50,50,218,Fast,75.0,Fairy,Cute Charm,Frisk,Balloon Pokémon
+41,Zubat,Poison,Flying,Gen 1,Ordinary,False,245,40,45,35,30,40,55,0.8,7.5,255,50,49,Medium Fast,50.0,Flying,Inner Focus,,Bat Pokémon
+42,Golbat,Poison,Flying,Gen 1,Ordinary,False,455,75,80,70,65,75,90,1.6,55.0,90,50,159,Medium Fast,50.0,Flying,Inner Focus,,Bat Pokémon
+43,Oddish,Grass,Poison,Gen 1,Ordinary,False,320,45,50,55,75,65,30,0.5,5.4,255,50,64,Medium Slow,50.0,Grass,Chlorophyll,,Weed Pokémon
+44,Gloom,Grass,Poison,Gen 1,Ordinary,False,395,60,65,70,85,75,40,0.8,8.6,120,50,138,Medium Slow,50.0,Grass,Chlorophyll,,Weed Pokémon
+45,Vileplume,Grass,Poison,Gen 1,Ordinary,False,490,75,80,85,110,90,50,1.2,18.6,45,50,221,Medium Slow,50.0,Grass,Chlorophyll,,Flower Pokémon
+46,Paras,Bug,Grass,Gen 1,Ordinary,False,285,35,70,55,45,55,25,0.3,5.4,190,50,57,Medium Fast,50.0,Bug,Effect Spore,Damp,Mushroom Pokémon
+47,Parasect,Bug,Grass,Gen 1,Ordinary,False,405,60,95,80,60,80,30,1.0,29.5,75,50,142,Medium Fast,50.0,Bug,Effect Spore,Damp,Mushroom Pokémon
+48,Venonat,Bug,Poison,Gen 1,Ordinary,False,305,60,55,50,40,55,45,1.0,30.0,190,50,61,Medium Fast,50.0,Bug,Compound Eyes,Run Away,Insect Pokémon
+49,Venomoth,Bug,Poison,Gen 1,Ordinary,False,450,70,65,60,90,75,90,1.5,12.5,75,50,158,Medium Fast,50.0,Bug,Shield Dust,Wonder Skin,Poison Moth Pokémon
+50,Diglett,Ground,,Gen 1,Ordinary,False,265,10,55,25,35,45,95,0.2,0.8,255,50,53,Medium Fast,50.0,Field,Sand Veil,Sand Force,Mole Pokémon
+51,Dugtrio,Ground,,Gen 1,Ordinary,False,425,35,100,50,50,70,120,0.7,33.3,50,50,149,Medium Fast,50.0,Field,Sand Veil,Sand Force,Mole Pokémon
+52,Meowth,Normal,,Gen 1,Ordinary,False,290,40,45,35,40,40,90,0.4,4.2,255,50,58,Medium Fast,50.0,Field,Pickup,Unnerve,Scratch Cat Pokémon
+53,Persian,Normal,,Gen 1,Ordinary,False,440,65,70,60,65,65,115,1.0,32.0,90,50,154,Medium Fast,50.0,Field,Limber,Unnerve,Classy Cat Pokémon
+54,Psyduck,Water,,Gen 1,Ordinary,False,320,50,52,48,65,50,55,0.8,19.6,190,50,64,Medium Fast,50.0,Field,Damp,Swift Swim,Duck Pokémon
+55,Golduck,Water,,Gen 1,Ordinary,False,500,80,82,78,95,80,85,1.7,76.6,75,50,175,Medium Fast,50.0,Field,Damp,Swift Swim,Duck Pokémon
+56,Mankey,Fighting,,Gen 1,Ordinary,False,305,40,80,35,35,45,70,0.5,28.0,190,50,61,Medium Fast,50.0,Field,Vital Spirit,Defiant,Pig Monkey Pokémon
+57,Primeape,Fighting,,Gen 1,Ordinary,False,455,65,105,60,60,70,95,1.0,32.0,75,50,159,Medium Fast,50.0,Field,Vital Spirit,Defiant,Pig Monkey Pokémon
+58,Growlithe,Fire,,Gen 1,Ordinary,False,350,55,70,45,70,50,60,0.7,19.0,190,50,70,Slow,25.0,Field,Intimidate,Justified,Puppy Pokémon
+59,Arcanine,Fire,,Gen 1,Ordinary,False,555,90,110,80,100,80,95,1.9,155.0,75,50,194,Slow,25.0,Field,Intimidate,Justified,Legendary Pokémon
+60,Poliwag,Water,,Gen 1,Ordinary,False,300,40,50,40,40,40,90,0.6,12.4,255,50,60,Medium Slow,50.0,Water 1,Water Absorb,Swift Swim,Tadpole Pokémon
+61,Poliwhirl,Water,,Gen 1,Ordinary,False,385,65,65,65,50,50,90,1.0,20.0,120,50,135,Medium Slow,50.0,Water 1,Water Absorb,Swift Swim,Tadpole Pokémon
+62,Poliwrath,Water,Fighting,Gen 1,Ordinary,False,510,90,95,95,70,90,70,1.3,54.0,45,50,230,Medium Slow,50.0,Water 1,Water Absorb,Swift Swim,Tadpole Pokémon
+63,Abra,Psychic,,Gen 1,Ordinary,False,310,25,20,15,105,55,90,0.9,19.5,200,50,62,Medium Slow,25.0,Human-Like,Synchronize,Magic Guard,Psi Pokémon
+64,Kadabra,Psychic,,Gen 1,Ordinary,False,400,40,35,30,120,70,105,1.3,56.5,100,50,140,Medium Slow,25.0,Human-Like,Synchronize,Magic Guard,Psi Pokémon
+65,Alakazam,Psychic,,Gen 1,Ordinary,False,500,55,50,45,135,95,120,1.5,48.0,50,50,225,Medium Slow,25.0,Human-Like,Synchronize,Magic Guard,Psi Pokémon
+66,Machop,Fighting,,Gen 1,Ordinary,False,305,70,80,50,35,35,35,0.8,19.5,180,50,61,Medium Slow,25.0,Human-Like,Guts,Steadfast,Superpower Pokémon
+67,Machoke,Fighting,,Gen 1,Ordinary,False,405,80,100,70,50,60,45,1.5,70.5,90,50,142,Medium Slow,25.0,Human-Like,Guts,Steadfast,Superpower Pokémon
+68,Machamp,Fighting,,Gen 1,Ordinary,False,505,90,130,80,65,85,55,1.6,130.0,45,50,227,Medium Slow,25.0,Human-Like,Guts,Steadfast,Superpower Pokémon
+69,Bellsprout,Grass,Poison,Gen 1,Ordinary,False,300,50,75,35,70,30,40,0.7,4.0,255,50,60,Medium Slow,50.0,Grass,Chlorophyll,,Flower Pokémon
+70,Weepinbell,Grass,Poison,Gen 1,Ordinary,False,390,65,90,50,85,45,55,1.0,6.4,120,50,137,Medium Slow,50.0,Grass,Chlorophyll,,Flycatcher Pokémon
+71,Victreebel,Grass,Poison,Gen 1,Ordinary,False,490,80,105,65,100,70,70,1.7,15.5,45,50,221,Medium Slow,50.0,Grass,Chlorophyll,,Flycatcher Pokémon
+72,Tentacool,Water,Poison,Gen 1,Ordinary,False,335,40,40,35,50,100,70,0.9,45.5,190,50,67,Slow,50.0,Water 3,Clear Body,Rain Dish,Jellyfish Pokémon
+73,Tentacruel,Water,Poison,Gen 1,Ordinary,False,515,80,70,65,80,120,100,1.6,55.0,60,50,180,Slow,50.0,Water 3,Clear Body,Rain Dish,Jellyfish Pokémon
+74,Geodude,Rock,Ground,Gen 1,Ordinary,False,300,40,80,100,30,30,20,0.4,20.0,255,50,60,Medium Slow,50.0,Mineral,Rock Head,Sand Veil,Rock Pokémon
+75,Graveler,Rock,Ground,Gen 1,Ordinary,False,390,55,95,115,45,45,35,1.0,105.0,120,50,137,Medium Slow,50.0,Mineral,Rock Head,Sand Veil,Rock Pokémon
+76,Golem,Rock,Ground,Gen 1,Ordinary,False,495,80,120,130,55,65,45,1.4,300.0,45,50,223,Medium Slow,50.0,Mineral,Rock Head,Sand Veil,Megaton Pokémon
+77,Ponyta,Fire,,Gen 1,Ordinary,False,410,50,85,55,65,65,90,1.0,30.0,190,50,82,Medium Fast,50.0,Field,Run Away,Flame Body,Fire Horse Pokémon
+78,Rapidash,Fire,,Gen 1,Ordinary,False,500,65,100,70,80,80,105,1.7,95.0,60,50,175,Medium Fast,50.0,Field,Run Away,Flame Body,Fire Horse Pokémon
+79,Slowpoke,Water,Psychic,Gen 1,Ordinary,False,315,90,65,65,40,40,15,1.2,36.0,190,50,63,Medium Fast,50.0,Monster,Oblivious,Regenerator,Dopey Pokémon
+80,Slowbro,Water,Psychic,Gen 1,Ordinary,False,490,95,75,110,100,80,30,1.6,78.5,75,50,172,Medium Fast,50.0,Monster,Oblivious,Regenerator,Hermit Crab Pokémon
+81,Magnemite,Electric,Steel,Gen 1,Ordinary,False,325,25,35,70,95,55,45,0.3,6.0,190,50,65,Medium Fast,,Mineral,Magnet Pull,Analytic,Magnet Pokémon
+82,Magneton,Electric,Steel,Gen 1,Ordinary,False,465,50,60,95,120,70,70,1.0,60.0,60,50,163,Medium Fast,,Mineral,Magnet Pull,Analytic,Magnet Pokémon
+83,Farfetch'd,Normal,Flying,Gen 1,Ordinary,False,377,52,90,55,58,62,60,0.8,15.0,45,50,132,Medium Fast,50.0,Field,Keen Eye,Defiant,Wild Duck Pokémon
+84,Doduo,Normal,Flying,Gen 1,Ordinary,False,310,35,85,45,35,35,75,1.4,39.2,190,50,62,Medium Fast,50.0,Flying,Run Away,Tangled Feet,Twin Bird Pokémon
+85,Dodrio,Normal,Flying,Gen 1,Ordinary,False,470,60,110,70,60,60,110,1.8,85.2,45,50,165,Medium Fast,50.0,Flying,Run Away,Tangled Feet,Triple Bird Pokémon
+86,Seel,Water,,Gen 1,Ordinary,False,325,65,45,55,45,70,45,1.1,90.0,190,50,65,Medium Fast,50.0,Field,Thick Fat,Ice Body,Sea Lion Pokémon
+87,Dewgong,Water,Ice,Gen 1,Ordinary,False,475,90,70,80,70,95,70,1.7,120.0,75,50,166,Medium Fast,50.0,Field,Thick Fat,Ice Body,Sea Lion Pokémon
+88,Grimer,Poison,,Gen 1,Ordinary,False,325,80,80,50,40,50,25,0.9,30.0,190,50,65,Medium Fast,50.0,Amorphous,Stench,Poison Touch,Sludge Pokémon
+89,Muk,Poison,,Gen 1,Ordinary,False,500,105,105,75,65,100,50,1.2,30.0,75,50,175,Medium Fast,50.0,Amorphous,Stench,Poison Touch,Sludge Pokémon
+90,Shellder,Water,,Gen 1,Ordinary,False,305,30,65,100,45,25,40,0.3,4.0,190,50,61,Slow,50.0,Water 3,Shell Armor,Overcoat,Bivalve Pokémon
+91,Cloyster,Water,Ice,Gen 1,Ordinary,False,525,50,95,180,85,45,70,1.5,132.5,60,50,184,Slow,50.0,Water 3,Shell Armor,Overcoat,Bivalve Pokémon
+92,Gastly,Ghost,Poison,Gen 1,Ordinary,False,310,30,35,30,100,35,80,1.3,0.1,190,50,62,Medium Slow,50.0,Amorphous,Levitate,,Gas Pokémon
+93,Haunter,Ghost,Poison,Gen 1,Ordinary,False,405,45,50,45,115,55,95,1.6,0.1,90,50,142,Medium Slow,50.0,Amorphous,Levitate,,Gas Pokémon
+94,Gengar,Ghost,Poison,Gen 1,Ordinary,False,500,60,65,60,130,75,110,1.5,40.5,45,50,250,Medium Slow,50.0,Amorphous,Cursed Body,,Shadow Pokémon
+95,Onix,Rock,Ground,Gen 1,Ordinary,False,385,35,45,160,30,45,70,8.8,210.0,45,50,77,Medium Fast,50.0,Mineral,Rock Head,Weak Armor,Rock Snake Pokémon
+96,Drowzee,Psychic,,Gen 1,Ordinary,False,328,60,48,45,43,90,42,1.0,32.4,190,50,66,Medium Fast,50.0,Human-Like,Insomnia,Inner Focus,Hypnosis Pokémon
+97,Hypno,Psychic,,Gen 1,Ordinary,False,483,85,73,70,73,115,67,1.6,75.6,75,50,169,Medium Fast,50.0,Human-Like,Insomnia,Inner Focus,Hypnosis Pokémon
+98,Krabby,Water,,Gen 1,Ordinary,False,325,30,105,90,25,25,50,0.4,6.5,225,50,65,Medium Fast,50.0,Water 3,Hyper Cutter,Sheer Force,River Crab Pokémon
+99,Kingler,Water,,Gen 1,Ordinary,False,475,55,130,115,50,50,75,1.3,60.0,60,50,166,Medium Fast,50.0,Water 3,Hyper Cutter,Sheer Force,Pincer Pokémon
+100,Voltorb,Electric,,Gen 1,Ordinary,False,330,40,30,50,55,55,100,0.5,10.4,190,50,66,Medium Fast,,Mineral,Soundproof,Aftermath,Ball Pokémon
+101,Electrode,Electric,,Gen 1,Ordinary,False,490,60,50,70,80,80,150,1.2,66.6,60,50,172,Medium Fast,,Mineral,Soundproof,Aftermath,Ball Pokémon
+102,Exeggcute,Grass,Psychic,Gen 1,Ordinary,False,325,60,40,80,60,45,40,0.4,2.5,90,50,65,Slow,50.0,Grass,Chlorophyll,,Egg Pokémon
+103,Exeggutor,Grass,Psychic,Gen 1,Ordinary,False,530,95,95,85,125,75,55,2.0,120.0,45,50,186,Slow,50.0,Grass,Chlorophyll,,Coconut Pokémon
+104,Cubone,Ground,,Gen 1,Ordinary,False,320,50,50,95,40,50,35,0.4,6.5,190,50,64,Medium Fast,50.0,Monster,Rock Head,Battle Armor,Lonely Pokémon
+105,Marowak,Ground,,Gen 1,Ordinary,False,425,60,80,110,50,80,45,1.0,45.0,75,50,149,Medium Fast,50.0,Monster,Rock Head,Battle Armor,Bone Keeper Pokémon
+106,Hitmonlee,Fighting,,Gen 1,Ordinary,False,455,50,120,53,35,110,87,1.5,49.8,45,50,159,Medium Fast,0.0,Human-Like,Limber,Unburden,Kicking Pokémon
+107,Hitmonchan,Fighting,,Gen 1,Ordinary,False,455,50,105,79,35,110,76,1.4,50.2,45,50,159,Medium Fast,0.0,Human-Like,Keen Eye,Inner Focus,Punching Pokémon
+108,Lickitung,Normal,,Gen 1,Ordinary,False,385,90,55,75,60,75,30,1.2,65.5,45,50,77,Medium Fast,50.0,Monster,Own Tempo,Cloud Nine,Licking Pokémon
+109,Koffing,Poison,,Gen 1,Ordinary,False,340,40,65,95,60,45,35,0.6,1.0,190,50,68,Medium Fast,50.0,Amorphous,Levitate,Stench,Poison Gas Pokémon
+110,Weezing,Poison,,Gen 1,Ordinary,False,490,65,90,120,85,70,60,1.2,9.5,60,50,172,Medium Fast,50.0,Amorphous,Levitate,Stench,Poison Gas Pokémon
+111,Rhyhorn,Ground,Rock,Gen 1,Ordinary,False,345,80,85,95,30,30,25,1.0,115.0,120,50,69,Slow,50.0,Field,Lightning Rod,Reckless,Spikes Pokémon
+112,Rhydon,Ground,Rock,Gen 1,Ordinary,False,485,105,130,120,45,45,40,1.9,120.0,60,50,170,Slow,50.0,Field,Lightning Rod,Reckless,Drill Pokémon
+113,Chansey,Normal,,Gen 1,Ordinary,False,450,250,5,5,35,105,50,1.1,34.6,30,140,395,Fast,100.0,Fairy,Natural Cure,Healer,Egg Pokémon
+114,Tangela,Grass,,Gen 1,Ordinary,False,435,65,55,115,100,40,60,1.0,35.0,45,50,87,Medium Fast,50.0,Grass,Chlorophyll,Regenerator,Vine Pokémon
+115,Kangaskhan,Normal,,Gen 1,Ordinary,False,490,105,95,80,40,80,90,2.2,80.0,45,50,172,Medium Fast,100.0,Monster,Early Bird,Inner Focus,Parent Pokémon
+116,Horsea,Water,,Gen 1,Ordinary,False,295,30,40,70,70,25,60,0.4,8.0,225,50,59,Medium Fast,50.0,Dragon,Swift Swim,Damp,Dragon Pokémon
+117,Seadra,Water,,Gen 1,Ordinary,False,440,55,65,95,95,45,85,1.2,25.0,75,50,154,Medium Fast,50.0,Dragon,Poison Point,Damp,Dragon Pokémon
+118,Goldeen,Water,,Gen 1,Ordinary,False,320,45,67,60,35,50,63,0.6,15.0,225,50,64,Medium Fast,50.0,Water 2,Swift Swim,Lightning Rod,Goldfish Pokémon
+119,Seaking,Water,,Gen 1,Ordinary,False,450,80,92,65,65,80,68,1.3,39.0,60,50,158,Medium Fast,50.0,Water 2,Swift Swim,Lightning Rod,Goldfish Pokémon
+120,Staryu,Water,,Gen 1,Ordinary,False,340,30,45,55,70,55,85,0.8,34.5,225,50,68,Slow,,Water 3,Illuminate,Analytic,Star Shape Pokémon
+121,Starmie,Water,Psychic,Gen 1,Ordinary,False,520,60,75,85,100,85,115,1.1,80.0,60,50,182,Slow,,Water 3,Illuminate,Analytic,Mysterious Pokémon
+122,Mr. Mime,Psychic,Fairy,Gen 1,Ordinary,False,460,40,45,65,100,120,90,1.3,54.5,45,50,161,Medium Fast,50.0,Human-Like,Soundproof,Technician,Barrier Pokémon
+123,Scyther,Bug,Flying,Gen 1,Ordinary,False,500,70,110,80,55,80,105,1.5,56.0,45,50,100,Medium Fast,50.0,Bug,Swarm,Steadfast,Mantis Pokémon
+124,Jynx,Ice,Psychic,Gen 1,Ordinary,False,455,65,50,35,115,95,95,1.4,40.6,45,50,159,Medium Fast,100.0,Human-Like,Oblivious,Dry Skin,Human Shape Pokémon
+125,Electabuzz,Electric,,Gen 1,Ordinary,False,490,65,83,57,95,85,105,1.1,30.0,45,50,172,Medium Fast,25.0,Human-Like,Static,,Electric Pokémon
+126,Magmar,Fire,,Gen 1,Ordinary,False,495,65,95,57,100,85,93,1.3,44.5,45,50,173,Medium Fast,25.0,Human-Like,Flame Body,,Spitfire Pokémon
+127,Pinsir,Bug,,Gen 1,Ordinary,False,500,65,125,100,55,70,85,1.5,55.0,45,50,175,Slow,50.0,Bug,Hyper Cutter,Moxie,Stag Beetle Pokémon
+128,Tauros,Normal,,Gen 1,Ordinary,False,490,75,100,95,40,70,110,1.4,88.4,45,50,172,Slow,0.0,Field,Intimidate,Sheer Force,Wild Bull Pokémon
+129,Magikarp,Water,,Gen 1,Ordinary,False,200,20,10,55,15,20,80,0.9,10.0,255,50,40,Slow,50.0,Dragon,Swift Swim,,Fish Pokémon
+130,Gyarados,Water,Flying,Gen 1,Ordinary,False,540,95,125,79,60,100,81,6.5,235.0,45,50,189,Slow,50.0,Dragon,Intimidate,,Atrocious Pokémon
+131,Lapras,Water,Ice,Gen 1,Ordinary,False,535,130,85,80,85,95,60,2.5,220.0,45,50,187,Slow,50.0,Monster,Water Absorb,Hydration,Transport Pokémon
+132,Ditto,Normal,,Gen 1,Ordinary,False,288,48,48,48,48,48,48,0.3,4.0,35,50,101,Medium Fast,,Ditto,Limber,,Transform Pokémon
+133,Eevee,Normal,,Gen 1,Ordinary,False,325,55,55,50,45,65,55,0.3,6.5,45,50,65,Medium Fast,12.5,Field,Run Away,Anticipation,Evolution Pokémon
+134,Vaporeon,Water,,Gen 1,Ordinary,False,525,130,65,60,110,95,65,1.0,29.0,45,50,184,Medium Fast,12.5,Field,Water Absorb,,Bubble Jet Pokémon
+135,Jolteon,Electric,,Gen 1,Ordinary,False,525,65,65,60,110,95,130,0.8,24.5,45,50,184,Medium Fast,12.5,Field,Volt Absorb,,Lightning Pokémon
+136,Flareon,Fire,,Gen 1,Ordinary,False,525,65,130,60,95,110,65,0.9,25.0,45,50,184,Medium Fast,12.5,Field,Flash Fire,,Flame Pokémon
+137,Porygon,Normal,,Gen 1,Ordinary,False,395,65,60,70,85,75,40,0.8,36.5,45,50,79,Medium Fast,,Mineral,Trace,Analytic,Virtual Pokémon
+138,Omanyte,Rock,Water,Gen 1,Fossil,False,355,35,40,100,90,55,35,0.4,7.5,45,50,71,Medium Fast,12.5,Water 1,Swift Swim,Weak Armor,Spiral Pokémon
+139,Omastar,Rock,Water,Gen 1,Fossil,False,495,70,60,125,115,70,55,1.0,35.0,45,50,173,Medium Fast,12.5,Water 1,Swift Swim,Weak Armor,Spiral Pokémon
+140,Kabuto,Rock,Water,Gen 1,Fossil,False,355,30,80,90,55,45,55,0.5,11.5,45,50,71,Medium Fast,12.5,Water 1,Swift Swim,Weak Armor,Shellfish Pokémon
+141,Kabutops,Rock,Water,Gen 1,Fossil,False,495,60,115,105,65,70,80,1.3,40.5,45,50,173,Medium Fast,12.5,Water 1,Swift Swim,Weak Armor,Shellfish Pokémon
+142,Aerodactyl,Rock,Flying,Gen 1,Fossil,False,515,80,105,65,60,75,130,1.8,59.0,45,50,180,Slow,12.5,Flying,Rock Head,Unnerve,Fossil Pokémon
+143,Snorlax,Normal,,Gen 1,Ordinary,False,540,160,110,65,65,110,30,2.1,460.0,25,50,189,Slow,12.5,Monster,Immunity,Gluttony,Sleeping Pokémon
+144,Articuno,Ice,Flying,Gen 1,Legendary,True,580,90,85,100,95,125,85,1.7,55.4,3,35,290,Slow,,Undiscovered,Pressure,,Freeze Pokémon
+145,Zapdos,Electric,Flying,Gen 1,Legendary,True,580,90,90,85,125,90,100,1.6,52.6,3,35,290,Slow,,Undiscovered,Pressure,,Electric Pokémon
+146,Moltres,Fire,Flying,Gen 1,Legendary,True,580,90,100,90,125,85,90,2.0,60.0,3,35,290,Slow,,Undiscovered,Pressure,,Flame Pokémon
+147,Dratini,Dragon,,Gen 1,Ordinary,False,300,41,64,45,50,50,50,1.8,3.3,45,35,60,Slow,50.0,Dragon,Shed Skin,,Dragon Pokémon
+148,Dragonair,Dragon,,Gen 1,Ordinary,False,420,61,84,65,70,70,70,4.0,16.5,45,35,147,Slow,50.0,Dragon,Shed Skin,,Dragon Pokémon
+149,Dragonite,Dragon,Flying,Gen 1,Ordinary,False,600,91,134,95,100,100,80,2.2,210.0,45,35,300,Slow,50.0,Dragon,Inner Focus,,Dragon Pokémon
+150,Mewtwo,Psychic,,Gen 1,Legendary,True,680,106,110,90,154,90,130,2.0,122.0,3,0,340,Slow,,Undiscovered,Pressure,,Genetic Pokémon
+151,Mew,Psychic,,Gen 1,Mythical,True,600,100,100,100,100,100,100,0.4,4.0,45,100,300,Medium Slow,,Undiscovered,Synchronize,,New Species Pokémon
+152,Chikorita,Grass,,Gen 2,Ordinary,False,318,45,49,65,49,65,45,0.9,6.4,45,50,64,Medium Slow,12.5,Grass,Overgrow,,Leaf Pokémon
+153,Bayleef,Grass,,Gen 2,Ordinary,False,405,60,62,80,63,80,60,1.2,15.8,45,50,142,Medium Slow,12.5,Grass,Overgrow,,Leaf Pokémon
+154,Meganium,Grass,,Gen 2,Ordinary,False,525,80,82,100,83,100,80,1.8,100.5,45,50,236,Medium Slow,12.5,Grass,Overgrow,,Herb Pokémon
+155,Cyndaquil,Fire,,Gen 2,Ordinary,False,309,39,52,43,60,50,65,0.5,7.9,45,50,62,Medium Slow,12.5,Field,Blaze,,Fire Mouse Pokémon
+156,Quilava,Fire,,Gen 2,Ordinary,False,405,58,64,58,80,65,80,0.9,19.0,45,50,142,Medium Slow,12.5,Field,Blaze,,Volcano Pokémon
+157,Typhlosion,Fire,,Gen 2,Ordinary,False,534,78,84,78,109,85,100,1.7,79.5,45,50,267,Medium Slow,12.5,Field,Blaze,,Volcano Pokémon
+158,Totodile,Water,,Gen 2,Ordinary,False,314,50,65,64,44,48,43,0.6,9.5,45,50,63,Medium Slow,12.5,Monster,Torrent,,Big Jaw Pokémon
+159,Croconaw,Water,,Gen 2,Ordinary,False,405,65,80,80,59,63,58,1.1,25.0,45,50,142,Medium Slow,12.5,Monster,Torrent,,Big Jaw Pokémon
+160,Feraligatr,Water,,Gen 2,Ordinary,False,530,85,105,100,79,83,78,2.3,88.8,45,50,239,Medium Slow,12.5,Monster,Torrent,,Big Jaw Pokémon
+161,Sentret,Normal,,Gen 2,Ordinary,False,215,35,46,34,35,45,20,0.8,6.0,255,50,43,Medium Fast,50.0,Field,Run Away,Frisk,Scout Pokémon
+162,Furret,Normal,,Gen 2,Ordinary,False,415,85,76,64,45,55,90,1.8,32.5,90,50,145,Medium Fast,50.0,Field,Run Away,Frisk,Long Body Pokémon
+163,Hoothoot,Normal,Flying,Gen 2,Ordinary,False,262,60,30,30,36,56,50,0.7,21.2,255,50,52,Medium Fast,50.0,Flying,Insomnia,Tinted Lens,Owl Pokémon
+164,Noctowl,Normal,Flying,Gen 2,Ordinary,False,452,100,50,50,86,96,70,1.6,40.8,90,50,158,Medium Fast,50.0,Flying,Insomnia,Tinted Lens,Owl Pokémon
+165,Ledyba,Bug,Flying,Gen 2,Ordinary,False,265,40,20,30,40,80,55,1.0,10.8,255,50,53,Fast,50.0,Bug,Swarm,Rattled,Five Star Pokémon
+166,Ledian,Bug,Flying,Gen 2,Ordinary,False,390,55,35,50,55,110,85,1.4,35.6,90,50,137,Fast,50.0,Bug,Swarm,Iron Fist,Five Star Pokémon
+167,Spinarak,Bug,Poison,Gen 2,Ordinary,False,250,40,60,40,40,40,30,0.5,8.5,255,50,50,Fast,50.0,Bug,Swarm,Sniper,String Spit Pokémon
+168,Ariados,Bug,Poison,Gen 2,Ordinary,False,400,70,90,70,60,70,40,1.1,33.5,90,50,140,Fast,50.0,Bug,Swarm,Sniper,Long Leg Pokémon
+169,Crobat,Poison,Flying,Gen 2,Ordinary,False,535,85,90,80,70,80,130,1.8,75.0,90,50,241,Medium Fast,50.0,Flying,Inner Focus,,Bat Pokémon
+170,Chinchou,Water,Electric,Gen 2,Ordinary,False,330,75,38,38,56,56,67,0.5,12.0,190,50,66,Slow,50.0,Water 2,Volt Absorb,Water Absorb,Angler Pokémon
+171,Lanturn,Water,Electric,Gen 2,Ordinary,False,460,125,58,58,76,76,67,1.2,22.5,75,50,161,Slow,50.0,Water 2,Volt Absorb,Water Absorb,Light Pokémon
+172,Pichu,Electric,,Gen 2,Baby,False,205,20,40,15,35,35,60,0.3,2.0,190,50,41,Medium Fast,50.0,Undiscovered,Static,,Tiny Mouse Pokémon
+173,Cleffa,Fairy,,Gen 2,Baby,False,218,50,25,28,45,55,15,0.3,3.0,150,140,44,Fast,75.0,Undiscovered,Cute Charm,Friend Guard,Star Shape Pokémon
+174,Igglybuff,Normal,Fairy,Gen 2,Baby,False,210,90,30,15,40,20,15,0.3,1.0,170,50,42,Fast,75.0,Undiscovered,Cute Charm,Friend Guard,Balloon Pokémon
+175,Togepi,Fairy,,Gen 2,Baby,False,245,35,20,65,40,65,20,0.3,1.5,190,50,49,Fast,12.5,Undiscovered,Hustle,Super Luck,Spike Ball Pokémon
+176,Togetic,Fairy,Flying,Gen 2,Ordinary,False,405,55,40,85,80,105,40,0.6,3.2,75,50,142,Fast,12.5,Fairy,Hustle,Super Luck,Happiness Pokémon
+177,Natu,Psychic,Flying,Gen 2,Ordinary,False,320,40,50,45,70,45,70,0.2,2.0,190,50,64,Medium Fast,50.0,Flying,Synchronize,Magic Bounce,Tiny Bird Pokémon
+178,Xatu,Psychic,Flying,Gen 2,Ordinary,False,470,65,75,70,95,70,95,1.5,15.0,75,50,165,Medium Fast,50.0,Flying,Synchronize,Magic Bounce,Mystic Pokémon
+179,Mareep,Electric,,Gen 2,Ordinary,False,280,55,40,40,65,45,35,0.6,7.8,235,50,56,Medium Slow,50.0,Field,Static,,Wool Pokémon
+180,Flaaffy,Electric,,Gen 2,Ordinary,False,365,70,55,55,80,60,45,0.8,13.3,120,50,128,Medium Slow,50.0,Field,Static,,Wool Pokémon
+181,Ampharos,Electric,,Gen 2,Ordinary,False,510,90,75,85,115,90,55,1.4,61.5,45,50,255,Medium Slow,50.0,Field,Static,,Light Pokémon
+182,Bellossom,Grass,,Gen 2,Ordinary,False,490,75,80,95,90,100,50,0.4,5.8,45,50,221,Medium Slow,50.0,Grass,Chlorophyll,,Flower Pokémon
+183,Marill,Water,Fairy,Gen 2,Ordinary,False,250,70,20,50,20,50,40,0.4,8.5,190,50,88,Fast,50.0,Fairy,Thick Fat,Sap Sipper,Aqua Mouse Pokémon
+184,Azumarill,Water,Fairy,Gen 2,Ordinary,False,420,100,50,80,60,80,50,0.8,28.5,75,50,210,Fast,50.0,Fairy,Thick Fat,Sap Sipper,Aqua Rabbit Pokémon
+185,Sudowoodo,Rock,,Gen 2,Ordinary,False,410,70,100,115,30,65,30,1.2,38.0,65,50,144,Medium Fast,50.0,Mineral,Sturdy,Rattled,Imitation Pokémon
+186,Politoed,Water,,Gen 2,Ordinary,False,500,90,75,75,90,100,70,1.1,33.9,45,50,225,Medium Slow,50.0,Water 1,Water Absorb,Drizzle,Frog Pokémon
+187,Hoppip,Grass,Flying,Gen 2,Ordinary,False,250,35,35,40,35,55,50,0.4,0.5,255,50,50,Medium Slow,50.0,Fairy,Chlorophyll,Infiltrator,Cottonweed Pokémon
+188,Skiploom,Grass,Flying,Gen 2,Ordinary,False,340,55,45,50,45,65,80,0.6,1.0,120,50,119,Medium Slow,50.0,Fairy,Chlorophyll,Infiltrator,Cottonweed Pokémon
+189,Jumpluff,Grass,Flying,Gen 2,Ordinary,False,460,75,55,70,55,95,110,0.8,3.0,45,50,230,Medium Slow,50.0,Fairy,Chlorophyll,Infiltrator,Cottonweed Pokémon
+190,Aipom,Normal,,Gen 2,Ordinary,False,360,55,70,55,40,55,85,0.8,11.5,45,50,72,Fast,50.0,Field,Run Away,Skill Link,Long Tail Pokémon
+191,Sunkern,Grass,,Gen 2,Ordinary,False,180,30,30,30,30,30,30,0.3,1.8,235,50,36,Medium Slow,50.0,Grass,Chlorophyll,Early Bird,Seed Pokémon
+192,Sunflora,Grass,,Gen 2,Ordinary,False,425,75,75,55,105,85,30,0.8,8.5,120,50,149,Medium Slow,50.0,Grass,Chlorophyll,Early Bird,Sun Pokémon
+193,Yanma,Bug,Flying,Gen 2,Ordinary,False,390,65,65,45,75,45,95,1.2,38.0,75,50,78,Medium Fast,50.0,Bug,Speed Boost,Frisk,Clear Wing Pokémon
+194,Wooper,Water,Ground,Gen 2,Ordinary,False,210,55,45,45,25,25,15,0.4,8.5,255,50,42,Medium Fast,50.0,Field,Damp,Unaware,Water Fish Pokémon
+195,Quagsire,Water,Ground,Gen 2,Ordinary,False,430,95,85,85,65,65,35,1.4,75.0,90,50,151,Medium Fast,50.0,Field,Damp,Unaware,Water Fish Pokémon
+196,Espeon,Psychic,,Gen 2,Ordinary,False,525,65,65,60,130,95,110,0.9,26.5,45,50,184,Medium Fast,12.5,Field,Synchronize,,Sun Pokémon
+197,Umbreon,Dark,,Gen 2,Ordinary,False,525,95,65,110,60,130,65,1.0,27.0,45,35,184,Medium Fast,12.5,Field,Synchronize,,Moonlight Pokémon
+198,Murkrow,Dark,Flying,Gen 2,Ordinary,False,405,60,85,42,85,42,91,0.5,2.1,30,35,81,Medium Slow,50.0,Flying,Insomnia,Prankster,Darkness Pokémon
+199,Slowking,Water,Psychic,Gen 2,Ordinary,False,490,95,75,80,100,110,30,2.0,79.5,70,50,172,Medium Fast,50.0,Monster,Oblivious,Regenerator,Royal Pokémon
+200,Misdreavus,Ghost,,Gen 2,Ordinary,False,435,60,60,60,85,85,85,0.7,1.0,45,35,87,Fast,50.0,Amorphous,Levitate,,Screech Pokémon
+201,Unown,Psychic,,Gen 2,Ordinary,False,336,48,72,48,72,48,48,0.5,5.0,225,50,118,Medium Fast,,Undiscovered,Levitate,,Symbol Pokémon
+202,Wobbuffet,Psychic,,Gen 2,Ordinary,False,405,190,33,58,33,58,33,1.3,28.5,45,50,142,Medium Fast,50.0,Amorphous,Shadow Tag,,Patient Pokémon
+203,Girafarig,Normal,Psychic,Gen 2,Ordinary,False,455,70,80,65,90,65,85,1.5,41.5,60,50,159,Medium Fast,50.0,Field,Inner Focus,Sap Sipper,Long Neck Pokémon
+204,Pineco,Bug,,Gen 2,Ordinary,False,290,50,65,90,35,35,15,0.6,7.2,190,50,58,Medium Fast,50.0,Bug,Sturdy,,Bagworm Pokémon
+205,Forretress,Bug,Steel,Gen 2,Ordinary,False,465,75,90,140,60,60,40,1.2,125.8,75,50,163,Medium Fast,50.0,Bug,Sturdy,,Bagworm Pokémon
+206,Dunsparce,Normal,,Gen 2,Ordinary,False,415,100,70,70,65,65,45,1.5,14.0,190,50,145,Medium Fast,50.0,Field,Serene Grace,Rattled,Land Snake Pokémon
+207,Gligar,Ground,Flying,Gen 2,Ordinary,False,430,65,75,105,35,65,85,1.1,64.8,60,50,86,Medium Slow,50.0,Bug,Hyper Cutter,Immunity,FlyScorpion Pokémon
+208,Steelix,Steel,Ground,Gen 2,Ordinary,False,510,75,85,200,55,65,30,9.2,400.0,25,50,179,Medium Fast,50.0,Mineral,Rock Head,Sheer Force,Iron Snake Pokémon
+209,Snubbull,Fairy,,Gen 2,Ordinary,False,300,60,80,50,40,40,30,0.6,7.8,190,50,60,Fast,75.0,Fairy,Intimidate,Rattled,Fairy Pokémon
+210,Granbull,Fairy,,Gen 2,Ordinary,False,450,90,120,75,60,60,45,1.4,48.7,75,50,158,Fast,75.0,Fairy,Intimidate,Rattled,Fairy Pokémon
+211,Qwilfish,Water,Poison,Gen 2,Ordinary,False,440,65,95,85,55,55,85,0.5,3.9,45,50,88,Medium Fast,50.0,Water 2,Poison Point,Intimidate,Balloon Pokémon
+212,Scizor,Bug,Steel,Gen 2,Ordinary,False,500,70,130,100,55,80,65,1.8,118.0,25,50,175,Medium Fast,50.0,Bug,Swarm,Light Metal,Pincer Pokémon
+213,Shuckle,Bug,Rock,Gen 2,Ordinary,False,505,20,10,230,10,230,5,0.6,20.5,190,50,177,Medium Slow,50.0,Bug,Sturdy,Contrary,Mold Pokémon
+214,Heracross,Bug,Fighting,Gen 2,Ordinary,False,500,80,125,75,40,95,85,1.5,54.0,45,50,175,Slow,50.0,Bug,Swarm,Moxie,Single Horn Pokémon
+215,Sneasel,Dark,Ice,Gen 2,Ordinary,False,430,55,95,55,35,75,115,0.9,28.0,60,35,86,Medium Slow,50.0,Field,Inner Focus,Pickpocket,Sharp Claw Pokémon
+216,Teddiursa,Normal,,Gen 2,Ordinary,False,330,60,80,50,50,50,40,0.6,8.8,120,50,66,Medium Fast,50.0,Field,Pickup,Honey Gather,Little Bear Pokémon
+217,Ursaring,Normal,,Gen 2,Ordinary,False,500,90,130,75,75,75,55,1.8,125.8,60,50,175,Medium Fast,50.0,Field,Guts,Unnerve,Hibernator Pokémon
+218,Slugma,Fire,,Gen 2,Ordinary,False,250,40,40,40,70,40,20,0.7,35.0,190,50,50,Medium Fast,50.0,Amorphous,Magma Armor,Weak Armor,Lava Pokémon
+219,Magcargo,Fire,Rock,Gen 2,Ordinary,False,430,60,50,120,90,80,30,0.8,55.0,75,50,151,Medium Fast,50.0,Amorphous,Magma Armor,Weak Armor,Lava Pokémon
+220,Swinub,Ice,Ground,Gen 2,Ordinary,False,250,50,50,40,30,30,50,0.4,6.5,225,50,50,Slow,50.0,Field,Oblivious,Thick Fat,Pig Pokémon
+221,Piloswine,Ice,Ground,Gen 2,Ordinary,False,450,100,100,80,60,60,50,1.1,55.8,75,50,158,Slow,50.0,Field,Oblivious,Thick Fat,Swine Pokémon
+222,Corsola,Water,Rock,Gen 2,Ordinary,False,410,65,55,95,65,95,35,0.6,5.0,60,50,144,Fast,75.0,Water 1,Hustle,Regenerator,Coral Pokémon
+223,Remoraid,Water,,Gen 2,Ordinary,False,300,35,65,35,65,35,65,0.6,12.0,190,50,60,Medium Fast,50.0,Water 1,Hustle,Moody,Jet Pokémon
+224,Octillery,Water,,Gen 2,Ordinary,False,480,75,105,75,105,75,45,0.9,28.5,75,50,168,Medium Fast,50.0,Water 1,Suction Cups,Moody,Jet Pokémon
+225,Delibird,Ice,Flying,Gen 2,Ordinary,False,330,45,55,45,65,45,75,0.9,16.0,45,50,116,Fast,50.0,Field,Vital Spirit,Insomnia,Delivery Pokémon
+226,Mantine,Water,Flying,Gen 2,Ordinary,False,485,85,40,70,80,140,70,2.1,220.0,25,50,170,Slow,50.0,Water 1,Swift Swim,Water Veil,Kite Pokémon
+227,Skarmory,Steel,Flying,Gen 2,Ordinary,False,465,65,80,140,40,70,70,1.7,50.5,25,50,163,Slow,50.0,Flying,Keen Eye,Weak Armor,Armor Bird Pokémon
+228,Houndour,Dark,Fire,Gen 2,Ordinary,False,330,45,60,30,80,50,65,0.6,10.8,120,35,66,Slow,50.0,Field,Early Bird,Unnerve,Dark Pokémon
+229,Houndoom,Dark,Fire,Gen 2,Ordinary,False,500,75,90,50,110,80,95,1.4,35.0,45,35,175,Slow,50.0,Field,Early Bird,Unnerve,Dark Pokémon
+230,Kingdra,Water,Dragon,Gen 2,Ordinary,False,540,75,95,95,95,95,85,1.8,152.0,45,50,243,Medium Fast,50.0,Dragon,Swift Swim,Damp,Dragon Pokémon
+231,Phanpy,Ground,,Gen 2,Ordinary,False,330,90,60,60,40,40,40,0.5,33.5,120,50,66,Medium Fast,50.0,Field,Pickup,,Long Nose Pokémon
+232,Donphan,Ground,,Gen 2,Ordinary,False,500,90,120,120,60,60,50,1.1,120.0,60,50,175,Medium Fast,50.0,Field,Sturdy,,Armor Pokémon
+233,Porygon2,Normal,,Gen 2,Ordinary,False,515,85,80,90,105,95,60,0.6,32.5,45,50,180,Medium Fast,,Mineral,Trace,Analytic,Virtual Pokémon
+234,Stantler,Normal,,Gen 2,Ordinary,False,465,73,95,62,85,65,85,1.4,71.2,45,50,163,Slow,50.0,Field,Intimidate,Sap Sipper,Big Horn Pokémon
+235,Smeargle,Normal,,Gen 2,Ordinary,False,250,55,20,35,20,45,75,1.2,58.0,45,50,88,Fast,50.0,Field,Own Tempo,Moody,Painter Pokémon
+236,Tyrogue,Fighting,,Gen 2,Baby,False,210,35,35,35,35,35,35,0.7,21.0,75,50,42,Medium Fast,0.0,Undiscovered,Guts,Vital Spirit,Scuffle Pokémon
+237,Hitmontop,Fighting,,Gen 2,Ordinary,False,455,50,95,95,35,110,70,1.4,48.0,45,50,159,Medium Fast,0.0,Human-Like,Intimidate,Steadfast,Handstand Pokémon
+238,Smoochum,Ice,Psychic,Gen 2,Baby,False,305,45,30,15,85,65,65,0.4,6.0,45,50,61,Medium Fast,100.0,Undiscovered,Oblivious,Hydration,Kiss Pokémon
+239,Elekid,Electric,,Gen 2,Baby,False,360,45,63,37,65,55,95,0.6,23.5,45,50,72,Medium Fast,25.0,Undiscovered,Static,,Electric Pokémon
+240,Magby,Fire,,Gen 2,Baby,False,365,45,75,37,70,55,83,0.7,21.4,45,50,73,Medium Fast,25.0,Undiscovered,Flame Body,,Live Coal Pokémon
+241,Miltank,Normal,,Gen 2,Ordinary,False,490,95,80,105,40,70,100,1.2,75.5,45,50,172,Slow,100.0,Field,Thick Fat,Sap Sipper,Milk Cow Pokémon
+242,Blissey,Normal,,Gen 2,Ordinary,False,540,255,10,10,75,135,55,1.5,46.8,30,140,635,Fast,100.0,Fairy,Natural Cure,Healer,Happiness Pokémon
+243,Raikou,Electric,,Gen 2,Legendary,True,580,90,85,75,115,100,115,1.9,178.0,3,35,261,Slow,,Undiscovered,Pressure,,Thunder Pokémon
+244,Entei,Fire,,Gen 2,Legendary,True,580,115,115,85,90,75,100,2.1,198.0,3,35,261,Slow,,Undiscovered,Pressure,,Volcano Pokémon
+245,Suicune,Water,,Gen 2,Legendary,True,580,100,75,115,90,115,85,2.0,187.0,3,35,261,Slow,,Undiscovered,Pressure,,Aurora Pokémon
+246,Larvitar,Rock,Ground,Gen 2,Ordinary,False,300,50,64,50,45,50,41,0.6,72.0,45,35,60,Slow,50.0,Monster,Guts,,Rock Skin Pokémon
+247,Pupitar,Rock,Ground,Gen 2,Ordinary,False,410,70,84,70,65,70,51,1.2,152.0,45,35,144,Slow,50.0,Monster,Shed Skin,,Hard Shell Pokémon
+248,Tyranitar,Rock,Dark,Gen 2,Ordinary,False,600,100,134,110,95,100,61,2.0,202.0,45,35,300,Slow,50.0,Monster,Sand Stream,,Armor Pokémon
+249,Lugia,Psychic,Flying,Gen 2,Legendary,True,680,106,90,130,90,154,110,5.2,216.0,3,0,306,Slow,,Undiscovered,Pressure,,Diving Pokémon
+250,Ho-oh,Fire,Flying,Gen 2,Ordinary,False,680,106,130,90,110,154,90,3.8,199.0,3,0,306,Slow,,Undiscovered,Pressure,,Rainbow Pokémon
+251,Celebi,Psychic,Grass,Gen 2,Mythical,True,600,100,100,100,100,100,100,0.6,5.0,45,100,270,Medium Slow,,Undiscovered,Natural Cure,,Time Travel Pokémon
+252,Treecko,Grass,,Gen 3,Ordinary,False,310,40,45,35,65,55,70,0.5,5.0,45,50,62,Medium Slow,12.5,Dragon,Overgrow,,Wood Gecko Pokémon
+253,Grovyle,Grass,,Gen 3,Ordinary,False,405,50,65,45,85,65,95,0.9,21.6,45,50,142,Medium Slow,12.5,Dragon,Overgrow,,Wood Gecko Pokémon
+254,Sceptile,Grass,,Gen 3,Ordinary,False,530,70,85,65,105,85,120,1.7,52.2,45,50,239,Medium Slow,12.5,Dragon,Overgrow,,Forest Pokémon
+255,Torchic,Fire,,Gen 3,Ordinary,False,310,45,60,40,70,50,45,0.4,2.5,45,50,62,Medium Slow,12.5,Field,Blaze,,Chick Pokémon
+256,Combusken,Fire,Fighting,Gen 3,Ordinary,False,405,60,85,60,85,60,55,0.9,19.5,45,50,142,Medium Slow,12.5,Field,Blaze,,Young Fowl Pokémon
+257,Blaziken,Fire,Fighting,Gen 3,Ordinary,False,530,80,120,70,110,70,80,1.9,52.0,45,50,239,Medium Slow,12.5,Field,Blaze,,Blaze Pokémon
+258,Mudkip,Water,,Gen 3,Ordinary,False,310,50,70,50,50,50,40,0.4,7.6,45,50,62,Medium Slow,12.5,Monster,Torrent,,Mud Fish Pokémon
+259,Marshtomp,Water,Ground,Gen 3,Ordinary,False,405,70,85,70,60,70,50,0.7,28.0,45,50,142,Medium Slow,12.5,Monster,Torrent,,Mud Fish Pokémon
+260,Swampert,Water,Ground,Gen 3,Ordinary,False,535,100,110,90,85,90,60,1.5,81.9,45,50,241,Medium Slow,12.5,Monster,Torrent,,Mud Fish Pokémon
+261,Poochyena,Dark,,Gen 3,Ordinary,False,220,35,55,35,30,30,35,0.5,13.6,255,50,56,Medium Fast,50.0,Field,Run Away,Rattled,Bite Pokémon
+262,Mightyena,Dark,,Gen 3,Ordinary,False,420,70,90,70,60,60,70,1.0,37.0,127,50,147,Medium Fast,50.0,Field,Intimidate,Moxie,Bite Pokémon
+263,Zigzagoon,Normal,,Gen 3,Ordinary,False,240,38,30,41,30,41,60,0.4,17.5,255,50,56,Medium Fast,50.0,Field,Pickup,Quick Feet,TinyRaccoon Pokémon
+264,Linoone,Normal,,Gen 3,Ordinary,False,420,78,70,61,50,61,100,0.5,32.5,90,50,147,Medium Fast,50.0,Field,Pickup,Quick Feet,Rushing Pokémon
+265,Wurmple,Bug,,Gen 3,Ordinary,False,195,45,45,35,20,30,20,0.3,3.6,255,50,56,Medium Fast,50.0,Bug,Shield Dust,,Worm Pokémon
+266,Silcoon,Bug,,Gen 3,Ordinary,False,205,50,35,55,25,25,15,0.6,10.0,120,50,72,Medium Fast,50.0,Bug,Shed Skin,,Cocoon Pokémon
+267,Beautifly,Bug,Flying,Gen 3,Ordinary,False,395,60,70,50,100,50,65,1.0,28.4,45,50,178,Medium Fast,50.0,Bug,Swarm,,Butterfly Pokémon
+268,Cascoon,Bug,,Gen 3,Ordinary,False,205,50,35,55,25,25,15,0.7,11.5,120,50,72,Medium Fast,50.0,Bug,Shed Skin,,Cocoon Pokémon
+269,Dustox,Bug,Poison,Gen 3,Ordinary,False,385,60,50,70,50,90,65,1.2,31.6,45,50,173,Medium Fast,50.0,Bug,Shield Dust,,Poison Moth Pokémon
+270,Lotad,Water,Grass,Gen 3,Ordinary,False,220,40,30,30,40,50,30,0.5,2.6,255,50,44,Medium Slow,50.0,Grass,Swift Swim,Own Tempo,Water Weed Pokémon
+271,Lombre,Water,Grass,Gen 3,Ordinary,False,340,60,50,50,60,70,50,1.2,32.5,120,50,119,Medium Slow,50.0,Grass,Swift Swim,Own Tempo,Jolly Pokémon
+272,Ludicolo,Water,Grass,Gen 3,Ordinary,False,480,80,70,70,90,100,70,1.5,55.0,45,50,216,Medium Slow,50.0,Grass,Swift Swim,Own Tempo,Carefree Pokémon
+273,Seedot,Grass,,Gen 3,Ordinary,False,220,40,40,50,30,30,30,0.5,4.0,255,50,44,Medium Slow,50.0,Field,Chlorophyll,Pickpocket,Acorn Pokémon
+274,Nuzleaf,Grass,Dark,Gen 3,Ordinary,False,340,70,70,40,60,40,60,1.0,28.0,120,50,119,Medium Slow,50.0,Field,Chlorophyll,Pickpocket,Wily Pokémon
+275,Shiftry,Grass,Dark,Gen 3,Ordinary,False,480,90,100,60,90,60,80,1.3,59.6,45,50,216,Medium Slow,50.0,Field,Chlorophyll,Pickpocket,Wicked Pokémon
+276,Taillow,Normal,Flying,Gen 3,Ordinary,False,270,40,55,30,30,30,85,0.3,2.3,200,50,54,Medium Slow,50.0,Flying,Guts,,TinySwallow Pokémon
+277,Swellow,Normal,Flying,Gen 3,Ordinary,False,455,60,85,60,75,50,125,0.7,19.8,45,50,159,Medium Slow,50.0,Flying,Guts,,Swallow Pokémon
+278,Wingull,Water,Flying,Gen 3,Ordinary,False,270,40,30,30,55,30,85,0.6,9.5,190,50,54,Medium Fast,50.0,Flying,Keen Eye,Rain Dish,Seagull Pokémon
+279,Pelipper,Water,Flying,Gen 3,Ordinary,False,440,60,50,100,95,70,65,1.2,28.0,45,50,154,Medium Fast,50.0,Flying,Keen Eye,Rain Dish,Water Bird Pokémon
+280,Ralts,Psychic,Fairy,Gen 3,Ordinary,False,198,28,25,25,45,35,40,0.4,6.6,235,35,40,Slow,50.0,Amorphous,Synchronize,Telepathy,Feeling Pokémon
+281,Kirlia,Psychic,Fairy,Gen 3,Ordinary,False,278,38,35,35,65,55,50,0.8,20.2,120,35,97,Slow,50.0,Amorphous,Synchronize,Telepathy,Emotion Pokémon
+282,Gardevoir,Psychic,Fairy,Gen 3,Ordinary,False,518,68,65,65,125,115,80,1.6,48.4,45,35,259,Slow,50.0,Amorphous,Synchronize,Telepathy,Embrace Pokémon
+283,Surskit,Bug,Water,Gen 3,Ordinary,False,269,40,30,32,50,52,65,0.5,1.7,200,50,54,Medium Fast,50.0,Bug,Swift Swim,,Pond Skater Pokémon
+284,Masquerain,Bug,Flying,Gen 3,Ordinary,False,454,70,60,62,100,82,80,0.8,3.6,75,50,159,Medium Fast,50.0,Bug,Intimidate,,Eyeball Pokémon
+285,Shroomish,Grass,,Gen 3,Ordinary,False,295,60,40,60,40,60,35,0.4,4.5,255,50,59,Fluctuating,50.0,Fairy,Effect Spore,Quick Feet,Mushroom Pokémon
+286,Breloom,Grass,Fighting,Gen 3,Ordinary,False,460,60,130,80,60,60,70,1.2,39.2,90,50,161,Fluctuating,50.0,Fairy,Effect Spore,Technician,Mushroom Pokémon
+287,Slakoth,Normal,,Gen 3,Ordinary,False,280,60,60,60,35,35,30,0.8,24.0,255,50,56,Slow,50.0,Field,Truant,,Slacker Pokémon
+288,Vigoroth,Normal,,Gen 3,Ordinary,False,440,80,80,80,55,55,90,1.4,46.5,120,50,154,Slow,50.0,Field,Vital Spirit,,Wild Monkey Pokémon
+289,Slaking,Normal,,Gen 3,Ordinary,False,670,150,160,100,95,65,100,2.0,130.5,45,50,285,Slow,50.0,Field,Truant,,Lazy Pokémon
+290,Nincada,Bug,Ground,Gen 3,Ordinary,False,266,31,45,90,30,30,40,0.5,5.5,255,50,53,Erratic,50.0,Bug,Compound Eyes,,Trainee Pokémon
+291,Ninjask,Bug,Flying,Gen 3,Ordinary,False,456,61,90,45,50,50,160,0.8,12.0,120,50,160,Erratic,50.0,Bug,Speed Boost,,Ninja Pokémon
+292,Shedinja,Bug,Ghost,Gen 3,Ordinary,False,236,1,90,45,30,30,40,0.8,1.2,45,50,83,Erratic,,Mineral,Wonder Guard,,Shed Pokémon
+293,Whismur,Normal,,Gen 3,Ordinary,False,240,64,51,23,51,23,28,0.6,16.3,190,50,48,Medium Slow,50.0,Field,Soundproof,,Whisper Pokémon
+294,Loudred,Normal,,Gen 3,Ordinary,False,360,84,71,43,71,43,48,1.0,40.5,120,50,126,Medium Slow,50.0,Field,Soundproof,,Big Voice Pokémon
+295,Exploud,Normal,,Gen 3,Ordinary,False,490,104,91,63,91,73,68,1.5,84.0,45,50,221,Medium Slow,50.0,Field,Soundproof,,Loud Noise Pokémon
+296,Makuhita,Fighting,,Gen 3,Ordinary,False,237,72,60,30,20,30,25,1.0,86.4,180,50,47,Fluctuating,25.0,Human-Like,Thick Fat,Sheer Force,Guts Pokémon
+297,Hariyama,Fighting,,Gen 3,Ordinary,False,474,144,120,60,40,60,50,2.3,253.8,200,50,166,Fluctuating,25.0,Human-Like,Thick Fat,Sheer Force,Arm Thrust Pokémon
+298,Azurill,Normal,Fairy,Gen 3,Baby,False,190,50,20,40,20,40,20,0.2,2.0,150,50,38,Fast,75.0,Undiscovered,Thick Fat,Sap Sipper,Polka Dot Pokémon
+299,Nosepass,Rock,,Gen 3,Ordinary,False,375,30,45,135,45,90,30,1.0,97.0,255,50,75,Medium Fast,50.0,Mineral,Sturdy,Sand Force,Compass Pokémon
+300,Skitty,Normal,,Gen 3,Ordinary,False,260,50,45,45,35,35,50,0.6,11.0,255,50,52,Fast,75.0,Fairy,Cute Charm,Wonder Skin,Kitten Pokémon
+301,Delcatty,Normal,,Gen 3,Ordinary,False,400,70,65,65,55,55,90,1.1,32.6,60,50,140,Fast,75.0,Fairy,Cute Charm,Wonder Skin,Prim Pokémon
+302,Sableye,Dark,Ghost,Gen 3,Ordinary,False,380,50,75,75,65,65,50,0.5,11.0,45,35,133,Medium Slow,50.0,Human-Like,Keen Eye,Prankster,Darkness Pokémon
+303,Mawile,Steel,Fairy,Gen 3,Ordinary,False,380,50,85,85,55,55,50,0.6,11.5,45,50,133,Fast,50.0,Fairy,Hyper Cutter,Sheer Force,Deceiver Pokémon
+304,Aron,Steel,Rock,Gen 3,Ordinary,False,330,50,70,100,40,40,30,0.4,60.0,180,35,66,Slow,50.0,Monster,Sturdy,Heavy Metal,Iron Armor Pokémon
+305,Lairon,Steel,Rock,Gen 3,Ordinary,False,430,60,90,140,50,50,40,0.9,120.0,90,35,151,Slow,50.0,Monster,Sturdy,Heavy Metal,Iron Armor Pokémon
+306,Aggron,Steel,Rock,Gen 3,Ordinary,False,530,70,110,180,60,60,50,2.1,360.0,45,35,239,Slow,50.0,Monster,Sturdy,Heavy Metal,Iron Armor Pokémon
+307,Meditite,Fighting,Psychic,Gen 3,Ordinary,False,280,30,40,55,40,55,60,0.6,11.2,180,50,56,Medium Fast,50.0,Human-Like,Pure Power,,Meditate Pokémon
+308,Medicham,Fighting,Psychic,Gen 3,Ordinary,False,410,60,60,75,60,75,80,1.3,31.5,90,50,144,Medium Fast,50.0,Human-Like,Pure Power,,Meditate Pokémon
+309,Electrike,Electric,,Gen 3,Ordinary,False,295,40,45,40,65,40,65,0.6,15.2,120,50,59,Slow,50.0,Field,Static,Minus,Lightning Pokémon
+310,Manectric,Electric,,Gen 3,Ordinary,False,475,70,75,60,105,60,105,1.5,40.2,45,50,166,Slow,50.0,Field,Static,Minus,Discharge Pokémon
+311,Plusle,Electric,,Gen 3,Ordinary,False,405,60,50,40,85,75,95,0.4,4.2,200,50,142,Medium Fast,50.0,Fairy,Plus,,Cheering Pokémon
+312,Minun,Electric,,Gen 3,Ordinary,False,405,60,40,50,75,85,95,0.4,4.2,200,50,142,Medium Fast,50.0,Fairy,Minus,,Cheering Pokémon
+313,Volbeat,Bug,,Gen 3,Ordinary,False,430,65,73,75,47,85,85,0.7,17.7,150,50,151,Erratic,0.0,Bug,Illuminate,Prankster,Firefly Pokémon
+314,Illumise,Bug,,Gen 3,Ordinary,False,430,65,47,75,73,85,85,0.6,17.7,150,50,151,Fluctuating,100.0,Bug,Oblivious,Prankster,Firefly Pokémon
+315,Roselia,Grass,Poison,Gen 3,Ordinary,False,400,50,60,45,100,80,65,0.3,2.0,150,50,140,Medium Slow,50.0,Fairy,Natural Cure,Leaf Guard,Thorn Pokémon
+316,Gulpin,Poison,,Gen 3,Ordinary,False,302,70,43,53,43,53,40,0.4,10.3,225,50,60,Fluctuating,50.0,Amorphous,Liquid Ooze,Gluttony,Stomach Pokémon
+317,Swalot,Poison,,Gen 3,Ordinary,False,467,100,73,83,73,83,55,1.7,80.0,75,50,163,Fluctuating,50.0,Amorphous,Liquid Ooze,Gluttony,Poison Bag Pokémon
+318,Carvanha,Water,Dark,Gen 3,Ordinary,False,305,45,90,20,65,20,65,0.8,20.8,225,35,61,Slow,50.0,Water 2,Rough Skin,,Savage Pokémon
+319,Sharpedo,Water,Dark,Gen 3,Ordinary,False,460,70,120,40,95,40,95,1.8,88.8,60,35,161,Slow,50.0,Water 2,Rough Skin,,Brutal Pokémon
+320,Wailmer,Water,,Gen 3,Ordinary,False,400,130,70,35,70,35,60,2.0,130.0,125,50,80,Fluctuating,50.0,Field,Water Veil,Pressure,Ball Whale Pokémon
+321,Wailord,Water,,Gen 3,Ordinary,False,500,170,90,45,90,45,60,14.5,398.0,60,50,175,Fluctuating,50.0,Field,Water Veil,Pressure,Float Whale Pokémon
+322,Numel,Fire,Ground,Gen 3,Ordinary,False,305,60,60,40,65,45,35,0.7,24.0,255,50,61,Medium Fast,50.0,Field,Oblivious,Own Tempo,Numb Pokémon
+323,Camerupt,Fire,Ground,Gen 3,Ordinary,False,460,70,100,70,105,75,40,1.9,220.0,150,50,161,Medium Fast,50.0,Field,Magma Armor,Anger Point,Eruption Pokémon
+324,Torkoal,Fire,,Gen 3,Ordinary,False,470,70,85,140,85,70,20,0.5,80.4,90,50,165,Medium Fast,50.0,Field,White Smoke,Shell Armor,Coal Pokémon
+325,Spoink,Psychic,,Gen 3,Ordinary,False,330,60,25,35,70,80,60,0.7,30.6,255,50,66,Fast,50.0,Field,Thick Fat,Gluttony,Bounce Pokémon
+326,Grumpig,Psychic,,Gen 3,Ordinary,False,470,80,45,65,90,110,80,0.9,71.5,60,50,165,Fast,50.0,Field,Thick Fat,Gluttony,Manipulate Pokémon
+327,Spinda,Normal,,Gen 3,Ordinary,False,360,60,60,60,60,60,60,1.1,5.0,255,50,126,Fast,50.0,Field,Own Tempo,Contrary,Spot Panda Pokémon
+328,Trapinch,Ground,,Gen 3,Ordinary,False,290,45,100,45,45,45,10,0.7,15.0,255,50,58,Medium Slow,50.0,Bug,Hyper Cutter,Sheer Force,Ant Pit Pokémon
+329,Vibrava,Ground,Dragon,Gen 3,Ordinary,False,340,50,70,50,50,50,70,1.1,15.3,120,50,119,Medium Slow,50.0,Bug,Levitate,,Vibration Pokémon
+330,Flygon,Ground,Dragon,Gen 3,Ordinary,False,520,80,100,80,80,80,100,2.0,82.0,45,50,234,Medium Slow,50.0,Bug,Levitate,,Mystic Pokémon
+331,Cacnea,Grass,,Gen 3,Ordinary,False,335,50,85,40,85,40,35,0.4,51.3,190,35,67,Medium Slow,50.0,Grass,Sand Veil,,Cactus Pokémon
+332,Cacturne,Grass,Dark,Gen 3,Ordinary,False,475,70,115,60,115,60,55,1.3,77.4,60,35,166,Medium Slow,50.0,Grass,Sand Veil,,Scarecrow Pokémon
+333,Swablu,Normal,Flying,Gen 3,Ordinary,False,310,45,40,60,40,75,50,0.4,1.2,255,50,62,Erratic,50.0,Dragon,Natural Cure,,Cotton Bird Pokémon
+334,Altaria,Dragon,Flying,Gen 3,Ordinary,False,490,75,70,90,70,105,80,1.1,20.6,45,50,172,Erratic,50.0,Dragon,Natural Cure,,Humming Pokémon
+335,Zangoose,Normal,,Gen 3,Ordinary,False,458,73,115,60,60,60,90,1.3,40.3,90,50,160,Erratic,50.0,Field,Immunity,,Cat Ferret Pokémon
+336,Seviper,Poison,,Gen 3,Ordinary,False,458,73,100,60,100,60,65,2.7,52.5,90,50,160,Fluctuating,50.0,Dragon,Shed Skin,,Fang Snake Pokémon
+337,Lunatone,Rock,Psychic,Gen 3,Ordinary,False,460,90,55,65,95,85,70,1.0,168.0,45,50,161,Fast,,Mineral,Levitate,,Meteorite Pokémon
+338,Solrock,Rock,Psychic,Gen 3,Ordinary,False,460,90,95,85,55,65,70,1.2,154.0,45,50,161,Fast,,Mineral,Levitate,,Meteorite Pokémon
+339,Barboach,Water,Ground,Gen 3,Ordinary,False,288,50,48,43,46,41,60,0.4,1.9,190,50,58,Medium Fast,50.0,Water 2,Oblivious,Hydration,Whiskers Pokémon
+340,Whiscash,Water,Ground,Gen 3,Ordinary,False,468,110,78,73,76,71,60,0.9,23.6,75,50,164,Medium Fast,50.0,Water 2,Oblivious,Hydration,Whiskers Pokémon
+341,Corphish,Water,,Gen 3,Ordinary,False,308,43,80,65,50,35,35,0.6,11.5,205,50,62,Fluctuating,50.0,Water 1,Hyper Cutter,Adaptability,Ruffian Pokémon
+342,Crawdaunt,Water,Dark,Gen 3,Ordinary,False,468,63,120,85,90,55,55,1.1,32.8,155,50,164,Fluctuating,50.0,Water 1,Hyper Cutter,Adaptability,Rogue Pokémon
+343,Baltoy,Ground,Psychic,Gen 3,Ordinary,False,300,40,40,55,40,70,55,0.5,21.5,255,50,60,Medium Fast,,Mineral,Levitate,,Clay Doll Pokémon
+344,Claydol,Ground,Psychic,Gen 3,Ordinary,False,500,60,70,105,70,120,75,1.5,108.0,90,50,175,Medium Fast,,Mineral,Levitate,,Clay Doll Pokémon
+345,Lileep,Rock,Grass,Gen 3,Fossil,False,355,66,41,77,61,87,23,1.0,23.8,45,50,71,Erratic,12.5,Water 3,Suction Cups,,Sea Lily Pokémon
+346,Cradily,Rock,Grass,Gen 3,Fossil,False,495,86,81,97,81,107,43,1.5,60.4,45,50,173,Erratic,12.5,Water 3,Suction Cups,,Barnacle Pokémon
+347,Anorith,Rock,Bug,Gen 3,Fossil,False,355,45,95,50,40,50,75,0.7,12.5,45,50,71,Erratic,12.5,Water 3,Battle Armor,,Old Shrimp Pokémon
+348,Armaldo,Rock,Bug,Gen 3,Fossil,False,495,75,125,100,70,80,45,1.5,68.2,45,50,173,Erratic,12.5,Water 3,Battle Armor,,Plate Pokémon
+349,Feebas,Water,,Gen 3,Ordinary,False,200,20,15,20,10,55,80,0.6,7.4,255,50,40,Erratic,50.0,Dragon,Swift Swim,Adaptability,Fish Pokémon
+350,Milotic,Water,,Gen 3,Ordinary,False,540,95,60,79,100,125,81,6.2,162.0,60,50,189,Erratic,50.0,Dragon,Marvel Scale,Cute Charm,Tender Pokémon
+351,Castform,Normal,,Gen 3,Ordinary,False,420,70,70,70,70,70,70,0.3,0.8,45,50,147,Medium Fast,50.0,Amorphous,Forecast,,Weather Pokémon
+352,Kecleon,Normal,,Gen 3,Ordinary,False,440,60,90,70,60,120,40,1.0,22.0,200,50,154,Medium Slow,50.0,Field,Color Change,,Color Swap Pokémon
+353,Shuppet,Ghost,,Gen 3,Ordinary,False,295,44,75,35,63,33,45,0.6,2.3,225,35,59,Fast,50.0,Amorphous,Insomnia,Cursed Body,Puppet Pokémon
+354,Banette,Ghost,,Gen 3,Ordinary,False,455,64,115,65,83,63,65,1.1,12.5,45,35,159,Fast,50.0,Amorphous,Insomnia,Cursed Body,Marionette Pokémon
+355,Duskull,Ghost,,Gen 3,Ordinary,False,295,20,40,90,30,90,25,0.8,15.0,190,35,59,Fast,50.0,Amorphous,Levitate,,Requiem Pokémon
+356,Dusclops,Ghost,,Gen 3,Ordinary,False,455,40,70,130,60,130,25,1.6,30.6,90,35,159,Fast,50.0,Amorphous,Pressure,,Beckon Pokémon
+357,Tropius,Grass,Flying,Gen 3,Ordinary,False,460,99,68,83,72,87,51,2.0,100.0,200,50,161,Slow,50.0,Grass,Chlorophyll,Harvest,Fruit Pokémon
+358,Chimecho,Psychic,,Gen 3,Ordinary,False,455,75,50,80,95,90,65,0.6,1.0,45,50,159,Fast,50.0,Amorphous,Levitate,,Wind Chime Pokémon
+359,Absol,Dark,,Gen 3,Ordinary,False,465,65,130,60,75,60,75,1.2,47.0,30,35,163,Medium Slow,50.0,Field,Pressure,Justified,Disaster Pokémon
+360,Wynaut,Psychic,,Gen 3,Baby,False,260,95,23,48,23,48,23,0.6,14.0,125,50,52,Medium Fast,50.0,Undiscovered,Shadow Tag,,Bright Pokémon
+361,Snorunt,Ice,,Gen 3,Ordinary,False,300,50,50,50,50,50,50,0.7,16.8,190,50,60,Medium Fast,50.0,Fairy,Inner Focus,Moody,Snow Hat Pokémon
+362,Glalie,Ice,,Gen 3,Ordinary,False,480,80,80,80,80,80,80,1.5,256.5,75,50,168,Medium Fast,50.0,Fairy,Inner Focus,Moody,Face Pokémon
+363,Spheal,Ice,Water,Gen 3,Ordinary,False,290,70,40,50,55,50,25,0.8,39.5,255,50,58,Medium Slow,50.0,Field,Thick Fat,Oblivious,Clap Pokémon
+364,Sealeo,Ice,Water,Gen 3,Ordinary,False,410,90,60,70,75,70,45,1.1,87.6,120,50,144,Medium Slow,50.0,Field,Thick Fat,Oblivious,Ball Roll Pokémon
+365,Walrein,Ice,Water,Gen 3,Ordinary,False,530,110,80,90,95,90,65,1.4,150.6,45,50,239,Medium Slow,50.0,Field,Thick Fat,Oblivious,Ice Break Pokémon
+366,Clamperl,Water,,Gen 3,Ordinary,False,345,35,64,85,74,55,32,0.4,52.5,255,50,69,Erratic,50.0,Water 1,Shell Armor,,Bivalve Pokémon
+367,Huntail,Water,,Gen 3,Ordinary,False,485,55,104,105,94,75,52,1.7,27.0,60,50,170,Erratic,50.0,Water 1,Swift Swim,,Deep Sea Pokémon
+368,Gorebyss,Water,,Gen 3,Ordinary,False,485,55,84,105,114,75,52,1.8,22.6,60,50,170,Erratic,50.0,Water 1,Swift Swim,,South Sea Pokémon
+369,Relicanth,Water,Rock,Gen 3,Ordinary,False,485,100,90,130,45,65,55,1.0,23.4,25,50,170,Slow,12.5,Water 1,Swift Swim,Sturdy,Longevity Pokémon
+370,Luvdisc,Water,,Gen 3,Ordinary,False,330,43,30,55,40,65,97,0.6,8.7,225,50,116,Fast,75.0,Water 2,Swift Swim,,Rendezvous Pokémon
+371,Bagon,Dragon,,Gen 3,Ordinary,False,300,45,75,60,40,30,50,0.6,42.1,45,35,60,Slow,50.0,Dragon,Rock Head,,Rock Head Pokémon
+372,Shelgon,Dragon,,Gen 3,Ordinary,False,420,65,95,100,60,50,50,1.1,110.5,45,35,147,Slow,50.0,Dragon,Rock Head,,Endurance Pokémon
+373,Salamence,Dragon,Flying,Gen 3,Ordinary,False,600,95,135,80,110,80,100,1.5,102.6,45,35,300,Slow,50.0,Dragon,Intimidate,,Dragon Pokémon
+374,Beldum,Steel,Psychic,Gen 3,Ordinary,False,300,40,55,80,35,60,30,0.6,95.2,3,35,60,Slow,,Mineral,Clear Body,,Iron Ball Pokémon
+375,Metang,Steel,Psychic,Gen 3,Ordinary,False,420,60,75,100,55,80,50,1.2,202.5,3,35,147,Slow,,Mineral,Clear Body,,Iron Claw Pokémon
+376,Metagross,Steel,Psychic,Gen 3,Ordinary,False,600,80,135,130,95,90,70,1.6,550.0,3,35,270,Slow,,Mineral,Clear Body,,Iron Leg Pokémon
+377,Regirock,Rock,,Gen 3,Legendary,True,580,80,100,200,50,100,50,1.7,230.0,3,35,261,Slow,,Undiscovered,Clear Body,,Rock Peak Pokémon
+378,Regice,Ice,,Gen 3,Legendary,True,580,80,50,100,100,200,50,1.8,175.0,3,35,261,Slow,,Undiscovered,Clear Body,,Iceberg Pokémon
+379,Registeel,Steel,,Gen 3,Legendary,True,580,80,75,150,75,150,50,1.9,205.0,3,35,261,Slow,,Undiscovered,Clear Body,,Iron Pokémon
+380,Latias,Dragon,Psychic,Gen 3,Legendary,True,600,80,80,90,110,130,110,1.4,40.0,3,90,270,Slow,100.0,Undiscovered,Levitate,,Eon Pokémon
+381,Latios,Dragon,Psychic,Gen 3,Legendary,True,600,80,90,80,130,110,110,2.0,60.0,3,90,270,Slow,0.0,Undiscovered,Levitate,,Eon Pokémon
+382,Kyogre,Water,,Gen 3,Legendary,True,670,100,100,90,150,140,90,4.5,352.0,3,0,335,Slow,,Undiscovered,Drizzle,,Sea Basin Pokémon
+383,Groudon,Ground,,Gen 3,Legendary,True,670,100,150,140,100,90,90,3.5,950.0,3,0,335,Slow,,Undiscovered,Drought,,Continent Pokémon
+384,Rayquaza,Dragon,Flying,Gen 3,Legendary,True,680,105,150,90,150,90,95,7.0,206.5,45,0,340,Slow,,Undiscovered,Air Lock,,Sky High Pokémon
+385,Jirachi,Steel,Psychic,Gen 3,Mythical,True,600,100,100,100,100,100,100,0.3,1.1,3,100,270,Slow,,Undiscovered,Serene Grace,,Wish Pokémon
+386,Deoxys,Psychic,,Gen 3,Mythical,True,600,50,150,50,150,50,150,1.7,60.8,3,0,270,Slow,,Undiscovered,Pressure,,DNA Pokémon
+387,Turtwig,Grass,,Gen 4,Ordinary,False,318,55,68,64,45,55,31,0.4,10.2,45,50,64,Medium Slow,12.5,Grass,Overgrow,,Tiny Leaf Pokémon
+388,Grotle,Grass,,Gen 4,Ordinary,False,405,75,89,85,55,65,36,1.1,97.0,45,50,142,Medium Slow,12.5,Grass,Overgrow,,Grove Pokémon
+389,Torterra,Grass,Ground,Gen 4,Ordinary,False,525,95,109,105,75,85,56,2.2,310.0,45,50,236,Medium Slow,12.5,Grass,Overgrow,,Continent Pokémon
+390,Chimchar,Fire,,Gen 4,Ordinary,False,309,44,58,44,58,44,61,0.5,6.2,45,50,62,Medium Slow,12.5,Field,Blaze,,Chimp Pokémon
+391,Monferno,Fire,Fighting,Gen 4,Ordinary,False,405,64,78,52,78,52,81,0.9,22.0,45,50,142,Medium Slow,12.5,Field,Blaze,,Playful Pokémon
+392,Infernape,Fire,Fighting,Gen 4,Ordinary,False,534,76,104,71,104,71,108,1.2,55.0,45,50,240,Medium Slow,12.5,Field,Blaze,,Flame Pokémon
+393,Piplup,Water,,Gen 4,Ordinary,False,314,53,51,53,61,56,40,0.4,5.2,45,50,63,Medium Slow,12.5,Field,Torrent,,Penguin Pokémon
+394,Prinplup,Water,,Gen 4,Ordinary,False,405,64,66,68,81,76,50,0.8,23.0,45,50,142,Medium Slow,12.5,Field,Torrent,,Penguin Pokémon
+395,Empoleon,Water,Steel,Gen 4,Ordinary,False,530,84,86,88,111,101,60,1.7,84.5,45,50,239,Medium Slow,12.5,Field,Torrent,,Emperor Pokémon
+396,Starly,Normal,Flying,Gen 4,Ordinary,False,245,40,55,30,30,30,60,0.3,2.0,255,50,49,Medium Slow,50.0,Flying,Keen Eye,,Starling Pokémon
+397,Staravia,Normal,Flying,Gen 4,Ordinary,False,340,55,75,50,40,40,80,0.6,15.5,120,50,119,Medium Slow,50.0,Flying,Intimidate,,Starling Pokémon
+398,Staraptor,Normal,Flying,Gen 4,Ordinary,False,485,85,120,70,50,60,100,1.2,24.9,45,50,243,Medium Slow,50.0,Flying,Intimidate,,Predator Pokémon
+399,Bidoof,Normal,,Gen 4,Ordinary,False,250,59,45,40,35,40,31,0.5,20.0,255,50,50,Medium Fast,50.0,Field,Simple,Moody,Plump Mouse Pokémon
+400,Bibarel,Normal,Water,Gen 4,Ordinary,False,410,79,85,60,55,60,71,1.0,31.5,127,50,144,Medium Fast,50.0,Field,Simple,Moody,Beaver Pokémon
+401,Kricketot,Bug,,Gen 4,Ordinary,False,194,37,25,41,25,41,25,0.3,2.2,255,50,39,Medium Slow,50.0,Bug,Shed Skin,,Cricket Pokémon
+402,Kricketune,Bug,,Gen 4,Ordinary,False,384,77,85,51,55,51,65,1.0,25.5,45,50,134,Medium Slow,50.0,Bug,Swarm,,Cricket Pokémon
+403,Shinx,Electric,,Gen 4,Ordinary,False,263,45,65,34,40,34,45,0.5,9.5,235,50,53,Medium Slow,50.0,Field,Rivalry,Guts,Flash Pokémon
+404,Luxio,Electric,,Gen 4,Ordinary,False,363,60,85,49,60,49,60,0.9,30.5,120,100,127,Medium Slow,50.0,Field,Rivalry,Guts,Spark Pokémon
+405,Luxray,Electric,,Gen 4,Ordinary,False,523,80,120,79,95,79,70,1.4,42.0,45,50,262,Medium Slow,50.0,Field,Rivalry,Guts,Gleam Eyes Pokémon
+406,Budew,Grass,Poison,Gen 4,Baby,False,280,40,30,35,50,70,55,0.2,1.2,255,50,56,Medium Slow,50.0,Undiscovered,Natural Cure,Leaf Guard,Bud Pokémon
+407,Roserade,Grass,Poison,Gen 4,Ordinary,False,515,60,70,65,125,105,90,0.9,14.5,75,50,232,Medium Slow,50.0,Fairy,Natural Cure,Technician,Bouquet Pokémon
+408,Cranidos,Rock,,Gen 4,Fossil,False,350,67,125,40,30,30,58,0.9,31.5,45,50,70,Erratic,12.5,Monster,Mold Breaker,,Head Butt Pokémon
+409,Rampardos,Rock,,Gen 4,Fossil,False,495,97,165,60,65,50,58,1.6,102.5,45,50,173,Erratic,12.5,Monster,Mold Breaker,,Head Butt Pokémon
+410,Shieldon,Rock,Steel,Gen 4,Fossil,False,350,30,42,118,42,88,30,0.5,57.0,45,50,70,Erratic,12.5,Monster,Sturdy,,Shield Pokémon
+411,Bastiodon,Rock,Steel,Gen 4,Fossil,False,495,60,52,168,47,138,30,1.3,149.5,45,50,173,Erratic,12.5,Monster,Sturdy,,Shield Pokémon
+412,Burmy,Bug,,Gen 4,Ordinary,False,224,40,29,45,29,45,36,0.2,3.4,120,50,45,Medium Fast,50.0,Bug,Shed Skin,,Bagworm Pokémon
+413,Wormadam,Bug,Grass,Gen 4,Ordinary,False,424,60,59,85,79,105,36,0.5,6.5,45,50,148,Medium Fast,100.0,Bug,Anticipation,,Bagworm Pokémon
+414,Mothim,Bug,Flying,Gen 4,Ordinary,False,424,70,94,50,94,50,66,0.9,23.3,45,50,148,Medium Fast,0.0,Bug,Swarm,,Moth Pokémon
+415,Combee,Bug,Flying,Gen 4,Ordinary,False,244,30,30,42,30,42,70,0.3,5.5,120,50,49,Medium Slow,12.5,Bug,Honey Gather,,Tiny Bee Pokémon
+416,Vespiquen,Bug,Flying,Gen 4,Ordinary,False,474,70,80,102,80,102,40,1.2,38.5,45,50,166,Medium Slow,100.0,Bug,Pressure,,Beehive Pokémon
+417,Pachirisu,Electric,,Gen 4,Ordinary,False,405,60,45,70,45,90,95,0.4,3.9,200,100,142,Medium Fast,50.0,Fairy,Run Away,Volt Absorb,EleSquirrel Pokémon
+418,Buizel,Water,,Gen 4,Ordinary,False,330,55,65,35,60,30,85,0.7,29.5,190,50,66,Medium Fast,50.0,Field,Swift Swim,,Sea Weasel Pokémon
+419,Floatzel,Water,,Gen 4,Ordinary,False,495,85,105,55,85,50,115,1.1,33.5,75,50,173,Medium Fast,50.0,Field,Swift Swim,,Sea Weasel Pokémon
+420,Cherubi,Grass,,Gen 4,Ordinary,False,275,45,35,45,62,53,35,0.4,3.3,190,50,55,Medium Fast,50.0,Fairy,Chlorophyll,,Cherry Pokémon
+421,Cherrim,Grass,,Gen 4,Ordinary,False,450,70,60,70,87,78,85,0.5,9.3,75,50,158,Medium Fast,50.0,Fairy,Flower Gift,,Blossom Pokémon
+422,Shellos,Water,,Gen 4,Ordinary,False,325,76,48,48,57,62,34,0.3,6.3,190,50,65,Medium Fast,50.0,Amorphous,Sticky Hold,Sand Force,Sea Slug Pokémon
+423,Gastrodon,Water,Ground,Gen 4,Ordinary,False,475,111,83,68,92,82,39,0.9,29.9,75,50,166,Medium Fast,50.0,Amorphous,Sticky Hold,Sand Force,Sea Slug Pokémon
+424,Ambipom,Normal,,Gen 4,Ordinary,False,482,75,100,66,60,66,115,1.2,20.3,45,100,169,Fast,50.0,Field,Technician,Skill Link,Long Tail Pokémon
+425,Drifloon,Ghost,Flying,Gen 4,Ordinary,False,348,90,50,34,60,44,70,0.4,1.2,125,50,70,Fluctuating,50.0,Amorphous,Aftermath,Flare Boost,Balloon Pokémon
+426,Drifblim,Ghost,Flying,Gen 4,Ordinary,False,498,150,80,44,90,54,80,1.2,15.0,60,50,174,Fluctuating,50.0,Amorphous,Aftermath,Flare Boost,Blimp Pokémon
+427,Buneary,Normal,,Gen 4,Ordinary,False,350,55,66,44,44,56,85,0.4,5.5,190,0,70,Medium Fast,50.0,Field,Run Away,Limber,Rabbit Pokémon
+428,Lopunny,Normal,,Gen 4,Ordinary,False,480,65,76,84,54,96,105,1.2,33.3,60,140,168,Medium Fast,50.0,Field,Cute Charm,Limber,Rabbit Pokémon
+429,Mismagius,Ghost,,Gen 4,Ordinary,False,495,60,60,60,105,105,105,0.9,4.4,45,35,173,Fast,50.0,Amorphous,Levitate,,Magical Pokémon
+430,Honchkrow,Dark,Flying,Gen 4,Ordinary,False,505,100,125,52,105,52,71,0.9,27.3,30,35,177,Medium Slow,50.0,Flying,Insomnia,Moxie,Big Boss Pokémon
+431,Glameow,Normal,,Gen 4,Ordinary,False,310,49,55,42,42,37,85,0.5,3.9,190,50,62,Fast,75.0,Field,Limber,Keen Eye,Catty Pokémon
+432,Purugly,Normal,,Gen 4,Ordinary,False,452,71,82,64,64,59,112,1.0,43.8,75,50,158,Fast,75.0,Field,Thick Fat,Defiant,Tiger Cat Pokémon
+433,Chingling,Psychic,,Gen 4,Baby,False,285,45,30,50,65,50,45,0.2,0.6,120,50,57,Fast,50.0,Undiscovered,Levitate,,Bell Pokémon
+434,Stunky,Poison,Dark,Gen 4,Ordinary,False,329,63,63,47,41,41,74,0.4,19.2,225,50,66,Medium Fast,50.0,Field,Stench,Keen Eye,Skunk Pokémon
+435,Skuntank,Poison,Dark,Gen 4,Ordinary,False,479,103,93,67,71,61,84,1.0,38.0,60,50,168,Medium Fast,50.0,Field,Stench,Keen Eye,Skunk Pokémon
+436,Bronzor,Steel,Psychic,Gen 4,Ordinary,False,300,57,24,86,24,86,23,0.5,60.5,255,50,60,Medium Fast,,Mineral,Levitate,Heavy Metal,Bronze Pokémon
+437,Bronzong,Steel,Psychic,Gen 4,Ordinary,False,500,67,89,116,79,116,33,1.3,187.0,90,50,175,Medium Fast,,Mineral,Levitate,Heavy Metal,Bronze Bell Pokémon
+438,Bonsly,Rock,,Gen 4,Baby,False,290,50,80,95,10,45,10,0.5,15.0,255,50,58,Medium Fast,50.0,Undiscovered,Sturdy,Rattled,Bonsai Pokémon
+439,Mime Jr.,Psychic,Fairy,Gen 4,Baby,False,310,20,25,45,70,90,60,0.6,13.0,145,50,62,Medium Fast,50.0,Undiscovered,Soundproof,Technician,Mime Pokémon
+440,Happiny,Normal,,Gen 4,Baby,False,220,100,5,5,15,65,30,0.6,24.4,130,140,110,Fast,100.0,Undiscovered,Natural Cure,Friend Guard,Playhouse Pokémon
+441,Chatot,Normal,Flying,Gen 4,Ordinary,False,411,76,65,45,92,42,91,0.5,1.9,30,35,144,Medium Slow,50.0,Flying,Keen Eye,Big Pecks,Music Note Pokémon
+442,Spiritomb,Ghost,Dark,Gen 4,Ordinary,False,485,50,92,108,92,108,35,1.0,108.0,100,50,170,Medium Fast,50.0,Amorphous,Pressure,,Forbidden Pokémon
+443,Gible,Dragon,Ground,Gen 4,Ordinary,False,300,58,70,45,40,45,42,0.7,20.5,45,50,60,Slow,50.0,Dragon,Sand Veil,,Land Shark Pokémon
+444,Gabite,Dragon,Ground,Gen 4,Ordinary,False,410,68,90,65,50,55,82,1.4,56.0,45,50,144,Slow,50.0,Dragon,Sand Veil,,Cave Pokémon
+445,Garchomp,Dragon,Ground,Gen 4,Ordinary,False,600,108,130,95,80,85,102,1.9,95.0,45,50,300,Slow,50.0,Dragon,Sand Veil,,Mach Pokémon
+446,Munchlax,Normal,,Gen 4,Baby,False,390,135,85,40,40,85,5,0.6,105.0,50,50,78,Slow,12.5,Undiscovered,Pickup,Gluttony,Big Eater Pokémon
+447,Riolu,Fighting,,Gen 4,Baby,False,285,40,70,40,35,40,60,0.7,20.2,75,50,57,Medium Slow,12.5,Undiscovered,Steadfast,Prankster,Emanation Pokémon
+448,Lucario,Fighting,Steel,Gen 4,Ordinary,False,525,70,110,70,115,70,90,1.2,54.0,45,50,184,Medium Slow,12.5,Field,Steadfast,Justified,Aura Pokémon
+449,Hippopotas,Ground,,Gen 4,Ordinary,False,330,68,72,78,38,42,32,0.8,49.5,140,50,66,Slow,50.0,Field,Sand Stream,,Hippo Pokémon
+450,Hippowdon,Ground,,Gen 4,Ordinary,False,525,108,112,118,68,72,47,2.0,300.0,60,50,184,Slow,50.0,Field,Sand Stream,,Heavyweight Pokémon
+451,Skorupi,Poison,Bug,Gen 4,Ordinary,False,330,40,50,90,30,55,65,0.8,12.0,120,50,66,Slow,50.0,Bug,Battle Armor,Keen Eye,Scorpion Pokémon
+452,Drapion,Poison,Dark,Gen 4,Ordinary,False,500,70,90,110,60,75,95,1.3,61.5,45,50,175,Slow,50.0,Bug,Battle Armor,Keen Eye,Ogre Scorp Pokémon
+453,Croagunk,Poison,Fighting,Gen 4,Ordinary,False,300,48,61,40,61,40,50,0.7,23.0,140,100,60,Medium Fast,50.0,Human-Like,Anticipation,Poison Touch,Toxic Mouth Pokémon
+454,Toxicroak,Poison,Fighting,Gen 4,Ordinary,False,490,83,106,65,86,65,85,1.3,44.4,75,50,172,Medium Fast,50.0,Human-Like,Anticipation,Poison Touch,Toxic Mouth Pokémon
+455,Carnivine,Grass,,Gen 4,Ordinary,False,454,74,100,72,90,72,46,1.4,27.0,200,50,159,Slow,50.0,Grass,Levitate,,Bug Catcher Pokémon
+456,Finneon,Water,,Gen 4,Ordinary,False,330,49,49,56,49,61,66,0.4,7.0,190,50,66,Erratic,50.0,Water 2,Swift Swim,Water Veil,Wing Fish Pokémon
+457,Lumineon,Water,,Gen 4,Ordinary,False,460,69,69,76,69,86,91,1.2,24.0,75,50,161,Erratic,50.0,Water 2,Swift Swim,Water Veil,Neon Pokémon
+458,Mantyke,Water,Flying,Gen 4,Baby,False,345,45,20,50,60,120,50,1.0,65.0,25,50,69,Slow,50.0,Undiscovered,Swift Swim,Water Veil,Kite Pokémon
+459,Snover,Grass,Ice,Gen 4,Ordinary,False,334,60,62,50,62,60,40,1.0,50.5,120,50,67,Slow,50.0,Grass,Snow Warning,,Frost Tree Pokémon
+460,Abomasnow,Grass,Ice,Gen 4,Ordinary,False,494,90,92,75,92,85,60,2.2,135.5,60,50,173,Slow,50.0,Grass,Snow Warning,,Frost Tree Pokémon
+461,Weavile,Dark,Ice,Gen 4,Ordinary,False,510,70,120,65,45,85,125,1.1,34.0,45,35,179,Medium Slow,50.0,Field,Pressure,,Sharp Claw Pokémon
+462,Magnezone,Electric,Steel,Gen 4,Ordinary,False,535,70,70,115,130,90,60,1.2,180.0,30,50,268,Medium Fast,,Mineral,Magnet Pull,Analytic,Magnet Area Pokémon
+463,Lickilicky,Normal,,Gen 4,Ordinary,False,515,110,85,95,80,95,50,1.7,140.0,30,50,180,Medium Fast,50.0,Monster,Own Tempo,Cloud Nine,Licking Pokémon
+464,Rhyperior,Ground,Rock,Gen 4,Ordinary,False,535,115,140,130,55,55,40,2.4,282.8,30,50,241,Slow,50.0,Field,Lightning Rod,Reckless,Drill Pokémon
+465,Tangrowth,Grass,,Gen 4,Ordinary,False,535,100,100,125,110,50,50,2.0,128.6,30,50,187,Medium Fast,50.0,Grass,Chlorophyll,Regenerator,Vine Pokémon
+466,Electivire,Electric,,Gen 4,Ordinary,False,540,75,123,67,95,85,95,1.8,138.6,30,50,243,Medium Fast,25.0,Human-Like,Motor Drive,,Thunderbolt Pokémon
+467,Magmortar,Fire,,Gen 4,Ordinary,False,540,75,95,67,125,95,83,1.6,68.0,30,50,243,Medium Fast,25.0,Human-Like,Flame Body,,Blast Pokémon
+468,Togekiss,Fairy,Flying,Gen 4,Ordinary,False,545,85,50,95,120,115,80,1.5,38.0,30,50,245,Fast,12.5,Fairy,Hustle,Super Luck,Jubilee Pokémon
+469,Yanmega,Bug,Flying,Gen 4,Ordinary,False,515,86,76,86,116,56,95,1.9,51.5,30,50,180,Medium Fast,50.0,Bug,Speed Boost,Frisk,Ogre Darner Pokémon
+470,Leafeon,Grass,,Gen 4,Ordinary,False,525,65,110,130,60,65,95,1.0,25.5,45,35,184,Medium Fast,12.5,Field,Leaf Guard,,Verdant Pokémon
+471,Glaceon,Ice,,Gen 4,Ordinary,False,525,65,60,110,130,95,65,0.8,25.9,45,35,184,Medium Fast,12.5,Field,Snow Cloak,,Fresh Snow Pokémon
+472,Gliscor,Ground,Flying,Gen 4,Ordinary,False,510,75,95,125,45,75,95,2.0,42.5,30,50,179,Medium Slow,50.0,Bug,Hyper Cutter,Poison Heal,Fang Scorp Pokémon
+473,Mamoswine,Ice,Ground,Gen 4,Ordinary,False,530,110,130,80,70,60,80,2.5,291.0,50,50,239,Slow,50.0,Field,Oblivious,Thick Fat,Twin Tusk Pokémon
+474,Porygon-Z,Normal,,Gen 4,Ordinary,False,535,85,80,70,135,75,90,0.9,34.0,30,50,241,Medium Fast,,Mineral,Adaptability,Analytic,Virtual Pokémon
+475,Gallade,Psychic,Fighting,Gen 4,Ordinary,False,518,68,125,65,65,115,80,1.6,52.0,45,35,259,Slow,0.0,Amorphous,Steadfast,Justified,Blade Pokémon
+476,Probopass,Rock,Steel,Gen 4,Ordinary,False,525,60,55,145,75,150,40,1.4,340.0,60,50,184,Medium Fast,50.0,Mineral,Sturdy,Sand Force,Compass Pokémon
+477,Dusknoir,Ghost,,Gen 4,Ordinary,False,525,45,100,135,65,135,45,2.2,106.6,45,35,236,Fast,50.0,Amorphous,Pressure,,Gripper Pokémon
+478,Froslass,Ice,Ghost,Gen 4,Ordinary,False,480,70,80,70,80,70,110,1.3,26.6,75,50,168,Medium Fast,100.0,Fairy,Snow Cloak,,Snow Land Pokémon
+479,Rotom,Electric,Ghost,Gen 4,Ordinary,False,440,50,50,77,95,77,91,0.3,0.3,45,50,154,Medium Fast,,Amorphous,Levitate,,Plasma Pokémon
+480,Uxie,Psychic,,Gen 4,Legendary,True,580,75,75,130,75,130,95,0.3,0.3,3,140,290,Slow,,Undiscovered,Levitate,,Knowledge Pokémon
+481,Mesprit,Psychic,,Gen 4,Legendary,True,580,80,105,105,105,105,80,0.3,0.3,3,140,290,Slow,,Undiscovered,Levitate,,Emotion Pokémon
+482,Azelf,Psychic,,Gen 4,Legendary,True,580,75,125,70,125,70,115,0.3,0.3,3,140,290,Slow,,Undiscovered,Levitate,,Willpower Pokémon
+483,Dialga,Steel,Dragon,Gen 4,Legendary,True,680,100,120,120,150,100,90,5.4,683.0,3,0,340,Slow,,Undiscovered,Pressure,,Temporal Pokémon
+484,Palkia,Water,Dragon,Gen 4,Legendary,True,680,90,120,100,150,120,100,4.2,336.0,3,0,340,Slow,,Undiscovered,Pressure,,Spatial Pokémon
+485,Heatran,Fire,Steel,Gen 4,Legendary,True,600,91,90,106,130,106,77,1.7,430.0,3,100,300,Slow,50.0,Undiscovered,Flash Fire,,Lava Dome Pokémon
+486,Regigigas,Normal,,Gen 4,Legendary,True,670,110,160,110,80,110,100,3.7,420.0,3,0,302,Slow,,Undiscovered,Slow Start,,Colossal Pokémon
+487,Giratina,Ghost,Dragon,Gen 4,Legendary,True,680,150,100,120,100,120,90,4.5,750.0,3,0,340,Slow,,Undiscovered,Pressure,,Renegade Pokémon
+488,Cresselia,Psychic,,Gen 4,Legendary,True,580,120,70,110,75,120,85,1.5,85.6,3,100,290,Slow,100.0,Undiscovered,Levitate,,Lunar Pokémon
+489,Phione,Water,,Gen 4,Mythical,True,480,80,80,80,80,80,80,0.4,3.1,30,50,216,Slow,,Fairy,Hydration,,Sea Drifter Pokémon
+490,Manaphy,Water,,Gen 4,Mythical,True,600,100,100,100,100,100,100,0.3,1.4,3,50,270,Slow,,Fairy,Hydration,,Seafaring Pokémon
+491,Darkrai,Dark,,Gen 4,Mythical,True,600,70,90,90,135,90,125,1.5,50.5,3,0,270,Slow,,Undiscovered,Bad Dreams,,Pitch-Black Pokémon
+492,Shaymin,Grass,,Gen 4,Mythical,True,600,100,100,100,100,100,100,0.2,2.1,45,100,270,Medium Slow,,Undiscovered,Natural Cure,,Gratitude Pokémon
+493,Arceus,Normal,,Gen 4,Mythical,True,720,120,120,120,120,120,120,3.2,320.0,3,0,360,Slow,,Undiscovered,Multitype,,Alpha Pokémon
+494,Victini,Psychic,Fire,Gen 5,Mythical,True,600,100,100,100,100,100,100,0.4,4.0,3,100,270,Slow,,Undiscovered,Victory Star,,Victory Pokémon
+495,Snivy,Grass,,Gen 5,Ordinary,False,308,45,45,55,45,55,63,0.6,8.1,45,50,62,Medium Slow,12.5,Field,Overgrow,,Grass Snake Pokémon
+496,Servine,Grass,,Gen 5,Ordinary,False,413,60,60,75,60,75,83,0.8,16.0,45,50,145,Medium Slow,12.5,Field,Overgrow,,Grass Snake Pokémon
+497,Serperior,Grass,,Gen 5,Ordinary,False,528,75,75,95,75,95,113,3.3,63.0,45,50,238,Medium Slow,12.5,Field,Overgrow,,Regal Pokémon
+498,Tepig,Fire,,Gen 5,Ordinary,False,308,65,63,45,45,45,45,0.5,9.9,45,50,62,Medium Slow,12.5,Field,Blaze,,Fire Pig Pokémon
+499,Pignite,Fire,Fighting,Gen 5,Ordinary,False,418,90,93,55,70,55,55,1.0,55.5,45,50,146,Medium Slow,12.5,Field,Blaze,,Fire Pig Pokémon
+500,Emboar,Fire,Fighting,Gen 5,Ordinary,False,528,110,123,65,100,65,65,1.6,150.0,45,50,238,Medium Slow,12.5,Field,Blaze,,Mega Fire Pig Pokémon
+501,Oshawott,Water,,Gen 5,Ordinary,False,308,55,55,45,63,45,45,0.5,5.9,45,50,62,Medium Slow,12.5,Field,Torrent,,Sea Otter Pokémon
+502,Dewott,Water,,Gen 5,Ordinary,False,413,75,75,60,83,60,60,0.8,24.5,45,50,145,Medium Slow,12.5,Field,Torrent,,Discipline Pokémon
+503,Samurott,Water,,Gen 5,Ordinary,False,528,95,100,85,108,70,70,1.5,94.6,45,50,264,Medium Slow,12.5,Field,Torrent,,Formidable Pokémon
+504,Patrat,Normal,,Gen 5,Ordinary,False,255,45,55,39,35,39,42,0.5,11.6,255,50,51,Medium Fast,50.0,Field,Run Away,Analytic,Scout Pokémon
+505,Watchog,Normal,,Gen 5,Ordinary,False,420,60,85,69,60,69,77,1.1,27.0,255,50,147,Medium Fast,50.0,Field,Illuminate,Analytic,Lookout Pokémon
+506,Lillipup,Normal,,Gen 5,Ordinary,False,275,45,60,45,25,45,55,0.4,4.1,255,50,55,Medium Slow,50.0,Field,Vital Spirit,Run Away,Puppy Pokémon
+507,Herdier,Normal,,Gen 5,Ordinary,False,370,65,80,65,35,65,60,0.9,14.7,120,50,130,Medium Slow,50.0,Field,Intimidate,Scrappy,Loyal Dog Pokémon
+508,Stoutland,Normal,,Gen 5,Ordinary,False,500,85,110,90,45,90,80,1.2,61.0,45,50,225,Medium Slow,50.0,Field,Intimidate,Scrappy,Big-Hearted Pokémon
+509,Purrloin,Dark,,Gen 5,Ordinary,False,281,41,50,37,50,37,66,0.4,10.1,255,50,56,Medium Fast,50.0,Field,Limber,Prankster,Devious Pokémon
+510,Liepard,Dark,,Gen 5,Ordinary,False,446,64,88,50,88,50,106,1.1,37.5,90,50,156,Medium Fast,50.0,Field,Limber,Prankster,Cruel Pokémon
+511,Pansage,Grass,,Gen 5,Ordinary,False,316,50,53,48,53,48,64,0.6,10.5,190,50,63,Medium Fast,12.5,Field,Gluttony,,Grass Monkey Pokémon
+512,Simisage,Grass,,Gen 5,Ordinary,False,498,75,98,63,98,63,101,1.1,30.5,75,50,174,Medium Fast,12.5,Field,Gluttony,,Thorn Monkey Pokémon
+513,Pansear,Fire,,Gen 5,Ordinary,False,316,50,53,48,53,48,64,0.6,11.0,190,50,63,Medium Fast,12.5,Field,Gluttony,,High Temp Pokémon
+514,Simisear,Fire,,Gen 5,Ordinary,False,498,75,98,63,98,63,101,1.0,28.0,75,50,174,Medium Fast,12.5,Field,Gluttony,,Ember Pokémon
+515,Panpour,Water,,Gen 5,Ordinary,False,316,50,53,48,53,48,64,0.6,13.5,190,50,63,Medium Fast,12.5,Field,Gluttony,,Spray Pokémon
+516,Simipour,Water,,Gen 5,Ordinary,False,498,75,98,63,98,63,101,1.0,29.0,75,50,174,Medium Fast,12.5,Field,Gluttony,,Geyser Pokémon
+517,Munna,Psychic,,Gen 5,Ordinary,False,292,76,25,45,67,55,24,0.6,23.3,190,50,58,Fast,50.0,Field,Forewarn,Telepathy,Dream Eater Pokémon
+518,Musharna,Psychic,,Gen 5,Ordinary,False,487,116,55,85,107,95,29,1.1,60.5,75,50,170,Fast,50.0,Field,Forewarn,Telepathy,Drowsing Pokémon
+519,Pidove,Normal,Flying,Gen 5,Ordinary,False,264,50,55,50,36,30,43,0.3,2.1,255,50,53,Medium Slow,50.0,Flying,Big Pecks,Rivalry,Tiny Pigeon Pokémon
+520,Tranquill,Normal,Flying,Gen 5,Ordinary,False,358,62,77,62,50,42,65,0.6,15.0,120,50,125,Medium Slow,50.0,Flying,Big Pecks,Rivalry,Wild Pigeon Pokémon
+521,Unfezant,Normal,Flying,Gen 5,Ordinary,False,488,80,115,80,65,55,93,1.2,29.0,45,50,220,Medium Slow,50.0,Flying,Big Pecks,Rivalry,Proud Pokémon
+522,Blitzle,Electric,,Gen 5,Ordinary,False,295,45,60,32,50,32,76,0.8,29.8,190,50,59,Medium Fast,50.0,Field,Lightning Rod,Sap Sipper,Electrified Pokémon
+523,Zebstrika,Electric,,Gen 5,Ordinary,False,497,75,100,63,80,63,116,1.6,79.5,75,50,174,Medium Fast,50.0,Field,Lightning Rod,Sap Sipper,Thunderbolt Pokémon
+524,Roggenrola,Rock,,Gen 5,Ordinary,False,280,55,75,85,25,25,15,0.4,18.0,255,50,56,Medium Slow,50.0,Mineral,Sturdy,Sand Force,Mantle Pokémon
+525,Boldore,Rock,,Gen 5,Ordinary,False,390,70,105,105,50,40,20,0.9,102.0,120,50,137,Medium Slow,50.0,Mineral,Sturdy,Sand Force,Ore Pokémon
+526,Gigalith,Rock,,Gen 5,Ordinary,False,515,85,135,130,60,80,25,1.7,260.0,45,50,232,Medium Slow,50.0,Mineral,Sturdy,Sand Force,Compressed Pokémon
+527,Woobat,Psychic,Flying,Gen 5,Ordinary,False,323,65,45,43,55,43,72,0.4,2.1,190,50,65,Medium Fast,50.0,Field,Unaware,Simple,Bat Pokémon
+528,Swoobat,Psychic,Flying,Gen 5,Ordinary,False,425,67,57,55,77,55,114,0.9,10.5,45,50,149,Medium Fast,50.0,Field,Unaware,Simple,Courting Pokémon
+529,Drilbur,Ground,,Gen 5,Ordinary,False,328,60,85,40,30,45,68,0.3,8.5,120,50,66,Medium Fast,50.0,Field,Sand Rush,Mold Breaker,Mole Pokémon
+530,Excadrill,Ground,Steel,Gen 5,Ordinary,False,508,110,135,60,50,65,88,0.7,40.4,60,50,178,Medium Fast,50.0,Field,Sand Rush,Mold Breaker,Subterrene Pokémon
+531,Audino,Normal,,Gen 5,Ordinary,False,445,103,60,86,60,86,50,1.1,31.0,255,50,390,Fast,50.0,Fairy,Healer,Klutz,Hearing Pokémon
+532,Timburr,Fighting,,Gen 5,Ordinary,False,305,75,80,55,25,35,35,0.6,12.5,180,70,61,Medium Slow,25.0,Human-Like,Guts,Iron Fist,Muscular Pokémon
+533,Gurdurr,Fighting,,Gen 5,Ordinary,False,405,85,105,85,40,50,40,1.2,40.0,90,50,142,Medium Slow,25.0,Human-Like,Guts,Iron Fist,Muscular Pokémon
+534,Conkeldurr,Fighting,,Gen 5,Ordinary,False,505,105,140,95,55,65,45,1.4,87.0,45,50,227,Medium Slow,25.0,Human-Like,Guts,Iron Fist,Muscular Pokémon
+535,Tympole,Water,,Gen 5,Ordinary,False,294,50,50,40,50,40,64,0.5,4.5,255,50,59,Medium Slow,50.0,Water 1,Swift Swim,Water Absorb,Tadpole Pokémon
+536,Palpitoad,Water,Ground,Gen 5,Ordinary,False,384,75,65,55,65,55,69,0.8,17.0,120,50,134,Medium Slow,50.0,Water 1,Swift Swim,Water Absorb,Vibration Pokémon
+537,Seismitoad,Water,Ground,Gen 5,Ordinary,False,509,105,95,75,85,75,74,1.5,62.0,45,50,229,Medium Slow,50.0,Water 1,Swift Swim,Water Absorb,Vibration Pokémon
+538,Throh,Fighting,,Gen 5,Ordinary,False,465,120,100,85,30,85,45,1.3,55.5,45,50,163,Medium Fast,0.0,Human-Like,Guts,Mold Breaker,Judo Pokémon
+539,Sawk,Fighting,,Gen 5,Ordinary,False,465,75,125,75,30,75,85,1.4,51.0,45,50,163,Medium Fast,0.0,Human-Like,Sturdy,Mold Breaker,Karate Pokémon
+540,Sewaddle,Bug,Grass,Gen 5,Ordinary,False,310,45,53,70,40,60,42,0.3,2.5,255,50,62,Medium Slow,50.0,Bug,Swarm,Overcoat,Sewing Pokémon
+541,Swadloon,Bug,Grass,Gen 5,Ordinary,False,380,55,63,90,50,80,42,0.5,7.3,120,50,133,Medium Slow,50.0,Bug,Leaf Guard,Overcoat,Leaf-Wrapped Pokémon
+542,Leavanny,Bug,Grass,Gen 5,Ordinary,False,500,75,103,80,70,80,92,1.2,20.5,45,50,225,Medium Slow,50.0,Bug,Swarm,Overcoat,Nurturing Pokémon
+543,Venipede,Bug,Poison,Gen 5,Ordinary,False,260,30,45,59,30,39,57,0.4,5.3,255,50,52,Medium Slow,50.0,Bug,Poison Point,Speed Boost,Centipede Pokémon
+544,Whirlipede,Bug,Poison,Gen 5,Ordinary,False,360,40,55,99,40,79,47,1.2,58.5,120,50,126,Medium Slow,50.0,Bug,Poison Point,Speed Boost,Curlipede Pokémon
+545,Scolipede,Bug,Poison,Gen 5,Ordinary,False,485,60,100,89,55,69,112,2.5,200.5,45,50,218,Medium Slow,50.0,Bug,Poison Point,Speed Boost,Megapede Pokémon
+546,Cottonee,Grass,Fairy,Gen 5,Ordinary,False,280,40,27,60,37,50,66,0.3,0.6,190,50,56,Medium Fast,50.0,Fairy,Prankster,Chlorophyll,Cotton Puff Pokémon
+547,Whimsicott,Grass,Fairy,Gen 5,Ordinary,False,480,60,67,85,77,75,116,0.7,6.6,75,50,168,Medium Fast,50.0,Fairy,Prankster,Chlorophyll,Windveiled Pokémon
+548,Petilil,Grass,,Gen 5,Ordinary,False,280,45,35,50,70,50,30,0.5,6.6,190,50,56,Medium Fast,100.0,Grass,Chlorophyll,Leaf Guard,Bulb Pokémon
+549,Lilligant,Grass,,Gen 5,Ordinary,False,480,70,60,75,110,75,90,1.1,16.3,75,50,168,Medium Fast,100.0,Grass,Chlorophyll,Leaf Guard,Flowering Pokémon
+550,Basculin,Water,,Gen 5,Ordinary,False,460,70,92,65,80,55,98,1.0,18.0,25,50,161,Medium Fast,50.0,Water 2,Reckless,Mold Breaker,Hostile Pokémon
+551,Sandile,Ground,Dark,Gen 5,Ordinary,False,292,50,72,35,35,35,65,0.7,15.2,180,50,58,Medium Slow,50.0,Field,Intimidate,Anger Point,Desert Croc Pokémon
+552,Krokorok,Ground,Dark,Gen 5,Ordinary,False,351,60,82,45,45,45,74,1.0,33.4,90,50,123,Medium Slow,50.0,Field,Intimidate,Anger Point,Desert Croc Pokémon
+553,Krookodile,Ground,Dark,Gen 5,Ordinary,False,519,95,117,80,65,70,92,1.5,96.3,45,50,260,Medium Slow,50.0,Field,Intimidate,Anger Point,Intimidation Pokémon
+554,Darumaka,Fire,,Gen 5,Ordinary,False,315,70,90,45,15,45,50,0.6,37.5,120,50,63,Medium Slow,50.0,Field,Hustle,,Zen Charm Pokémon
+555,Darmanitan,Fire,,Gen 5,Ordinary,False,480,105,140,55,30,55,95,1.3,92.9,60,50,168,Medium Slow,50.0,Field,Sheer Force,,Blazing Pokémon
+556,Maractus,Grass,,Gen 5,Ordinary,False,461,75,86,67,106,67,60,1.0,28.0,255,50,161,Medium Fast,50.0,Grass,Water Absorb,Storm Drain,Cactus Pokémon
+557,Dwebble,Bug,Rock,Gen 5,Ordinary,False,325,50,65,85,35,35,55,0.3,14.5,190,50,65,Medium Fast,50.0,Bug,Sturdy,Weak Armor,Rock Inn Pokémon
+558,Crustle,Bug,Rock,Gen 5,Ordinary,False,485,70,105,125,65,75,45,1.4,200.0,75,50,170,Medium Fast,50.0,Bug,Sturdy,Weak Armor,Stone Home Pokémon
+559,Scraggy,Dark,Fighting,Gen 5,Ordinary,False,348,50,75,70,35,70,48,0.6,11.8,180,35,70,Medium Fast,50.0,Dragon,Shed Skin,Intimidate,Shedding Pokémon
+560,Scrafty,Dark,Fighting,Gen 5,Ordinary,False,488,65,90,115,45,115,58,1.1,30.0,90,50,171,Medium Fast,50.0,Dragon,Shed Skin,Intimidate,Hoodlum Pokémon
+561,Sigilyph,Psychic,Flying,Gen 5,Ordinary,False,490,72,58,80,103,80,97,1.4,14.0,45,50,172,Medium Fast,50.0,Flying,Wonder Skin,Tinted Lens,Avianoid Pokémon
+562,Yamask,Ghost,,Gen 5,Ordinary,False,303,38,30,85,55,65,30,0.5,1.5,190,50,61,Medium Fast,50.0,Amorphous,Mummy,,Spirit Pokémon
+563,Cofagrigus,Ghost,,Gen 5,Ordinary,False,483,58,50,145,95,105,30,1.7,76.5,90,50,169,Medium Fast,50.0,Amorphous,Mummy,,Coffin Pokémon
+564,Tirtouga,Water,Rock,Gen 5,Fossil,False,355,54,78,103,53,45,22,0.7,16.5,45,50,71,Medium Fast,12.5,Water 1,Solid Rock,Swift Swim,Prototurtle Pokémon
+565,Carracosta,Water,Rock,Gen 5,Fossil,False,495,74,108,133,83,65,32,1.2,81.0,45,50,173,Medium Fast,12.5,Water 1,Solid Rock,Swift Swim,Prototurtle Pokémon
+566,Archen,Rock,Flying,Gen 5,Fossil,False,401,55,112,45,74,45,70,0.5,9.5,45,50,71,Medium Fast,12.5,Flying,Defeatist,,First Bird Pokémon
+567,Archeops,Rock,Flying,Gen 5,Fossil,False,567,75,140,65,112,65,110,1.4,32.0,45,50,177,Medium Fast,12.5,Flying,Defeatist,,First Bird Pokémon
+568,Trubbish,Poison,,Gen 5,Ordinary,False,329,50,50,62,40,62,65,0.6,31.0,190,50,66,Medium Fast,50.0,Mineral,Stench,Aftermath,Trash Bag Pokémon
+569,Garbodor,Poison,,Gen 5,Ordinary,False,474,80,95,82,60,82,75,1.9,107.3,60,50,166,Medium Fast,50.0,Mineral,Stench,Aftermath,Trash Heap Pokémon
+570,Zorua,Dark,,Gen 5,Ordinary,False,330,40,65,40,80,40,65,0.7,12.5,75,50,66,Medium Slow,12.5,Field,Illusion,,Tricky Fox Pokémon
+571,Zoroark,Dark,,Gen 5,Ordinary,False,510,60,105,60,120,60,105,1.6,81.1,45,50,179,Medium Slow,12.5,Field,Illusion,,Illusion Fox Pokémon
+572,Minccino,Normal,,Gen 5,Ordinary,False,300,55,50,40,40,40,75,0.4,5.8,255,50,60,Fast,75.0,Field,Cute Charm,Skill Link,Chinchilla Pokémon
+573,Cinccino,Normal,,Gen 5,Ordinary,False,470,75,95,60,65,60,115,0.5,7.5,60,50,165,Fast,75.0,Field,Cute Charm,Skill Link,Scarf Pokémon
+574,Gothita,Psychic,,Gen 5,Ordinary,False,290,45,30,50,55,65,45,0.4,5.8,200,50,58,Medium Slow,75.0,Human-Like,Frisk,Shadow Tag,Fixation Pokémon
+575,Gothorita,Psychic,,Gen 5,Ordinary,False,390,60,45,70,75,85,55,0.7,18.0,100,50,137,Medium Slow,75.0,Human-Like,Frisk,Shadow Tag,Manipulate Pokémon
+576,Gothitelle,Psychic,,Gen 5,Ordinary,False,490,70,55,95,95,110,65,1.5,44.0,50,50,245,Medium Slow,75.0,Human-Like,Frisk,Shadow Tag,Astral Body Pokémon
+577,Solosis,Psychic,,Gen 5,Ordinary,False,290,45,30,40,105,50,20,0.3,1.0,200,50,58,Medium Slow,50.0,Amorphous,Overcoat,Regenerator,Cell Pokémon
+578,Duosion,Psychic,,Gen 5,Ordinary,False,370,65,40,50,125,60,30,0.6,8.0,100,50,130,Medium Slow,50.0,Amorphous,Overcoat,Regenerator,Mitosis Pokémon
+579,Reuniclus,Psychic,,Gen 5,Ordinary,False,490,110,65,75,125,85,30,1.0,20.1,50,50,221,Medium Slow,50.0,Amorphous,Overcoat,Regenerator,Multiplying Pokémon
+580,Ducklett,Water,Flying,Gen 5,Ordinary,False,305,62,44,50,44,50,55,0.5,5.5,190,50,61,Medium Fast,50.0,Flying,Keen Eye,Hydration,Water Bird Pokémon
+581,Swanna,Water,Flying,Gen 5,Ordinary,False,473,75,87,63,87,63,98,1.3,24.2,45,50,166,Medium Fast,50.0,Flying,Keen Eye,Hydration,White Bird Pokémon
+582,Vanillite,Ice,,Gen 5,Ordinary,False,305,36,50,50,65,60,44,0.4,5.7,255,50,61,Slow,50.0,Mineral,Ice Body,Weak Armor,Fresh Snow Pokémon
+583,Vanillish,Ice,,Gen 5,Ordinary,False,395,51,65,65,80,75,59,1.1,41.0,120,50,138,Slow,50.0,Mineral,Ice Body,Weak Armor,Icy Snow Pokémon
+584,Vanilluxe,Ice,,Gen 5,Ordinary,False,535,71,95,85,110,95,79,1.3,57.5,45,50,241,Slow,50.0,Mineral,Ice Body,Weak Armor,Snowstorm Pokémon
+585,Deerling,Normal,Grass,Gen 5,Ordinary,False,335,60,60,50,40,50,75,0.6,19.5,190,50,67,Medium Fast,50.0,Field,Chlorophyll,Serene Grace,Season Pokémon
+586,Sawsbuck,Normal,Grass,Gen 5,Ordinary,False,475,80,100,70,60,70,95,1.9,92.5,75,50,166,Medium Fast,50.0,Field,Chlorophyll,Serene Grace,Season Pokémon
+587,Emolga,Electric,Flying,Gen 5,Ordinary,False,428,55,75,60,75,60,103,0.4,5.0,200,50,150,Medium Fast,50.0,Field,Static,,Sky Squirrel Pokémon
+588,Karrablast,Bug,,Gen 5,Ordinary,False,315,50,75,45,40,45,60,0.5,5.9,200,50,63,Medium Fast,50.0,Bug,Swarm,No Guard,Clamping Pokémon
+589,Escavalier,Bug,Steel,Gen 5,Ordinary,False,495,70,135,105,60,105,20,1.0,33.0,75,50,173,Medium Fast,50.0,Bug,Swarm,Overcoat,Cavalry Pokémon
+590,Foongus,Grass,Poison,Gen 5,Ordinary,False,294,69,55,45,55,55,15,0.2,1.0,190,50,59,Medium Fast,50.0,Grass,Effect Spore,,Mushroom Pokémon
+591,Amoonguss,Grass,Poison,Gen 5,Ordinary,False,464,114,85,70,85,80,30,0.6,10.5,75,50,162,Medium Fast,50.0,Grass,Effect Spore,,Mushroom Pokémon
+592,Frillish,Water,Ghost,Gen 5,Ordinary,False,335,55,40,50,65,85,40,1.2,33.0,190,50,67,Medium Fast,50.0,Amorphous,Water Absorb,Damp,Floating Pokémon
+593,Jellicent,Water,Ghost,Gen 5,Ordinary,False,480,100,60,70,85,105,60,2.2,135.0,60,50,168,Medium Fast,50.0,Amorphous,Water Absorb,Damp,Floating Pokémon
+594,Alomomola,Water,,Gen 5,Ordinary,False,470,165,75,80,40,45,65,1.2,31.6,75,50,165,Fast,50.0,Water 1,Healer,Regenerator,Caring Pokémon
+595,Joltik,Bug,Electric,Gen 5,Ordinary,False,319,50,47,50,57,50,65,0.1,0.6,190,50,64,Medium Fast,50.0,Bug,Compound Eyes,Swarm,Attaching Pokémon
+596,Galvantula,Bug,Electric,Gen 5,Ordinary,False,472,70,77,60,97,60,108,0.8,14.3,75,50,165,Medium Fast,50.0,Bug,Compound Eyes,Swarm,EleSpider Pokémon
+597,Ferroseed,Grass,Steel,Gen 5,Ordinary,False,305,44,50,91,24,86,10,0.6,18.8,255,50,61,Medium Fast,50.0,Grass,Iron Barbs,,Thorn Seed Pokémon
+598,Ferrothorn,Grass,Steel,Gen 5,Ordinary,False,489,74,94,131,54,116,20,1.0,110.0,90,50,171,Medium Fast,50.0,Grass,Iron Barbs,,Thorn Pod Pokémon
+599,Klink,Steel,,Gen 5,Ordinary,False,300,40,55,70,45,60,30,0.3,21.0,130,50,60,Medium Slow,,Mineral,Plus,Clear Body,Gear Pokémon
+600,Klang,Steel,,Gen 5,Ordinary,False,440,60,80,95,70,85,50,0.6,51.0,60,50,154,Medium Slow,,Mineral,Plus,Clear Body,Gear Pokémon
+601,Klinklang,Steel,,Gen 5,Ordinary,False,520,60,100,115,70,85,90,0.6,81.0,30,50,234,Medium Slow,,Mineral,Plus,Clear Body,Gear Pokémon
+602,Tynamo,Electric,,Gen 5,Ordinary,False,275,35,55,40,45,40,60,0.2,0.3,190,50,55,Slow,50.0,Amorphous,Levitate,,EleFish Pokémon
+603,Eelektrik,Electric,,Gen 5,Ordinary,False,405,65,85,70,75,70,40,1.2,22.0,60,50,142,Slow,50.0,Amorphous,Levitate,,EleFish Pokémon
+604,Eelektross,Electric,,Gen 5,Ordinary,False,515,85,115,80,105,80,50,2.1,80.5,30,50,258,Slow,50.0,Amorphous,Levitate,,EleFish Pokémon
+605,Elgyem,Psychic,,Gen 5,Ordinary,False,335,55,55,55,85,55,30,0.5,9.0,255,50,67,Medium Fast,50.0,Human-Like,Telepathy,Analytic,Cerebral Pokémon
+606,Beheeyem,Psychic,,Gen 5,Ordinary,False,485,75,75,75,125,95,40,1.0,34.5,90,50,170,Medium Fast,50.0,Human-Like,Telepathy,Analytic,Cerebral Pokémon
+607,Litwick,Ghost,Fire,Gen 5,Ordinary,False,275,50,30,55,65,55,20,0.3,3.1,190,50,55,Medium Slow,50.0,Amorphous,Flash Fire,Infiltrator,Candle Pokémon
+608,Lampent,Ghost,Fire,Gen 5,Ordinary,False,370,60,40,60,95,60,55,0.6,13.0,90,50,130,Medium Slow,50.0,Amorphous,Flash Fire,Infiltrator,Lamp Pokémon
+609,Chandelure,Ghost,Fire,Gen 5,Ordinary,False,520,60,55,90,145,90,80,1.0,34.3,45,50,234,Medium Slow,50.0,Amorphous,Flash Fire,Infiltrator,Luring Pokémon
+610,Axew,Dragon,,Gen 5,Ordinary,False,320,46,87,60,30,40,57,0.6,18.0,75,35,64,Slow,50.0,Dragon,Rivalry,Unnerve,Tusk Pokémon
+611,Fraxure,Dragon,,Gen 5,Ordinary,False,410,66,117,70,40,50,67,1.0,36.0,60,35,144,Slow,50.0,Dragon,Rivalry,Unnerve,Axe Jaw Pokémon
+612,Haxorus,Dragon,,Gen 5,Ordinary,False,540,76,147,90,60,70,97,1.8,105.5,45,35,270,Slow,50.0,Dragon,Rivalry,Unnerve,Axe Jaw Pokémon
+613,Cubchoo,Ice,,Gen 5,Ordinary,False,305,55,70,40,60,40,40,0.5,8.5,120,50,61,Medium Fast,50.0,Field,Snow Cloak,Rattled,Chill Pokémon
+614,Beartic,Ice,,Gen 5,Ordinary,False,505,95,130,80,70,80,50,2.6,260.0,60,50,177,Medium Fast,50.0,Field,Snow Cloak,Swift Swim,Freezing Pokémon
+615,Cryogonal,Ice,,Gen 5,Ordinary,False,515,80,50,50,95,135,105,1.1,148.0,25,50,180,Medium Fast,,Mineral,Levitate,,Crystallizing Pokémon
+616,Shelmet,Bug,,Gen 5,Ordinary,False,305,50,40,85,40,65,25,0.4,7.7,200,50,61,Medium Fast,50.0,Bug,Hydration,Overcoat,Snail Pokémon
+617,Accelgor,Bug,,Gen 5,Ordinary,False,495,80,70,40,100,60,145,0.8,25.3,75,50,173,Medium Fast,50.0,Bug,Hydration,Unburden,Shell Out Pokémon
+618,Stunfisk,Ground,Electric,Gen 5,Ordinary,False,471,109,66,84,81,99,32,0.7,11.0,75,70,165,Medium Fast,50.0,Amorphous,Static,Sand Veil,Trap Pokémon
+619,Mienfoo,Fighting,,Gen 5,Ordinary,False,350,45,85,50,55,50,65,0.9,20.0,180,50,70,Medium Slow,50.0,Field,Inner Focus,Reckless,Martial Arts Pokémon
+620,Mienshao,Fighting,,Gen 5,Ordinary,False,510,65,125,60,95,60,105,1.4,35.5,45,50,179,Medium Slow,50.0,Field,Inner Focus,Reckless,Martial Arts Pokémon
+621,Druddigon,Dragon,,Gen 5,Ordinary,False,485,77,120,90,60,90,48,1.6,139.0,45,50,170,Medium Fast,50.0,Dragon,Rough Skin,Mold Breaker,Cave Pokémon
+622,Golett,Ground,Ghost,Gen 5,Ordinary,False,303,59,74,50,35,50,35,1.0,92.0,190,50,61,Medium Fast,,Mineral,Iron Fist,No Guard,Automaton Pokémon
+623,Golurk,Ground,Ghost,Gen 5,Ordinary,False,483,89,124,80,55,80,55,2.8,330.0,90,50,169,Medium Fast,,Mineral,Iron Fist,No Guard,Automaton Pokémon
+624,Pawniard,Dark,Steel,Gen 5,Ordinary,False,340,45,85,70,40,40,60,0.5,10.2,120,35,68,Medium Fast,50.0,Human-Like,Defiant,Pressure,Sharp Blade Pokémon
+625,Bisharp,Dark,Steel,Gen 5,Ordinary,False,490,65,125,100,60,70,70,1.6,70.0,45,35,172,Medium Fast,50.0,Human-Like,Defiant,Pressure,Sword Blade Pokémon
+626,Bouffalant,Normal,,Gen 5,Ordinary,False,490,95,110,95,40,95,55,1.6,94.6,45,50,172,Medium Fast,50.0,Field,Reckless,Soundproof,Bash Buffalo Pokémon
+627,Rufflet,Normal,Flying,Gen 5,Ordinary,False,350,70,83,50,37,50,60,0.5,10.5,190,50,70,Slow,0.0,Flying,Keen Eye,Hustle,Eaglet Pokémon
+628,Braviary,Normal,Flying,Gen 5,Ordinary,False,510,100,123,75,57,75,80,1.5,41.0,60,50,179,Slow,0.0,Flying,Keen Eye,Defiant,Valiant Pokémon
+629,Vullaby,Dark,Flying,Gen 5,Ordinary,False,370,70,55,75,45,65,60,0.5,9.0,190,35,74,Slow,100.0,Flying,Big Pecks,Weak Armor,Diapered Pokémon
+630,Mandibuzz,Dark,Flying,Gen 5,Ordinary,False,510,110,65,105,55,95,80,1.2,39.5,60,35,179,Slow,100.0,Flying,Big Pecks,Weak Armor,Bone Vulture Pokémon
+631,Heatmor,Fire,,Gen 5,Ordinary,False,484,85,97,66,105,66,65,1.4,58.0,90,50,169,Medium Fast,50.0,Field,Gluttony,White Smoke,Anteater Pokémon
+632,Durant,Bug,Steel,Gen 5,Ordinary,False,484,58,109,112,48,48,109,0.3,33.0,90,50,169,Medium Fast,50.0,Bug,Swarm,Truant,Iron Ant Pokémon
+633,Deino,Dark,Dragon,Gen 5,Ordinary,False,300,52,65,50,45,50,38,0.8,17.3,45,35,60,Slow,50.0,Dragon,Hustle,,Irate Pokémon
+634,Zweilous,Dark,Dragon,Gen 5,Ordinary,False,420,72,85,70,65,70,58,1.4,50.0,45,35,147,Slow,50.0,Dragon,Hustle,,Hostile Pokémon
+635,Hydreigon,Dark,Dragon,Gen 5,Ordinary,False,600,92,105,90,125,90,98,1.8,160.0,45,35,300,Slow,50.0,Dragon,Levitate,,Brutal Pokémon
+636,Larvesta,Bug,Fire,Gen 5,Ordinary,False,360,55,85,55,50,55,60,1.1,28.8,45,50,72,Slow,50.0,Bug,Flame Body,,Torch Pokémon
+637,Volcarona,Bug,Fire,Gen 5,Ordinary,False,550,85,60,65,135,105,100,1.6,46.0,15,50,275,Slow,50.0,Bug,Flame Body,,Sun Pokémon
+638,Cobalion,Steel,Fighting,Gen 5,Legendary,True,580,91,90,129,90,72,108,2.1,250.0,3,35,261,Slow,,Undiscovered,Justified,,Iron Will Pokémon
+639,Terrakion,Rock,Fighting,Gen 5,Legendary,True,580,91,129,90,72,90,108,1.9,260.0,3,35,261,Slow,,Undiscovered,Justified,,Cavern Pokémon
+640,Virizion,Grass,Fighting,Gen 5,Legendary,True,580,91,90,72,90,129,108,2.0,200.0,3,35,261,Slow,,Undiscovered,Justified,,Grassland Pokémon
+641,Tornadus,Flying,,Gen 5,Legendary,True,580,79,115,70,125,80,111,1.5,63.0,3,90,290,Slow,0.0,Undiscovered,Prankster,,Cyclone Pokémon
+642,Thundurus,Electric,Flying,Gen 5,Legendary,True,580,79,115,70,125,80,111,1.5,61.0,3,90,290,Slow,0.0,Undiscovered,Prankster,,Bolt Strike Pokémon
+643,Reshiram,Dragon,Fire,Gen 5,Legendary,True,680,100,120,100,150,120,90,3.2,330.0,3,0,306,Slow,,Undiscovered,Turboblaze,,Vast White Pokémon
+644,Zekrom,Dragon,Electric,Gen 5,Legendary,True,680,100,150,120,120,100,90,2.9,345.0,3,0,306,Slow,,Undiscovered,Teravolt,,Deep Black Pokémon
+645,Landorus,Ground,Flying,Gen 5,Legendary,True,600,89,125,90,115,80,101,1.5,68.0,3,90,300,Slow,0.0,Undiscovered,Sand Force,,Abundance Pokémon
+646,Kyurem,Dragon,Ice,Gen 5,Legendary,True,660,125,130,90,130,90,95,3.0,325.0,3,0,297,Slow,,Undiscovered,Pressure,,Boundary Pokémon
+647,Keldeo,Water,Fighting,Gen 5,Mythical,True,580,91,72,90,129,90,108,1.4,48.5,3,35,261,Slow,,Undiscovered,Justified,,Colt Pokémon
+648,Meloetta,Normal,Psychic,Gen 5,Mythical,True,600,100,77,77,128,128,90,0.6,6.5,3,100,300,Slow,,Undiscovered,Serene Grace,,Melody Pokémon
+649,Genesect,Bug,Steel,Gen 5,Mythical,True,600,71,120,95,120,95,99,1.5,82.5,3,0,270,Slow,,Undiscovered,Download,,Paleozoic Pokémon
+650,Chespin,Grass,,Gen 6,Ordinary,False,313,56,61,65,48,45,38,0.4,9.0,45,50,63,Medium Slow,12.5,Field,Overgrow,,Spiny Nut Pokémon
+651,Quilladin,Grass,,Gen 6,Ordinary,False,405,61,78,95,56,58,57,0.7,29.0,45,50,142,Medium Slow,12.5,Field,Overgrow,,Spiny Armor Pokémon
+652,Chesnaught,Grass,Fighting,Gen 6,Ordinary,False,530,88,107,122,74,75,64,1.6,90.0,45,50,265,Medium Slow,12.5,Field,Overgrow,,Spiny Armor Pokémon
+653,Fennekin,Fire,,Gen 6,Ordinary,False,307,40,45,40,62,60,60,0.4,9.4,45,50,61,Medium Slow,12.5,Field,Blaze,,Fox Pokémon
+654,Braixen,Fire,,Gen 6,Ordinary,False,409,59,59,58,90,70,73,1.0,14.5,45,50,143,Medium Slow,12.5,Field,Blaze,,Fox Pokémon
+655,Delphox,Fire,Psychic,Gen 6,Ordinary,False,534,75,69,72,114,100,104,1.5,39.0,45,50,267,Medium Slow,12.5,Field,Blaze,,Fox Pokémon
+656,Froakie,Water,,Gen 6,Ordinary,False,314,41,56,40,62,44,71,0.3,7.0,45,50,63,Medium Slow,12.5,Water 1,Torrent,,Bubble Frog Pokémon
+657,Frogadier,Water,,Gen 6,Ordinary,False,405,54,63,52,83,56,97,0.6,10.9,45,50,142,Medium Slow,12.5,Water 1,Torrent,,Bubble Frog Pokémon
+658,Greninja,Water,Dark,Gen 6,Ordinary,False,530,72,95,67,103,71,122,1.5,40.0,45,50,265,Medium Slow,12.5,Water 1,Torrent,,Ninja Pokémon
+659,Bunnelby,Normal,,Gen 6,Ordinary,False,237,38,36,38,32,36,57,0.4,5.0,255,50,47,Medium Fast,50.0,Field,Pickup,Huge Power,Digging Pokémon
+660,Diggersby,Normal,Ground,Gen 6,Ordinary,False,423,85,56,77,50,77,78,1.0,42.4,127,50,148,Medium Fast,50.0,Field,Pickup,Huge Power,Digging Pokémon
+661,Fletchling,Normal,Flying,Gen 6,Ordinary,False,278,45,50,43,40,38,62,0.3,1.7,255,50,56,Medium Slow,50.0,Flying,Big Pecks,,Tiny Robin Pokémon
+662,Fletchinder,Fire,Flying,Gen 6,Ordinary,False,382,62,73,55,56,52,84,0.7,16.0,120,50,134,Medium Slow,50.0,Flying,Flame Body,,Ember Pokémon
+663,Talonflame,Fire,Flying,Gen 6,Ordinary,False,499,78,81,71,74,69,126,1.2,24.5,45,50,175,Medium Slow,50.0,Flying,Flame Body,,Scorching Pokémon
+664,Scatterbug,Bug,,Gen 6,Ordinary,False,200,38,35,40,27,25,35,0.3,2.5,255,50,40,Medium Fast,50.0,Bug,Shield Dust,Friend Guard,Scatterdust Pokémon
+665,Spewpa,Bug,,Gen 6,Ordinary,False,213,45,22,60,27,30,29,0.3,8.4,120,50,75,Medium Fast,50.0,Bug,Shed Skin,,Scatterdust Pokémon
+666,Vivillon,Bug,Flying,Gen 6,Ordinary,False,411,80,52,50,90,50,89,1.2,17.0,45,50,206,Medium Fast,50.0,Bug,Shield Dust,Friend Guard,Scale Pokémon
+667,Litleo,Fire,Normal,Gen 6,Ordinary,False,369,62,50,58,73,54,72,0.6,13.5,220,50,74,Medium Slow,87.5,Field,Rivalry,Moxie,Lion Cub Pokémon
+668,Pyroar,Fire,Normal,Gen 6,Ordinary,False,507,86,68,72,109,66,106,1.5,81.5,65,50,177,Medium Slow,87.5,Field,Rivalry,Moxie,Royal Pokémon
+669,Flabébé,Fairy,,Gen 6,Ordinary,False,303,44,38,39,61,79,42,0.1,0.1,225,50,61,Medium Fast,100.0,Fairy,Flower Veil,,Single Bloom Pokémon
+670,Floette,Fairy,,Gen 6,Ordinary,False,371,54,45,47,75,98,52,0.2,0.9,120,50,130,Medium Fast,100.0,Fairy,Flower Veil,,Single Bloom Pokémon
+671,Florges,Fairy,,Gen 6,Ordinary,False,552,78,65,68,112,154,75,1.1,10.0,45,50,276,Medium Fast,100.0,Fairy,Flower Veil,,Garden Pokémon
+672,Skiddo,Grass,,Gen 6,Ordinary,False,350,66,65,48,62,57,52,0.9,31.0,200,50,70,Medium Fast,50.0,Field,Sap Sipper,,Mount Pokémon
+673,Gogoat,Grass,,Gen 6,Ordinary,False,531,123,100,62,97,81,68,1.7,91.0,45,50,186,Medium Fast,50.0,Field,Sap Sipper,,Mount Pokémon
+674,Pancham,Fighting,,Gen 6,Ordinary,False,348,67,82,62,46,48,43,0.6,8.0,220,50,70,Medium Fast,50.0,Field,Iron Fist,Scrappy,Playful Pokémon
+675,Pangoro,Fighting,Dark,Gen 6,Ordinary,False,495,95,124,78,69,71,58,2.1,136.0,65,50,173,Medium Fast,50.0,Field,Iron Fist,Scrappy,Daunting Pokémon
+676,Furfrou,Normal,,Gen 6,Ordinary,False,472,75,80,60,65,90,102,1.2,28.0,160,50,165,Medium Fast,50.0,Field,Fur Coat,,Poodle Pokémon
+677,Espurr,Psychic,,Gen 6,Ordinary,False,355,62,48,54,63,60,68,0.3,3.5,190,50,71,Medium Fast,50.0,Field,Keen Eye,Own Tempo,Restraint Pokémon
+678,Meowstic,Psychic,,Gen 6,Ordinary,False,466,74,48,76,83,81,104,0.6,8.5,75,50,163,Medium Fast,0.0,Field,Keen Eye,Prankster,Constraint Pokémon
+679,Honedge,Steel,Ghost,Gen 6,Ordinary,False,325,45,80,100,35,37,28,0.8,2.0,180,50,65,Medium Fast,50.0,Mineral,No Guard,,Sword Pokémon
+680,Doublade,Steel,Ghost,Gen 6,Ordinary,False,448,59,110,150,45,49,35,0.8,4.5,90,50,157,Medium Fast,50.0,Mineral,No Guard,,Sword Pokémon
+681,Aegislash,Steel,Ghost,Gen 6,Ordinary,False,500,60,50,140,50,140,60,1.7,53.0,45,50,234,Medium Fast,50.0,Mineral,Stance Change,,Royal Sword Pokémon
+682,Spritzee,Fairy,,Gen 6,Ordinary,False,341,78,52,60,63,65,23,0.2,0.5,200,50,68,Medium Fast,50.0,Fairy,Healer,,Perfume Pokémon
+683,Aromatisse,Fairy,,Gen 6,Ordinary,False,462,101,72,72,99,89,29,0.8,15.5,140,50,162,Medium Fast,50.0,Fairy,Healer,,Fragrance Pokémon
+684,Swirlix,Fairy,,Gen 6,Ordinary,False,341,62,48,66,59,57,49,0.4,3.5,200,50,68,Medium Fast,50.0,Fairy,Sweet Veil,,Cotton Candy Pokémon
+685,Slurpuff,Fairy,,Gen 6,Ordinary,False,480,82,80,86,85,75,72,0.8,5.0,140,50,168,Medium Fast,50.0,Fairy,Sweet Veil,,Meringue Pokémon
+686,Inkay,Dark,Psychic,Gen 6,Ordinary,False,288,53,54,53,37,46,45,0.4,3.5,190,50,58,Medium Fast,50.0,Water 1,Contrary,Infiltrator,Revolving Pokémon
+687,Malamar,Dark,Psychic,Gen 6,Ordinary,False,482,86,92,88,68,75,73,1.5,47.0,80,50,169,Medium Fast,50.0,Water 1,Contrary,Infiltrator,Overturning Pokémon
+688,Binacle,Rock,Water,Gen 6,Ordinary,False,306,42,52,67,39,56,50,0.5,31.0,120,50,61,Medium Fast,50.0,Water 3,Sniper,Pickpocket,Two-Handed Pokémon
+689,Barbaracle,Rock,Water,Gen 6,Ordinary,False,500,72,105,115,54,86,68,1.3,96.0,45,50,175,Medium Fast,50.0,Water 3,Sniper,Pickpocket,Collective Pokémon
+690,Skrelp,Poison,Water,Gen 6,Ordinary,False,320,50,60,60,60,60,30,0.5,7.3,225,50,64,Medium Fast,50.0,Dragon,Poison Point,Adaptability,Mock Kelp Pokémon
+691,Dragalge,Poison,Dragon,Gen 6,Ordinary,False,494,65,75,90,97,123,44,1.8,81.5,55,50,173,Medium Fast,50.0,Dragon,Poison Point,Adaptability,Mock Kelp Pokémon
+692,Clauncher,Water,,Gen 6,Ordinary,False,330,50,53,62,58,63,44,0.5,8.3,225,50,66,Slow,50.0,Water 1,Mega Launcher,,Water Gun Pokémon
+693,Clawitzer,Water,,Gen 6,Ordinary,False,500,71,73,88,120,89,59,1.3,35.3,55,50,100,Slow,50.0,Water 1,Mega Launcher,,Howitzer Pokémon
+694,Helioptile,Electric,Normal,Gen 6,Ordinary,False,289,44,38,33,61,43,70,0.5,6.0,190,50,58,Medium Fast,50.0,Dragon,Dry Skin,Solar Power,Generator Pokémon
+695,Heliolisk,Electric,Normal,Gen 6,Ordinary,False,481,62,55,52,109,94,109,1.0,21.0,75,50,168,Medium Fast,50.0,Dragon,Dry Skin,Solar Power,Generator Pokémon
+696,Tyrunt,Rock,Dragon,Gen 6,Fossil,False,362,58,89,77,45,45,48,0.8,26.0,45,50,72,Medium Fast,12.5,Dragon,Strong Jaw,,Royal Heir Pokémon
+697,Tyrantrum,Rock,Dragon,Gen 6,Fossil,False,521,82,121,119,69,59,71,2.5,270.0,45,50,182,Medium Fast,12.5,Dragon,Strong Jaw,,Despot Pokémon
+698,Amaura,Rock,Ice,Gen 6,Fossil,False,362,77,59,50,67,63,46,1.3,25.2,45,50,72,Medium Fast,12.5,Monster,Refrigerate,,Tundra Pokémon
+699,Aurorus,Rock,Ice,Gen 6,Fossil,False,521,123,77,72,99,92,58,2.7,225.0,45,50,104,Medium Fast,12.5,Monster,Refrigerate,,Tundra Pokémon
+700,Sylveon,Fairy,,Gen 6,Ordinary,False,525,95,65,65,110,130,60,1.0,23.5,45,50,184,Medium Fast,12.5,Field,Cute Charm,,Intertwining Pokémon
+701,Hawlucha,Fighting,Flying,Gen 6,Ordinary,False,500,78,92,75,74,63,118,0.8,21.5,100,50,175,Medium Fast,50.0,Flying,Limber,Mold Breaker,Wrestling Pokémon
+702,Dedenne,Electric,Fairy,Gen 6,Ordinary,False,431,67,58,57,81,67,101,0.2,2.2,180,50,151,Medium Fast,50.0,Fairy,Cheek Pouch,Plus,Antenna Pokémon
+703,Carbink,Rock,Fairy,Gen 6,Ordinary,False,500,50,50,150,50,150,50,0.3,5.7,60,50,100,Slow,,Fairy,Clear Body,,Jewel Pokémon
+704,Goomy,Dragon,,Gen 6,Ordinary,False,300,45,50,35,55,75,40,0.3,2.8,45,35,60,Slow,50.0,Dragon,Sap Sipper,Gooey,Soft Tissue Pokémon
+705,Sliggoo,Dragon,,Gen 6,Ordinary,False,452,68,75,53,83,113,60,0.8,17.5,45,35,158,Slow,50.0,Dragon,Sap Sipper,Gooey,Soft Tissue Pokémon
+706,Goodra,Dragon,,Gen 6,Ordinary,False,600,90,100,70,110,150,80,2.0,150.5,45,35,300,Slow,50.0,Dragon,Sap Sipper,Gooey,Dragon Pokémon
+707,Klefki,Steel,Fairy,Gen 6,Ordinary,False,470,57,80,91,80,87,75,0.2,3.0,75,50,165,Fast,50.0,Mineral,Prankster,,Key Ring Pokémon
+708,Phantump,Ghost,Grass,Gen 6,Ordinary,False,309,43,70,48,50,60,38,0.4,7.0,120,50,62,Medium Fast,50.0,Amorphous,Natural Cure,Harvest,Stump Pokémon
+709,Trevenant,Ghost,Grass,Gen 6,Ordinary,False,474,85,110,76,65,82,56,1.5,71.0,60,50,166,Medium Fast,50.0,Amorphous,Natural Cure,Harvest,Elder Tree Pokémon
+710,Pumpkaboo,Ghost,Grass,Gen 6,Ordinary,False,335,49,66,70,44,55,51,0.4,5.0,120,50,67,Medium Fast,50.0,Amorphous,Pickup,Insomnia,Pumpkin Pokémon
+711,Gourgeist,Ghost,Grass,Gen 6,Ordinary,False,494,65,90,122,58,75,84,0.9,12.5,60,50,173,Medium Fast,50.0,Amorphous,Pickup,Insomnia,Pumpkin Pokémon
+712,Bergmite,Ice,,Gen 6,Ordinary,False,304,55,69,85,32,35,28,1.0,99.5,190,50,61,Medium Fast,50.0,Mineral,Own Tempo,Sturdy,Ice Chunk Pokémon
+713,Avalugg,Ice,,Gen 6,Ordinary,False,514,95,117,184,44,46,28,2.0,505.0,55,50,180,Medium Fast,50.0,Mineral,Own Tempo,Sturdy,Iceberg Pokémon
+714,Noibat,Flying,Dragon,Gen 6,Ordinary,False,245,40,30,35,45,40,55,0.5,8.0,190,50,49,Medium Fast,50.0,Dragon,Frisk,Telepathy,Sound Wave Pokémon
+715,Noivern,Flying,Dragon,Gen 6,Ordinary,False,535,85,70,80,97,80,123,1.5,85.0,45,50,187,Medium Fast,50.0,Dragon,Frisk,Telepathy,Sound Wave Pokémon
+716,Xerneas,Fairy,,Gen 6,Legendary,True,680,126,131,95,131,98,99,3.0,215.0,45,0,306,Slow,,Undiscovered,Fairy Aura,,Life Pokémon
+717,Yveltal,Dark,Flying,Gen 6,Legendary,True,680,126,131,95,131,98,99,5.8,203.0,45,0,306,Slow,,Undiscovered,Dark Aura,,Destruction Pokémon
+718,Zygarde,Dragon,Ground,Gen 6,Legendary,True,600,108,100,121,81,95,95,5.0,305.0,3,0,270,Slow,,Undiscovered,Aura Break,,Order Pokémon
+719,Diancie,Rock,Fairy,Gen 6,Mythical,True,600,50,100,150,100,150,50,0.7,8.8,3,50,300,Slow,,Undiscovered,Clear Body,,Jewel Pokémon
+720,Hoopa,Psychic,Ghost,Gen 6,Mythical,True,600,80,110,60,150,130,70,0.5,9.0,3,100,300,Slow,,Undiscovered,Magician,,Mischief Pokémon
+721,Volcanion,Fire,Water,Gen 6,Mythical,True,600,80,110,120,130,90,70,1.7,195.0,3,100,300,Slow,,Undiscovered,Water Absorb,,Steam Pokémon
+722,Rowlet,Grass,Flying,Gen 7,Ordinary,False,320,68,55,55,50,50,42,0.3,1.5,45,50,64,Medium Slow,12.5,Flying,Overgrow,,Grass Quill Pokémon
+723,Dartrix,Grass,Flying,Gen 7,Ordinary,False,420,78,75,75,70,70,52,0.7,16.0,45,50,147,Medium Slow,12.5,Flying,Overgrow,,Blade Quill Pokémon
+724,Decidueye,Grass,Ghost,Gen 7,Ordinary,False,530,78,107,75,100,100,70,1.6,36.6,45,50,265,Medium Slow,12.5,Flying,Overgrow,,Arrow Quill Pokémon
+725,Litten,Fire,,Gen 7,Ordinary,False,320,45,65,40,60,40,70,0.4,4.3,45,50,64,Medium Slow,12.5,Field,Blaze,,Fire Cat Pokémon
+726,Torracat,Fire,,Gen 7,Ordinary,False,420,65,85,50,80,50,90,0.7,25.0,45,50,147,Medium Slow,12.5,Field,Blaze,,Fire Cat Pokémon
+727,Incineroar,Fire,Dark,Gen 7,Ordinary,False,530,95,115,90,80,90,60,1.8,83.0,45,50,239,Medium Slow,12.5,Field,Blaze,,Heel Pokémon
+728,Popplio,Water,,Gen 7,Ordinary,False,320,50,54,54,66,56,40,0.4,7.5,45,50,64,Medium Slow,12.5,Field,Torrent,,Sea Lion Pokémon
+729,Brionne,Water,,Gen 7,Ordinary,False,420,60,69,69,91,81,50,0.6,17.5,45,50,147,Medium Slow,12.5,Field,Torrent,,Pop Star Pokémon
+730,Primarina,Water,Fairy,Gen 7,Ordinary,False,530,80,74,74,126,116,60,1.8,44.0,45,50,239,Medium Slow,12.5,Field,Torrent,,Soloist Pokémon
+731,Pikipek,Normal,Flying,Gen 7,Ordinary,False,265,35,75,30,30,30,65,0.3,1.2,255,50,53,Medium Fast,50.0,Flying,Keen Eye,Pickup,Woodpecker Pokémon
+732,Trumbeak,Normal,Flying,Gen 7,Ordinary,False,355,55,85,50,40,50,75,0.6,14.8,120,50,124,Medium Fast,50.0,Flying,Keen Eye,Pickup,Bugle Beak Pokémon
+733,Toucannon,Normal,Flying,Gen 7,Ordinary,False,485,80,120,75,75,75,60,1.1,26.0,45,50,218,Medium Fast,50.0,Flying,Keen Eye,Sheer Force,Cannon Pokémon
+734,Yungoos,Normal,,Gen 7,Ordinary,False,253,48,70,30,30,30,45,0.4,6.0,255,50,51,Medium Fast,50.0,Field,Strong Jaw,Adaptability,Loitering Pokémon
+735,Gumshoos,Normal,,Gen 7,Ordinary,False,418,88,110,60,55,60,45,0.7,14.2,127,50,146,Medium Fast,50.0,Field,Strong Jaw,Adaptability,Stakeout Pokémon
+736,Grubbin,Bug,,Gen 7,Ordinary,False,300,47,62,45,55,45,46,0.4,4.4,255,50,60,Medium Fast,50.0,Bug,Swarm,,Larva Pokémon
+737,Charjabug,Bug,Electric,Gen 7,Ordinary,False,400,57,82,95,55,75,36,0.5,10.5,120,50,140,Medium Fast,50.0,Bug,Battery,,Battery Pokémon
+738,Vikavolt,Bug,Electric,Gen 7,Ordinary,False,500,77,70,90,145,75,43,1.5,45.0,45,50,225,Medium Fast,50.0,Bug,Levitate,,Stag Beetle Pokémon
+739,Crabrawler,Fighting,,Gen 7,Ordinary,False,338,47,82,57,42,47,63,0.6,7.0,225,50,68,Medium Fast,50.0,Water 3,Hyper Cutter,Anger Point,Boxing Pokémon
+740,Crabominable,Fighting,Ice,Gen 7,Ordinary,False,478,97,132,77,62,67,43,1.7,180.0,60,50,167,Medium Fast,50.0,Water 3,Hyper Cutter,Anger Point,Woolly Crab Pokémon
+741,Oricorio,Fire,Flying,Gen 7,Ordinary,False,476,75,70,70,98,70,93,0.6,3.4,45,50,167,Medium Fast,75.0,Flying,Dancer,,Dancing Pokémon
+742,Cutiefly,Bug,Fairy,Gen 7,Ordinary,False,304,40,45,40,55,40,84,0.1,0.2,190,50,61,Medium Fast,50.0,Bug,Honey Gather,Sweet Veil,Bee Fly Pokémon
+743,Ribombee,Bug,Fairy,Gen 7,Ordinary,False,464,60,55,60,95,70,124,0.2,0.5,75,50,162,Medium Fast,50.0,Bug,Honey Gather,Sweet Veil,Bee Fly Pokémon
+744,Rockruff,Rock,,Gen 7,Ordinary,False,280,45,65,40,30,40,60,0.5,9.2,190,50,56,Medium Fast,50.0,Field,Keen Eye,Steadfast,Puppy Pokémon
+745,Lycanroc,Rock,,Gen 7,Ordinary,False,487,75,115,65,55,65,112,0.8,25.0,90,50,170,Medium Fast,50.0,Field,Keen Eye,Steadfast,Wolf Pokémon
+746,Wishiwashi,Water,,Gen 7,Ordinary,False,175,45,20,20,25,25,40,0.2,0.3,60,50,61,Fast,50.0,Water 2,Schooling,,Small Fry Pokémon
+747,Mareanie,Poison,Water,Gen 7,Ordinary,False,305,50,53,62,43,52,45,0.4,8.0,190,50,61,Medium Fast,50.0,Water 1,Merciless,Regenerator,Brutal Star Pokémon
+748,Toxapex,Poison,Water,Gen 7,Ordinary,False,495,50,63,152,53,142,35,0.7,14.5,75,50,173,Medium Fast,50.0,Water 1,Merciless,Regenerator,Brutal Star Pokémon
+749,Mudbray,Ground,,Gen 7,Ordinary,False,385,70,100,70,45,55,45,1.0,110.0,190,50,77,Medium Fast,50.0,Field,Own Tempo,Inner Focus,Donkey Pokémon
+750,Mudsdale,Ground,,Gen 7,Ordinary,False,500,100,125,100,55,85,35,2.5,920.0,60,50,175,Medium Fast,50.0,Field,Own Tempo,Inner Focus,Draft Horse Pokémon
+751,Dewpider,Water,Bug,Gen 7,Ordinary,False,269,38,40,52,40,72,27,0.3,4.0,200,50,54,Medium Fast,50.0,Bug,Water Bubble,,Water Bubble Pokémon
+752,Araquanid,Water,Bug,Gen 7,Ordinary,False,454,68,70,92,50,132,42,1.8,82.0,100,50,159,Medium Fast,50.0,Bug,Water Bubble,,Water Bubble Pokémon
+753,Fomantis,Grass,,Gen 7,Ordinary,False,250,40,55,35,50,35,35,0.3,1.5,190,50,50,Medium Fast,50.0,Grass,Leaf Guard,,Sickle Grass Pokémon
+754,Lurantis,Grass,,Gen 7,Ordinary,False,480,70,105,90,80,90,45,0.9,18.5,75,50,168,Medium Fast,50.0,Grass,Leaf Guard,,Bloom Sickle Pokémon
+755,Morelull,Grass,Fairy,Gen 7,Ordinary,False,285,40,35,55,65,75,15,0.2,1.5,190,50,57,Medium Fast,50.0,Grass,Illuminate,Rain Dish,Illuminating Pokémon
+756,Shiinotic,Grass,Fairy,Gen 7,Ordinary,False,405,60,45,80,90,100,30,1.0,11.5,75,50,142,Medium Fast,50.0,Grass,Illuminate,Rain Dish,Illuminating Pokémon
+757,Salandit,Poison,Fire,Gen 7,Ordinary,False,320,48,44,40,71,40,77,0.6,4.8,120,50,64,Medium Fast,12.5,Dragon,Corrosion,,Toxic Lizard Pokémon
+758,Salazzle,Poison,Fire,Gen 7,Ordinary,False,480,68,64,60,111,60,117,1.2,22.2,45,50,168,Medium Fast,100.0,Dragon,Corrosion,,Toxic Lizard Pokémon
+759,Stufful,Normal,Fighting,Gen 7,Ordinary,False,340,70,75,50,45,50,50,0.5,6.8,140,50,68,Medium Fast,50.0,Field,Fluffy,Cute Charm,Flailing Pokémon
+760,Bewear,Normal,Fighting,Gen 7,Ordinary,False,500,120,125,80,55,60,60,2.1,135.0,70,50,175,Medium Fast,50.0,Field,Fluffy,Unnerve,Strong Arm Pokémon
+761,Bounsweet,Grass,,Gen 7,Ordinary,False,210,42,30,38,30,38,32,0.3,3.2,235,50,42,Medium Slow,100.0,Grass,Leaf Guard,Sweet Veil,Fruit Pokémon
+762,Steenee,Grass,,Gen 7,Ordinary,False,290,52,40,48,40,48,62,0.7,8.2,120,50,102,Medium Slow,100.0,Grass,Leaf Guard,Sweet Veil,Fruit Pokémon
+763,Tsareena,Grass,,Gen 7,Ordinary,False,510,72,120,98,50,98,72,1.2,21.4,45,50,255,Medium Slow,100.0,Grass,Leaf Guard,Sweet Veil,Fruit Pokémon
+764,Comfey,Fairy,,Gen 7,Ordinary,False,485,51,52,90,82,110,100,0.1,0.3,60,50,170,Fast,75.0,Grass,Flower Veil,Natural Cure,Posy Picker Pokémon
+765,Oranguru,Normal,Psychic,Gen 7,Ordinary,False,490,90,60,80,90,110,60,1.5,76.0,45,50,172,Slow,50.0,Field,Inner Focus,Symbiosis,Sage Pokémon
+766,Passimian,Fighting,,Gen 7,Ordinary,False,490,100,120,90,40,60,80,2.0,82.8,45,50,172,Slow,50.0,Field,Receiver,,Teamwork Pokémon
+767,Wimpod,Bug,Water,Gen 7,Ordinary,False,230,25,35,40,20,30,80,0.5,12.0,90,50,46,Medium Fast,50.0,Bug,Wimp Out,,Turn Tail Pokémon
+768,Golisopod,Bug,Water,Gen 7,Ordinary,False,530,75,125,140,60,90,40,2.0,108.0,45,50,186,Medium Fast,50.0,Bug,Emergency Exit,,Hard Scale Pokémon
+769,Sandygast,Ghost,Ground,Gen 7,Ordinary,False,320,55,55,80,70,45,15,0.5,70.0,140,50,64,Medium Fast,50.0,Amorphous,Water Compaction,,Sand Heap Pokémon
+770,Palossand,Ghost,Ground,Gen 7,Ordinary,False,480,85,75,110,100,75,35,1.3,250.0,60,50,168,Medium Fast,50.0,Amorphous,Water Compaction,,Sand Castle Pokémon
+771,Pyukumuku,Water,,Gen 7,Ordinary,False,410,55,60,130,30,130,5,0.3,1.2,60,50,144,Fast,50.0,Water 1,Innards Out,,Sea Cucumber Pokémon
+772,Type: Null,Normal,,Gen 7,Legendary,True,534,95,95,95,95,95,59,1.9,120.5,3,0,107,Slow,,Undiscovered,Battle Armor,,Synthetic Pokémon
+773,Silvally,Normal,,Gen 7,Legendary,True,570,95,95,95,95,95,95,2.3,100.5,3,0,257,Slow,,Undiscovered,RKS System,,Synthetic Pokémon
+774,Minior,Rock,Flying,Gen 7,Ordinary,False,440,60,60,100,60,100,60,0.3,40.0,30,50,154,Medium Slow,,Mineral,Shields Down,,Meteor Pokémon
+775,Komala,Normal,,Gen 7,Ordinary,False,480,65,115,65,75,95,65,0.4,19.9,45,50,168,Slow,50.0,Field,Comatose,,Drowsing Pokémon
+776,Turtonator,Fire,Dragon,Gen 7,Ordinary,False,485,60,78,135,91,85,36,2.0,212.0,70,50,170,Medium Fast,50.0,Dragon,Shell Armor,,Blast Turtle Pokémon
+777,Togedemaru,Electric,Steel,Gen 7,Ordinary,False,435,65,98,63,40,73,96,0.3,3.3,180,50,152,Medium Fast,50.0,Fairy,Iron Barbs,Sturdy,Roly-Poly Pokémon
+778,Mimikyu,Ghost,Fairy,Gen 7,Ordinary,False,476,55,90,80,50,105,96,0.2,0.7,45,50,167,Medium Fast,50.0,Amorphous,Disguise,,Disguise Pokémon
+779,Bruxish,Water,Psychic,Gen 7,Ordinary,False,475,68,105,70,70,70,92,0.9,19.0,80,50,166,Medium Fast,50.0,Water 2,Dazzling,Wonder Skin,Gnash Teeth Pokémon
+780,Drampa,Normal,Dragon,Gen 7,Ordinary,False,485,78,60,85,135,91,36,3.0,185.0,70,50,170,Medium Fast,50.0,Dragon,Berserk,Cloud Nine,Placid Pokémon
+781,Dhelmise,Ghost,Grass,Gen 7,Ordinary,False,517,70,131,100,86,90,40,3.9,210.0,25,50,181,Medium Fast,,Mineral,Steelworker,,Sea Creeper Pokémon
+782,Jangmo-o,Dragon,,Gen 7,Ordinary,False,300,45,55,65,45,45,45,0.6,29.7,45,50,60,Slow,50.0,Dragon,Bulletproof,Overcoat,Scaly Pokémon
+783,Hakamo-o,Dragon,Fighting,Gen 7,Ordinary,False,420,55,75,90,65,70,65,1.2,47.0,45,50,147,Slow,50.0,Dragon,Bulletproof,Overcoat,Scaly Pokémon
+784,Kommo-o,Dragon,Fighting,Gen 7,Ordinary,False,600,75,110,125,100,105,85,1.6,78.2,45,50,270,Slow,50.0,Dragon,Bulletproof,Overcoat,Scaly Pokémon
+785,Tapu Koko,Electric,Fairy,Gen 7,Legendary,True,570,70,115,85,95,75,130,1.8,20.5,3,50,257,Slow,,Undiscovered,Electric Surge,,Land Spirit Pokémon
+786,Tapu Lele,Psychic,Fairy,Gen 7,Legendary,True,570,70,85,75,130,115,95,1.2,18.6,3,50,257,Slow,,Undiscovered,Psychic Surge,,Land Spirit Pokémon
+787,Tapu Bulu,Grass,Fairy,Gen 7,Legendary,True,570,70,130,115,85,95,75,1.9,45.5,3,50,257,Slow,,Undiscovered,Grassy Surge,,Land Spirit Pokémon
+788,Tapu Fini,Water,Fairy,Gen 7,Legendary,True,570,70,75,115,95,130,85,1.3,21.2,3,50,257,Slow,,Undiscovered,Misty Surge,,Land Spirit Pokémon
+789,Cosmog,Psychic,,Gen 7,Legendary,True,200,43,29,31,29,31,37,0.2,0.1,45,0,40,Slow,,Undiscovered,Unaware,,Nebula Pokémon
+790,Cosmoem,Psychic,,Gen 7,Legendary,True,400,43,29,131,29,131,37,0.1,999.9,45,0,140,Slow,,Undiscovered,Sturdy,,Protostar Pokémon
+791,Solgaleo,Psychic,Steel,Gen 7,Legendary,True,680,137,137,107,113,89,97,3.4,230.0,45,0,306,Slow,,Undiscovered,Full Metal Body,,Sunne Pokémon
+792,Lunala,Psychic,Ghost,Gen 7,Legendary,True,680,137,113,89,137,107,97,4.0,120.0,45,0,306,Slow,,Undiscovered,Shadow Shield,,Moone Pokémon
+793,Nihilego,Rock,Poison,Gen 7,Ultra Beast,False,570,109,53,47,127,131,103,1.2,55.5,45,0,257,Slow,,Undiscovered,Beast Boost,,Parasite Pokémon
+794,Buzzwole,Bug,Fighting,Gen 7,Ultra Beast,False,570,107,139,139,53,53,79,2.4,333.6,45,0,257,Slow,,Undiscovered,Beast Boost,,Swollen Pokémon
+795,Pheromosa,Bug,Fighting,Gen 7,Ultra Beast,False,570,71,137,37,137,37,151,1.8,25.0,45,0,257,Slow,,Undiscovered,Beast Boost,,Lissome Pokémon
+796,Xurkitree,Electric,,Gen 7,Ultra Beast,False,570,83,89,71,173,71,83,3.8,100.0,45,0,257,Slow,,Undiscovered,Beast Boost,,Glowing Pokémon
+797,Celesteela,Steel,Flying,Gen 7,Ultra Beast,False,570,97,101,103,107,101,61,9.2,999.9,45,0,257,Slow,,Undiscovered,Beast Boost,,Launch Pokémon
+798,Kartana,Grass,Steel,Gen 7,Ultra Beast,False,570,59,181,131,59,31,109,0.3,0.1,45,0,257,Slow,,Undiscovered,Beast Boost,,Drawn Sword Pokémon
+799,Guzzlord,Dark,Dragon,Gen 7,Ultra Beast,False,570,223,101,53,97,53,43,5.5,888.0,45,0,257,Slow,,Undiscovered,Beast Boost,,Junkivore Pokémon
+800,Necrozma,Psychic,,Gen 7,Legendary,True,600,97,107,101,127,89,79,2.4,230.0,255,0,270,Slow,,Undiscovered,Prism Armor,,Prism Pokémon
+801,Magearna,Steel,Fairy,Gen 7,Mythical,True,600,80,95,115,130,115,65,1.0,80.5,3,0,300,Slow,,Undiscovered,Soul-Heart,,Artificial Pokémon
+802,Marshadow,Fighting,Ghost,Gen 7,Mythical,True,600,90,125,80,90,90,125,0.7,22.2,3,0,270,Slow,,Undiscovered,Technician,,Gloomdweller Pokémon
+803,Poipole,Poison,,Gen 7,Ultra Beast,False,420,67,73,67,73,67,73,0.6,1.8,45,0,189,Slow,,Undiscovered,Beast Boost,,Poison Pin Pokémon
+804,Naganadel,Poison,Dragon,Gen 7,Ultra Beast,False,540,73,73,73,127,73,121,3.6,150.0,45,0,243,Slow,,Undiscovered,Beast Boost,,Poison Pin Pokémon
+805,Stakataka,Rock,Steel,Gen 7,Ultra Beast,False,570,61,131,211,53,101,13,5.5,820.0,30,0,257,Slow,,Undiscovered,Beast Boost,,Rampart Pokémon
+806,Blacephalon,Fire,Ghost,Gen 7,Ultra Beast,False,570,53,127,53,151,79,107,1.8,13.0,30,0,257,Slow,,Undiscovered,Beast Boost,,Fireworks Pokémon
+807,Zeraora,Electric,,Gen 7,Mythical,True,600,88,112,75,102,80,143,1.5,44.5,3,0,270,Slow,,Undiscovered,Volt Absorb,,Thunderclap Pokémon
+808,Meltan,Steel,,Gen 7,Mythical,True,300,46,65,65,55,35,34,0.2,8.0,3,0,150,Slow,,Undiscovered,Magnet Pull,,Hex Nut Pokémon
+809,Melmetal,Steel,,Gen 7,Mythical,True,600,135,143,143,80,65,34,2.5,800.0,3,0,300,Slow,,Undiscovered,Iron Fist,,Hex Nut Pokémon
+810,Grookey,Grass,,Gen 8,Ordinary,False,310,50,65,50,40,40,65,0.3,5.0,45,50,62,Medium Slow,12.5,Field,Overgrow,,Chimp Pokémon
+811,Thwackey,Grass,,Gen 8,Ordinary,False,420,70,85,70,55,60,80,0.7,14.0,45,50,147,Medium Slow,12.5,Field,Overgrow,,Beat Pokémon
+812,Rillaboom,Grass,,Gen 8,Ordinary,False,530,100,125,90,60,70,85,2.1,90.0,45,50,265,Medium Slow,12.5,Field,Overgrow,,Drummer Pokémon
+813,Scorbunny,Fire,,Gen 8,Ordinary,False,310,50,71,40,40,40,69,0.3,4.5,45,50,62,Medium Slow,12.5,Field,Blaze,,Rabbit Pokémon
+814,Raboot,Fire,,Gen 8,Ordinary,False,420,65,86,60,55,60,94,0.6,9.0,45,50,147,Medium Slow,12.5,Field,Blaze,,Rabbit Pokémon
+815,Cinderace,Fire,,Gen 8,Ordinary,False,530,80,116,75,65,75,119,1.4,33.0,45,50,265,Medium Slow,12.5,Field,Blaze,,Striker Pokémon
+816,Sobble,Water,,Gen 8,Ordinary,False,310,50,40,40,70,40,70,0.3,4.0,45,50,62,Medium Slow,12.5,Field,Torrent,,Water Lizard Pokémon
+817,Drizzile,Water,,Gen 8,Ordinary,False,420,65,60,55,95,55,90,0.7,11.5,45,50,147,Medium Slow,12.5,Field,Torrent,,Water lizard Pokémon
+818,Inteleon,Water,,Gen 8,Ordinary,False,530,70,85,65,125,65,120,1.9,45.2,45,50,265,Medium Slow,12.5,Field,Torrent,,Secret Agent Pokémon
+819,Skwovet,Normal,,Gen 8,Ordinary,False,275,70,55,55,35,35,25,0.3,2.5,255,50,55,Medium Fast,50.0,Field,Cheek Pouch,,Cheeky Pokémon
+820,Greedent,Normal,,Gen 8,Ordinary,False,460,120,95,95,55,75,20,0.6,6.0,90,50,161,Medium Fast,50.0,Field,Cheek Pouch,,Greedy Pokémon
+821,Rookidee,Flying,,Gen 8,Ordinary,False,245,38,47,35,33,35,57,0.2,1.8,255,50,49,Medium Slow,50.0,Flying,Keen Eye,Big Pecks,Tiny Bird Pokémon
+822,Corvisquire,Flying,,Gen 8,Ordinary,False,365,68,67,55,43,55,77,0.8,16.0,120,50,128,Medium Slow,50.0,Flying,Keen Eye,Big Pecks,Raven Pokémon
+823,Corviknight,Flying,Steel,Gen 8,Ordinary,False,495,98,87,105,53,85,67,2.2,75.0,45,50,248,Medium Slow,50.0,Flying,Pressure,Mirror Armor,Raven Pokémon
+824,Blipbug,Bug,,Gen 8,Ordinary,False,180,25,20,20,25,45,45,0.4,8.0,255,50,36,Medium Fast,50.0,Bug,Swarm,Telepathy,Larva Pokémon
+825,Dottler,Bug,Psychic,Gen 8,Ordinary,False,335,50,35,80,50,90,30,0.4,19.5,120,50,117,Medium Fast,50.0,Bug,Swarm,Telepathy,Radome Pokémon
+826,Orbeetle,Bug,Psychic,Gen 8,Ordinary,False,505,60,45,110,80,120,90,0.4,40.8,45,50,253,Medium Fast,50.0,Bug,Swarm,Telepathy,Seven Spot Pokémon
+827,Nickit,Dark,,Gen 8,Ordinary,False,245,40,28,28,47,52,50,0.6,8.9,255,50,49,Fast,50.0,Field,Run Away,Stakeout,Fox Pokémon
+828,Thievul,Dark,,Gen 8,Ordinary,False,455,70,58,58,87,92,90,1.2,19.9,127,50,159,Fast,50.0,Field,Run Away,Stakeout,Fox Pokémon
+829,Gossifleur,Grass,,Gen 8,Ordinary,False,250,40,40,60,40,60,10,0.4,2.2,190,50,50,Medium Fast,50.0,Grass,Cotton Down,Effect Spore,Flowering Pokémon
+830,Eldegoss,Grass,,Gen 8,Ordinary,False,460,60,50,90,80,120,60,0.5,2.5,75,50,161,Medium Fast,50.0,Grass,Cotton Down,Effect Spore,Cotton Bloom Pokémon
+831,Wooloo,Normal,,Gen 8,Ordinary,False,270,42,40,55,40,45,48,0.6,6.0,255,50,122,Medium Fast,50.0,Field,Fluffy,Bulletproof,Sheep Pokémon
+832,Dubwool,Normal,,Gen 8,Ordinary,False,490,72,80,100,60,90,88,1.3,43.0,127,50,172,Medium Fast,50.0,Field,Fluffy,Bulletproof,Sheep Pokémon
+833,Chewtle,Water,,Gen 8,Ordinary,False,284,50,64,50,38,38,44,0.3,8.5,255,50,57,Medium Fast,50.0,Monster,Strong Jaw,Swift Swim,Snapping Pokémon
+834,Drednaw,Water,Rock,Gen 8,Ordinary,False,485,90,115,90,48,68,74,1.0,115.5,75,50,170,Medium Fast,50.0,Monster,Strong Jaw,Swift Swim,Bite Pokémon
+835,Yamper,Electric,,Gen 8,Ordinary,False,270,59,45,50,40,50,26,0.3,13.5,255,50,54,Fast,50.0,Field,Ball Fetch,,Puppy Pokémon
+836,Boltund,Electric,,Gen 8,Ordinary,False,490,69,90,60,90,60,121,1.0,34.0,45,50,172,Fast,50.0,Field,Strong Jaw,,Dog Pokémon
+837,Rolycoly,Rock,,Gen 8,Ordinary,False,240,30,40,50,40,50,30,0.3,12.0,255,50,48,Medium Slow,50.0,Mineral,Steam Engine,Flash Fire,Coal Pokémon
+838,Carkol,Rock,Fire,Gen 8,Ordinary,False,410,80,60,90,60,70,50,1.1,78.0,120,50,144,Medium Slow,50.0,Mineral,Steam Engine,Flash Fire,Coal Pokémon
+839,Coalossal,Rock,Fire,Gen 8,Ordinary,False,510,110,80,120,80,90,30,2.8,310.5,45,50,255,Medium Slow,50.0,Mineral,Steam Engine,Flash Fire,Coal Pokémon
+840,Applin,Grass,Dragon,Gen 8,Ordinary,False,260,40,40,80,40,40,20,0.2,0.5,255,50,52,Erratic,50.0,Dragon,Ripen,Bulletproof,Apple Core Pokémon
+841,Flapple,Grass,Dragon,Gen 8,Ordinary,False,485,70,110,80,95,60,70,0.3,1.0,45,50,170,Erratic,50.0,Dragon,Ripen,Hustle,Apple Wing Pokémon
+842,Appletun,Grass,Dragon,Gen 8,Ordinary,False,485,110,85,80,100,80,30,0.4,13.0,45,50,170,Erratic,50.0,Dragon,Ripen,Thick Fat,Apple Nectar Pokémon
+843,Silicobra,Ground,,Gen 8,Ordinary,False,315,52,57,75,35,50,46,2.2,7.6,255,50,63,Medium Fast,50.0,Dragon,Sand Spit,Sand Veil,Sand Snake Pokémon
+844,Sandaconda,Ground,,Gen 8,Ordinary,False,510,72,107,125,65,70,71,3.8,65.5,120,50,179,Medium Fast,50.0,Dragon,Sand Spit,Sand Veil,Sand Snake Pokémon
+845,Cramorant,Flying,Water,Gen 8,Ordinary,False,475,70,85,55,85,95,85,0.8,18.0,45,50,166,Medium Fast,50.0,Flying,Gulp Missile,,Gulp Pokémon
+846,Arrokuda,Water,,Gen 8,Ordinary,False,280,41,63,40,40,30,66,0.5,1.0,255,50,56,Slow,50.0,Water 2,Swift Swim,,Rush Pokémon
+847,Barraskewda,Water,,Gen 8,Ordinary,False,490,61,123,60,60,50,136,1.3,30.0,60,50,172,Slow,50.0,Water 2,Swift Swim,,Skewer Pokémon
+848,Toxel,Electric,Poison,Gen 8,Baby,False,242,40,38,35,54,35,40,0.4,11.0,75,50,48,Medium Slow,50.0,Undiscovered,Rattled,Klutz,Baby Pokémon
+849,Toxtricity,Electric,Poison,Gen 8,Ordinary,False,502,75,98,70,114,70,75,1.6,40.0,45,50,176,Medium Slow,50.0,Human-Like,Punk Rock,Technician,Punk Pokémon
+850,Sizzlipede,Fire,Bug,Gen 8,Ordinary,False,305,50,65,45,50,50,45,0.7,1.0,190,50,61,Medium Fast,50.0,Bug,Flash Fire,Flame Body,Radiator Pokémon
+851,Centiskorch,Fire,Bug,Gen 8,Ordinary,False,525,100,115,65,90,90,65,3.0,120.0,75,50,184,Medium Fast,50.0,Bug,Flash Fire,Flame Body,Radiator Pokémon
+852,Clobbopus,Fighting,,Gen 8,Ordinary,False,310,50,68,60,50,50,32,0.6,4.0,180,50,62,Medium Slow,50.0,Human-Like,Limber,,Tantrum Pokémon
+853,Grapploct,Fighting,,Gen 8,Ordinary,False,480,80,118,90,70,80,42,1.6,39.0,45,50,168,Medium Slow,50.0,Human-Like,Limber,,Tantrum Pokémon
+854,Sinistea,Ghost,,Gen 8,Ordinary,False,308,40,45,45,74,54,50,0.1,0.2,120,50,62,Medium Fast,,Amorphous,Weak Armor,,Black Tea Pokémon
+855,Polteageist,Ghost,,Gen 8,Ordinary,False,508,60,65,65,134,114,70,0.2,0.4,60,50,178,Medium Fast,,Amorphous,Weak Armor,,Black Tea Pokémon
+856,Hatenna,Psychic,,Gen 8,Ordinary,False,265,42,30,45,56,53,39,0.4,3.4,235,50,53,Slow,100.0,Fairy,Healer,Magic Bounce,Calm Pokémon
+857,Hattrem,Psychic,,Gen 8,Ordinary,False,370,57,40,65,86,73,49,0.6,4.8,120,50,130,Slow,100.0,Fairy,Healer,Magic Bounce,Serene Pokémon
+858,Hatterene,Psychic,Fairy,Gen 8,Ordinary,False,510,57,90,95,136,103,29,2.1,5.1,45,50,255,Slow,100.0,Fairy,Healer,Magic Bounce,Silent Pokémon
+859,Impidimp,Dark,Fairy,Gen 8,Ordinary,False,265,45,45,30,55,40,50,0.4,5.5,255,50,53,Medium Fast,0.0,Fairy,Prankster,Pickpocket,Wily Pokémon
+860,Morgrem,Dark,Fairy,Gen 8,Ordinary,False,370,65,60,45,75,55,70,0.8,12.5,120,50,130,Medium Fast,0.0,Fairy,Prankster,Pickpocket,Devious Pokémon
+861,Grimmsnarl,Dark,Fairy,Gen 8,Ordinary,False,510,95,120,65,95,75,60,1.5,61.0,45,50,255,Medium Fast,0.0,Fairy,Prankster,Pickpocket,Bulk Up Pokémon
+862,Obstagoon,Dark,Normal,Gen 8,Ordinary,False,520,93,90,101,60,81,95,1.6,46.0,45,50,260,Medium Fast,50.0,Field,Reckless,Defiant,Blocking Pokémon
+863,Perrserker,Steel,,Gen 8,Ordinary,False,440,70,110,100,50,60,50,0.8,28.0,90,50,154,Medium Fast,50.0,Field,Battle Armor,Steely Spirit,Viking Pokémon
+864,Cursola,Ghost,,Gen 8,Ordinary,False,510,60,95,50,145,130,30,1.0,0.4,30,50,179,Fast,75.0,Water 1,Weak Armor,,Coral Pokémon
+865,Sirfetch'd,Fighting,,Gen 8,Ordinary,False,507,62,135,95,68,82,65,0.8,117.0,45,50,177,Medium Fast,50.0,Field,Steadfast,,Wild Duck Pokémon
+866,Mr. Rime,Ice,Psychic,Gen 8,Ordinary,False,520,80,85,75,110,100,70,1.5,58.2,45,50,182,Medium Fast,50.0,Human-Like,Tangled Feet,Ice Body,Comedian Pokémon
+867,Runerigus,Ground,Ghost,Gen 8,Ordinary,False,483,58,95,145,50,105,30,1.6,66.6,90,50,169,Medium Fast,50.0,Amorphous,Wandering Spirit,,Grudge Pokémon
+868,Milcery,Fairy,,Gen 8,Ordinary,False,270,45,40,40,50,61,34,0.2,0.3,200,50,54,Medium Fast,100.0,Amorphous,Sweet Veil,,Cream Pokémon
+869,Alcremie,Fairy,,Gen 8,Ordinary,False,495,65,60,75,110,121,64,0.3,0.5,100,50,173,Medium Fast,100.0,Amorphous,Sweet Veil,,Cream Pokémon
+870,Falinks,Fighting,,Gen 8,Ordinary,False,470,65,100,100,70,60,75,3.0,62.0,45,50,165,Medium Fast,,Fairy,Battle Armor,,Formation Pokémon
+871,Pincurchin,Electric,,Gen 8,Ordinary,False,435,48,101,95,91,85,15,0.3,1.0,75,50,152,Medium Fast,50.0,Amorphous,Lightning Rod,,Sea Urchin Pokémon
+872,Snom,Ice,Bug,Gen 8,Ordinary,False,185,30,25,35,45,30,20,0.3,3.8,190,50,37,Medium Fast,50.0,Bug,Shield Dust,,Worm Pokémon
+873,Frosmoth,Ice,Bug,Gen 8,Ordinary,False,475,70,65,60,125,90,65,1.3,42.0,75,50,166,Medium Fast,50.0,Bug,Shield Dust,,Frost Moth Pokémon
+874,Stonjourner,Rock,,Gen 8,Ordinary,False,470,100,125,135,20,20,70,2.5,520.0,60,50,165,Slow,50.0,Mineral,Power Spot,,Big Rock Pokémon
+875,Eiscue,Ice,,Gen 8,Ordinary,False,470,75,80,110,65,90,50,1.4,89.0,60,50,165,Slow,50.0,Field,Ice Face,,Penguin Pokémon
+876,Indeedee,Psychic,Normal,Gen 8,Ordinary,False,475,60,65,55,105,95,95,0.9,28.0,30,140,166,Fast,0.0,Fairy,Inner Focus,Psychic Surge,Emotion Pokémon
+877,Morpeko,Electric,Dark,Gen 8,Ordinary,False,436,58,95,58,70,58,97,0.3,3.0,180,50,153,Medium Fast,50.0,Fairy,Hunger Switch,,Two-Sided Pokémon
+878,Cufant,Steel,,Gen 8,Ordinary,False,330,72,80,49,40,49,40,1.2,100.0,190,50,66,Medium Fast,50.0,Field,Sheer Force,,Copperderm Pokémon
+879,Copperajah,Steel,,Gen 8,Ordinary,False,500,122,130,69,80,69,30,3.0,650.0,90,50,175,Medium Fast,50.0,Field,Sheer Force,,Copperderm Pokémon
+880,Dracozolt,Electric,Dragon,Gen 8,Fossil,False,505,90,100,90,80,70,75,1.8,190.0,45,50,177,Slow,,Undiscovered,Volt Absorb,Sand Rush,Fossil Pokémon
+881,Arctozolt,Electric,Ice,Gen 8,Fossil,False,505,90,100,90,90,80,55,2.3,150.0,45,50,177,Slow,,Undiscovered,Volt Absorb,Slush Rush,Fossil Pokémon
+882,Dracovish,Water,Dragon,Gen 8,Fossil,False,505,90,90,100,70,80,75,2.3,215.0,45,50,177,Slow,,Undiscovered,Water Absorb,Sand Rush,Fossil Pokémon
+883,Arctovish,Water,Ice,Gen 8,Fossil,False,505,90,90,100,80,90,55,2.0,175.0,45,50,177,Slow,,Undiscovered,Water Absorb,Slush Rush,Fossil Pokémon
+884,Duraludon,Steel,Dragon,Gen 8,Ordinary,False,535,70,95,115,120,50,85,1.8,40.0,45,50,187,Medium Fast,50.0,Dragon,Light Metal,Stalwart,Alloy Pokémon
+885,Dreepy,Dragon,Ghost,Gen 8,Ordinary,False,270,28,60,30,40,30,82,0.5,2.0,45,50,54,Slow,50.0,Amorphous,Clear Body,Cursed Body,Lingering Pokémon
+886,Drakloak,Dragon,Ghost,Gen 8,Ordinary,False,410,68,80,50,60,50,102,1.4,11.0,45,50,144,Slow,50.0,Amorphous,Clear Body,Cursed Body,Caretaker Pokémon
+887,Dragapult,Dragon,Ghost,Gen 8,Ordinary,False,600,88,120,75,100,75,142,3.0,50.0,45,50,300,Slow,50.0,Amorphous,Clear Body,Cursed Body,Stealth Pokémon
+888,Zacian,Fairy,,Gen 8,Legendary,True,660,92,120,115,80,115,138,2.8,110.0,10,0,330,Slow,,Undiscovered,Intrepid Sword,,Warrior Pokémon
+889,Zamazenta,Fighting,,Gen 8,Legendary,True,660,92,120,115,80,115,138,2.9,210.0,10,0,330,Slow,,Undiscovered,Dauntless Shield,,Warrior Pokémon
+890,Eternatus,Poison,Dragon,Gen 8,Legendary,True,690,140,85,95,145,95,130,20.0,950.0,255,0,345,Slow,,Undiscovered,Pressure,,Gigantic Pokémon
+891,Kubfu,Fighting,,Gen 8,Legendary,True,385,60,90,60,53,50,72,0.6,12.0,3,50,77,Slow,12.5,Undiscovered,Inner Focus,,Wushu Pokémon
+892,Urshifu,Fighting,Dark,Gen 8,Legendary,True,550,100,130,100,63,60,97,1.9,105.0,3,50,275,Slow,12.5,Undiscovered,Unseen Fist,,Wushu Pokémon
+893,Zarude,Dark,Grass,Gen 8,Mythical,True,600,105,120,105,70,95,105,1.8,70.0,3,0,300,Slow,,Undiscovered,Leaf Guard,,Rogue Monkey Pokémon
+894,Regieleki,Electric,,Gen 8,Legendary,True,580,80,100,50,100,50,200,1.2,145.0,3,35,290,Slow,,Undiscovered,Transistor,,Electron Pokémon
+895,Regidrago,Dragon,,Gen 8,Legendary,True,580,200,100,50,100,50,80,2.1,200.0,3,35,290,Slow,,Undiscovered,Dragon's Maw,,Dragon Orb Pokémon
+896,Glastrier,Ice,,Gen 8,Legendary,True,580,100,145,130,65,110,30,2.2,800.0,3,35,290,Slow,,Undiscovered,Chilling Neigh,,Wild Horse Pokémon
+897,Spectrier,Ghost,,Gen 8,Legendary,True,580,100,65,60,145,80,130,2.0,44.5,3,35,290,Slow,,Undiscovered,Grim Neigh,,Swift Horse Pokémon
+898,Calyrex,Psychic,Grass,Gen 8,Legendary,True,500,100,80,80,80,80,80,1.1,7.7,3,100,250,Slow,,Undiscovered,Unnerve,,King Pokémon
+899,Wyrdeer,Normal,Psychic,Gen 8,Ordinary,False,525,103,105,72,105,75,65,1.8,95.1,45,50,263,Slow,50.0,Field,Intimidate,Sap Sipper,Big Horn Pokémon
+900,Kleavor,Bug,Rock,Gen 8,Ordinary,False,500,70,135,95,45,70,85,1.8,89.0,15,50,175,Medium Fast,50.0,Bug,Swarm,Sharpness,Axe Pokémon
+901,Ursaluna,Ground,Normal,Gen 8,Ordinary,False,550,130,140,105,45,80,50,2.4,290.0,20,50,275,Medium Fast,50.0,Field,Guts,Unnerve,Peat Pokémon
+902,Basculegion,Water,Ghost,Gen 8,Ordinary,False,530,120,112,65,80,75,78,3.0,110.0,45,50,265,Medium Fast,0.0,Water 2,Swift Swim,Mold Breaker,Big Fish Pokémon
+903,Sneasler,Fighting,Poison,Gen 8,Ordinary,False,510,80,130,60,40,80,120,1.3,43.0,20,50,102,Medium Slow,50.0,Field,Pressure,Poison Touch,Free Climb Pokémon
+904,Overqwil,Dark,Poison,Gen 8,Ordinary,False,510,85,115,95,65,65,85,2.5,60.5,45,50,179,Medium Fast,50.0,Water 2,Poison Point,Intimidate,Pin Cluster Pokémon
+905,Enamorus,Fairy,Flying,Gen 8,Legendary,True,580,74,115,70,135,80,106,1.6,48.0,3,50,116,Slow,100.0,Undiscovered,Cute Charm,,Love-Hate Pokémon
+906,Sprigatito,Grass,,Gen 9,Ordinary,False,310,40,61,54,45,45,65,0.4,4.1,45,50,62,Medium Slow,12.5,Field,Overgrow,,Grass Cat Pokémon
+907,Floragato,Grass,,Gen 9,Ordinary,False,410,61,80,63,60,63,83,0.9,12.2,45,50,144,Medium Slow,12.5,Field,Overgrow,,Grass Cat Pokémon
+908,Meowscarada,Grass,Dark,Gen 9,Ordinary,False,530,76,110,70,81,70,123,1.5,31.2,45,50,265,Medium Slow,12.5,Field,Overgrow,,Magician Pokémon
+909,Fuecoco,Fire,,Gen 9,Ordinary,False,310,67,45,59,63,40,36,0.4,9.8,45,50,62,Medium Slow,12.5,Field,Blaze,,Fire Croc Pokémon
+910,Crocalor,Fire,,Gen 9,Ordinary,False,411,81,55,78,90,58,49,1.0,30.7,45,50,144,Medium Slow,12.5,Field,Blaze,,Fire Croc Pokémon
+911,Skeledirge,Fire,Ghost,Gen 9,Ordinary,False,530,104,75,100,110,75,66,1.6,326.5,45,50,265,Medium Slow,12.5,Field,Blaze,,Singer Pokémon
+912,Quaxly,Water,,Gen 9,Ordinary,False,310,55,65,45,50,45,50,0.5,6.1,45,50,62,Medium Slow,12.5,Flying,Torrent,,Duckling Pokémon
+913,Quaxwell,Water,,Gen 9,Ordinary,False,410,70,85,65,65,60,65,1.2,21.5,45,50,144,Medium Slow,12.5,Flying,Torrent,,Practicing Pokémon
+914,Quaquaval,Water,Fighting,Gen 9,Ordinary,False,530,85,120,80,85,75,85,1.8,61.9,45,50,265,Medium Slow,12.5,Flying,Torrent,,Dancer Pokémon
+915,Lechonk,Normal,,Gen 9,Ordinary,False,254,54,45,40,35,45,35,0.5,10.2,255,50,51,Medium Fast,50.0,Field,Aroma Veil,Thick Fat,Hog Pokémon
+916,Oinkologne,Normal,,Gen 9,Ordinary,False,489,110,100,75,59,80,65,1.0,120.0,100,50,171,Medium Fast,0.0,Field,Lingering Aroma,Thick Fat,Hog Pokémon
+917,Tarountula,Bug,,Gen 9,Ordinary,False,210,35,41,45,29,40,20,0.3,4.0,255,50,42,Erratic,50.0,Bug,Insomnia,,String Ball Pokémon
+918,Spidops,Bug,,Gen 9,Ordinary,False,404,60,79,92,52,86,35,1.0,16.5,120,50,141,Erratic,50.0,Bug,Insomnia,,Trap Pokémon
+919,Nymble,Bug,,Gen 9,Ordinary,False,210,33,46,40,21,25,45,0.2,1.0,190,20,42,Medium Fast,50.0,Bug,Swarm,,Grasshopper Pokémon
+920,Lokix,Bug,Dark,Gen 9,Ordinary,False,450,71,102,78,52,55,92,1.0,17.5,30,0,158,Medium Fast,50.0,Bug,Swarm,,Grasshopper Pokémon
+921,Pawmi,Electric,,Gen 9,Ordinary,False,240,45,50,20,40,25,60,0.3,2.5,190,50,48,Medium Fast,50.0,Field,Static,Iron Fist,Mouse Pokémon
+922,Pawmo,Electric,Fighting,Gen 9,Ordinary,False,350,60,75,40,50,40,85,0.4,6.5,80,50,123,Medium Fast,50.0,Field,Volt Absorb,Iron Fist,Mouse Pokémon
+923,Pawmot,Electric,Fighting,Gen 9,Ordinary,False,490,70,115,70,70,60,105,0.9,41.0,45,50,245,Medium Fast,50.0,Field,Volt Absorb,Iron Fist,Hands-On Pokémon
+924,Tandemaus,Normal,,Gen 9,Ordinary,False,305,50,50,45,40,45,75,0.3,1.8,150,50,61,Fast,,Fairy,Run Away,Own Tempo,Couple Pokémon
+925,Maushold,Normal,,Gen 9,Ordinary,False,470,74,75,70,65,75,111,0.3,2.8,75,50,165,Fast,,Fairy,Friend Guard,Technician,Family Pokémon
+926,Fidough,Fairy,,Gen 9,Ordinary,False,312,37,55,70,30,55,65,0.3,10.9,190,50,62,Medium Slow,50.0,Field,Own Tempo,,Puppy Pokémon
+927,Dachsbun,Fairy,,Gen 9,Ordinary,False,477,57,80,115,50,80,95,0.5,14.9,90,50,167,Medium Slow,50.0,Field,Well-Baked Body,,Dog Pokémon
+928,Smoliv,Grass,Normal,Gen 9,Ordinary,False,260,41,35,45,58,51,30,0.3,6.5,255,50,52,Medium Slow,50.0,Grass,Early Bird,,Olive Pokémon
+929,Dolliv,Grass,Normal,Gen 9,Ordinary,False,354,52,53,60,78,78,33,0.6,11.9,120,50,124,Medium Slow,50.0,Grass,Early Bird,,Olive Pokémon
+930,Arboliva,Grass,Normal,Gen 9,Ordinary,False,510,78,69,90,125,109,39,1.4,48.2,45,50,255,Medium Slow,50.0,Grass,Seed Sower,,Olive Pokémon
+931,Squawkabilly,Normal,Flying,Gen 9,Ordinary,False,417,82,96,51,45,51,92,0.6,2.4,190,50,146,Erratic,50.0,Flying,Intimidate,Guts,Parrot Pokémon
+932,Nacli,Rock,,Gen 9,Ordinary,False,280,55,55,75,35,35,25,0.4,16.0,255,50,56,Medium Slow,50.0,Mineral,Purifying Salt,Clear Body,Rock Salt Pokémon
+933,Naclstack,Rock,,Gen 9,Ordinary,False,355,60,60,100,35,65,35,0.6,105.0,120,50,124,Medium Slow,50.0,Mineral,Purifying Salt,Clear Body,Rock Salt Pokémon
+934,Garganacl,Rock,,Gen 9,Ordinary,False,500,100,100,130,45,90,35,2.3,240.0,45,50,250,Medium Slow,50.0,Mineral,Purifying Salt,Clear Body,Rock Salt Pokémon
+935,Charcadet,Fire,,Gen 9,Ordinary,False,255,40,50,40,50,40,35,0.6,10.5,90,50,51,Slow,50.0,Human-Like,Flash Fire,,Fire Child Pokémon
+936,Armarouge,Fire,Psychic,Gen 9,Ordinary,False,525,85,60,100,125,80,75,1.5,85.0,25,20,263,Slow,50.0,Human-Like,Flash Fire,,Fire Warrior Pokémon
+937,Ceruledge,Fire,Ghost,Gen 9,Ordinary,False,525,75,125,80,60,100,85,1.6,62.0,25,20,263,Slow,50.0,Human-Like,Flash Fire,,Fire Blades Pokémon
+938,Tadbulb,Electric,,Gen 9,Ordinary,False,272,61,31,41,59,35,45,0.3,0.4,190,50,54,Medium Fast,50.0,Water 1,Own Tempo,Damp,EleTadpole Pokémon
+939,Bellibolt,Electric,,Gen 9,Ordinary,False,495,109,64,91,103,83,45,1.2,113.0,50,50,173,Medium Fast,50.0,Water 1,Electromorphosis,Damp,EleFrog Pokémon
+940,Wattrel,Electric,Flying,Gen 9,Ordinary,False,280,40,40,35,55,40,70,0.4,3.6,180,50,56,Medium Slow,50.0,Flying,Wind Power,Competitive,Storm Petrel Pokémon
+941,Kilowattrel,Electric,Flying,Gen 9,Ordinary,False,490,70,70,60,105,60,125,1.4,38.6,90,50,172,Medium Slow,50.0,Flying,Wind Power,Competitive,Frigatebird Pokémon
+942,Maschiff,Dark,,Gen 9,Ordinary,False,340,60,78,60,40,51,51,0.5,16.0,150,50,68,Medium Slow,50.0,Field,Intimidate,Stakeout,Rascal Pokémon
+943,Mabosstiff,Dark,,Gen 9,Ordinary,False,505,80,120,90,60,70,85,1.1,61.0,75,50,177,Medium Slow,50.0,Field,Intimidate,Stakeout,Boss Pokémon
+944,Shroodle,Poison,Normal,Gen 9,Ordinary,False,290,40,65,35,40,35,75,0.2,0.7,190,50,58,Medium Slow,50.0,Field,Unburden,Prankster,Toxic Mouse Pokémon
+945,Grafaiai,Poison,Normal,Gen 9,Ordinary,False,485,63,95,65,80,72,110,0.7,27.2,90,50,170,Medium Slow,50.0,Field,Unburden,Prankster,Toxic Monkey Pokémon
+946,Bramblin,Grass,Ghost,Gen 9,Ordinary,False,275,40,65,30,45,35,60,0.6,0.6,190,50,55,Medium Fast,50.0,Grass,Wind Rider,,Tumbleweed Pokémon
+947,Brambleghast,Grass,Ghost,Gen 9,Ordinary,False,480,55,115,70,80,70,90,1.2,6.0,45,50,168,Medium Fast,50.0,Grass,Wind Rider,,Tumbleweed Pokémon
+948,Toedscool,Ground,Grass,Gen 9,Ordinary,False,335,40,40,35,50,100,70,0.9,33.0,190,50,67,Medium Slow,50.0,Grass,Mycelium Might,,Woodear Pokémon
+949,Toedscruel,Ground,Grass,Gen 9,Ordinary,False,515,80,70,65,80,120,100,1.9,58.0,90,50,180,Medium Slow,50.0,Grass,Mycelium Might,,Woodear Pokémon
+950,Klawf,Rock,,Gen 9,Ordinary,False,450,70,100,115,35,55,75,1.3,79.0,120,50,158,Medium Fast,50.0,Water 3,Anger Shell,Regenerator,Ambush Pokémon
+951,Capsakid,Grass,,Gen 9,Ordinary,False,304,50,62,40,62,40,50,0.3,3.0,190,50,61,Medium Fast,50.0,Grass,Chlorophyll,Klutz,Spicy Pepper Pokémon
+952,Scovillain,Grass,Fire,Gen 9,Ordinary,False,486,65,108,65,108,65,75,0.9,15.0,75,50,170,Medium Fast,50.0,Grass,Chlorophyll,Moody,Spicy Pepper Pokémon
+953,Rellor,Bug,,Gen 9,Ordinary,False,270,41,50,60,31,58,30,0.2,1.0,190,50,54,Fast,50.0,Bug,Compound Eyes,,Rolling Pokémon
+954,Rabsca,Bug,Psychic,Gen 9,Ordinary,False,470,75,50,85,115,100,45,0.3,3.5,45,50,165,Fast,50.0,Bug,Synchronize,,Rolling Pokémon
+955,Flittle,Psychic,,Gen 9,Ordinary,False,255,30,35,30,55,30,75,0.2,1.5,120,50,51,Medium Slow,50.0,Flying,Anticipation,Speed Boost,Frill Pokémon
+956,Espathra,Psychic,,Gen 9,Ordinary,False,481,95,60,60,101,60,105,1.9,90.0,60,50,168,Medium Slow,50.0,Flying,Opportunist,Speed Boost,Ostrich Pokémon
+957,Tinkatink,Fairy,Steel,Gen 9,Ordinary,False,297,50,45,45,35,64,58,0.4,8.9,190,50,59,Medium Slow,100.0,Fairy,Mold Breaker,Pickpocket,Metalsmith Pokémon
+958,Tinkatuff,Fairy,Steel,Gen 9,Ordinary,False,380,65,55,55,45,82,78,0.7,59.1,90,50,133,Medium Slow,100.0,Fairy,Mold Breaker,Pickpocket,Hammer Pokémon
+959,Tinkaton,Fairy,Steel,Gen 9,Ordinary,False,506,85,75,77,70,105,94,0.7,112.8,45,50,253,Medium Slow,100.0,Fairy,Mold Breaker,Pickpocket,Hammer Pokémon
+960,Wiglett,Water,,Gen 9,Ordinary,False,245,10,55,25,35,25,95,1.2,1.8,255,50,49,Medium Fast,50.0,Water 3,Gooey,Sand Veil,Garden Eel Pokémon
+961,Wugtrio,Water,,Gen 9,Ordinary,False,425,35,100,50,50,70,120,1.2,5.4,50,50,149,Medium Fast,50.0,Water 3,Gooey,Sand Veil,Garden Eel Pokémon
+962,Bombirdier,Flying,Dark,Gen 9,Ordinary,False,485,70,103,85,60,85,82,1.5,42.9,25,50,243,Slow,50.0,Flying,Big Pecks,Rocky Payload,Item Drop Pokémon
+963,Finizen,Water,,Gen 9,Ordinary,False,315,70,45,40,45,40,75,1.3,60.2,200,50,63,Slow,50.0,Field,Water Veil,,Dolphin Pokémon
+964,Palafin,Water,,Gen 9,Ordinary,False,457,100,70,72,53,62,100,1.3,60.2,45,50,160,Slow,50.0,Field,Zero to Hero,,Dolphin Pokémon
+965,Varoom,Steel,Poison,Gen 9,Ordinary,False,300,45,70,63,30,45,47,1.0,35.0,190,50,60,Medium Fast,50.0,Mineral,Overcoat,,Single-Cyl Pokémon
+966,Revavroom,Steel,Poison,Gen 9,Ordinary,False,500,80,119,90,54,67,90,1.8,120.0,75,50,175,Medium Fast,50.0,Mineral,Overcoat,,Multi-Cyl Pokémon
+967,Cyclizar,Dragon,Normal,Gen 9,Ordinary,False,501,70,95,65,85,65,121,1.6,63.0,190,50,175,Medium Slow,50.0,Field,Shed Skin,,Mount Pokémon
+968,Orthworm,Steel,,Gen 9,Ordinary,False,480,70,85,145,60,55,65,2.5,310.0,25,50,240,Slow,50.0,Field,Earth Eater,,Earthworm Pokémon
+969,Glimmet,Rock,Poison,Gen 9,Ordinary,False,350,48,35,42,105,60,60,0.7,8.0,70,50,70,Medium Slow,50.0,Mineral,Toxic Debris,,Ore Pokémon
+970,Glimmora,Rock,Poison,Gen 9,Ordinary,False,525,83,55,90,130,81,86,1.5,45.0,25,50,184,Medium Slow,50.0,Mineral,Toxic Debris,,Ore Pokémon
+971,Greavard,Ghost,,Gen 9,Ordinary,False,290,50,61,60,30,55,34,0.6,35.0,120,50,58,Medium Slow,50.0,Field,Pickup,,Ghost Dog Pokémon
+972,Houndstone,Ghost,,Gen 9,Ordinary,False,488,72,101,100,50,97,68,2.0,15.0,60,50,171,Medium Slow,50.0,Field,Sand Rush,,Ghost Dog Pokémon
+973,Flamigo,Flying,Fighting,Gen 9,Ordinary,False,500,82,115,74,75,64,90,1.6,37.0,100,50,175,Medium Slow,50.0,Flying,Scrappy,Costar,Synchronize Pokémon
+974,Cetoddle,Ice,,Gen 9,Ordinary,False,334,108,68,45,30,40,43,1.2,45.0,150,50,67,Medium Slow,50.0,Field,Thick Fat,Sheer Force,Terra Whale Pokémon
+975,Cetitan,Ice,,Gen 9,Ordinary,False,521,170,113,65,45,55,73,4.5,700.0,50,50,182,Medium Slow,50.0,Field,Thick Fat,Sheer Force,Terra Whale Pokémon
+976,Veluza,Water,Psychic,Gen 9,Ordinary,False,478,90,102,73,78,65,70,2.5,90.0,100,50,167,Fast,50.0,Water 2,Mold Breaker,,Jettison Pokémon
+977,Dondozo,Water,,Gen 9,Ordinary,False,530,150,100,115,65,65,35,12.0,220.0,25,50,265,Slow,50.0,Water 2,Unaware,Water Veil,Big Catfish Pokémon
+978,Tatsugiri,Dragon,Water,Gen 9,Ordinary,False,475,68,50,60,120,95,82,0.3,8.0,100,50,166,Medium Slow,50.0,Water 2,Commander,,Mimicry Pokémon
+979,Annihilape,Fighting,Ghost,Gen 9,Ordinary,False,535,110,115,80,50,90,90,1.2,56.0,45,50,268,Medium Fast,50.0,Field,Vital Spirit,Defiant,Rage Monkey Pokémon
+980,Clodsire,Poison,Ground,Gen 9,Ordinary,False,430,130,75,60,45,100,20,1.8,223.0,90,50,151,Medium Fast,50.0,Field,Poison Point,Unaware,Spiny Fish Pokémon
+981,Farigiraf,Normal,Psychic,Gen 9,Ordinary,False,520,120,90,70,110,70,60,3.2,160.0,45,50,260,Medium Fast,50.0,Field,Cud Chew,Sap Sipper,Long Neck Pokémon
+982,Dudunsparce,Normal,,Gen 9,Ordinary,False,520,125,100,80,85,75,55,3.6,39.2,45,50,182,Medium Fast,50.0,Field,Serene Grace,Rattled,Land Snake Pokémon
+983,Kingambit,Dark,Steel,Gen 9,Ordinary,False,550,100,135,120,60,85,50,2.0,120.0,25,50,275,Medium Fast,50.0,Human-Like,Defiant,Pressure,Big Blade Pokémon
+984,Great Tusk,Ground,Fighting,Gen 9,Ancient Paradox,False,570,115,131,131,53,53,87,2.2,320.0,30,0,285,Slow,,Undiscovered,Protosynthesis,,Paradox Pokémon
+985,Scream Tail,Fairy,Psychic,Gen 9,Ancient Paradox,False,570,115,65,99,65,115,111,1.2,8.0,50,0,285,Slow,,Undiscovered,Protosynthesis,,Paradox Pokémon
+986,Brute Bonnet,Grass,Dark,Gen 9,Ancient Paradox,False,570,111,127,99,79,99,55,1.2,21.0,50,0,285,Slow,,Undiscovered,Protosynthesis,,Paradox Pokémon
+987,Flutter Mane,Ghost,Fairy,Gen 9,Ancient Paradox,False,570,55,55,55,135,135,135,1.4,4.0,30,0,285,Slow,,Undiscovered,Protosynthesis,,Paradox Pokémon
+988,Slither Wing,Bug,Fighting,Gen 9,Ancient Paradox,False,570,85,135,79,85,105,81,3.2,92.0,30,0,285,Slow,,Undiscovered,Protosynthesis,,Paradox Pokémon
+989,Sandy Shocks,Electric,Ground,Gen 9,Ancient Paradox,False,570,85,81,97,121,85,101,2.3,60.0,30,0,285,Slow,,Undiscovered,Protosynthesis,,Paradox Pokémon
+990,Iron Treads,Ground,Steel,Gen 9,Future Paradox,False,570,90,112,120,72,70,106,0.9,240.0,30,0,285,Slow,,Undiscovered,Quark Drive,,Paradox Pokémon
+991,Iron Bundle,Ice,Water,Gen 9,Future Paradox,False,570,56,80,114,124,60,136,0.6,11.0,50,0,285,Slow,,Undiscovered,Quark Drive,,Paradox Pokémon
+992,Iron Hands,Fighting,Electric,Gen 9,Future Paradox,False,570,154,140,108,50,68,50,1.8,380.7,50,0,285,Slow,,Undiscovered,Quark Drive,,Paradox Pokémon
+993,Iron Jugulis,Dark,Flying,Gen 9,Future Paradox,False,570,94,80,86,122,80,108,1.3,111.0,30,0,285,Slow,,Undiscovered,Quark Drive,,Paradox Pokémon
+994,Iron Moth,Fire,Poison,Gen 9,Future Paradox,False,570,80,70,60,140,110,110,1.2,36.0,30,0,285,Slow,,Undiscovered,Quark Drive,,Paradox Pokémon
+995,Iron Thorns,Rock,Electric,Gen 9,Future Paradox,False,570,100,134,110,70,84,72,1.6,303.0,30,0,285,Slow,,Undiscovered,Quark Drive,,Paradox Pokémon
+996,Frigibax,Dragon,Ice,Gen 9,Ordinary,False,320,65,75,45,35,45,55,0.5,17.0,45,50,64,Slow,50.0,Dragon,Thermal Exchange,,Ice Fin Pokémon
+997,Arctibax,Dragon,Ice,Gen 9,Ordinary,False,423,90,95,66,45,65,62,0.8,30.0,25,50,148,Slow,50.0,Dragon,Thermal Exchange,,Ice Fin Pokémon
+998,Baxcalibur,Dragon,Ice,Gen 9,Ordinary,False,600,115,145,92,75,86,87,2.1,210.0,10,50,300,Slow,50.0,Dragon,Thermal Exchange,,Ice Dragon Pokémon
+999,Gimmighoul,Ghost,,Gen 9,Ordinary,False,300,45,30,70,75,70,10,0.3,5.0,45,50,60,Slow,,Undiscovered,Rattled,,Coin Chest Pokémon
+1000,Gholdengo,Steel,Ghost,Gen 9,Ordinary,False,550,87,60,95,133,91,84,1.2,30.0,45,50,275,Slow,,Undiscovered,Good as Gold,,Coin Entity Pokémon
+1001,Wo-Chien,Dark,Grass,Gen 9,Legendary,True,570,85,85,100,95,135,70,1.5,74.2,6,0,285,Slow,,Undiscovered,Tablets of Ruin,,Ruinous Pokémon
+1002,Chien-Pao,Dark,Ice,Gen 9,Legendary,True,570,80,120,80,90,65,135,1.9,152.2,6,0,285,Slow,,Undiscovered,Sword of Ruin,,Ruinous Pokémon
+1003,Ting-Lu,Dark,Ground,Gen 9,Legendary,True,570,155,110,125,55,80,45,2.7,699.7,6,0,285,Slow,,Undiscovered,Vessel of Ruin,,Ruinous Pokémon
+1004,Chi-Yu,Dark,Fire,Gen 9,Legendary,True,570,55,80,80,135,120,100,0.4,4.9,6,0,285,Slow,,Undiscovered,Beads of Ruin,,Ruinous Pokémon
+1005,Roaring Moon,Dragon,Dark,Gen 9,Ancient Paradox,False,590,105,139,71,55,101,119,2.0,380.0,10,0,295,Slow,,Undiscovered,Protosynthesis,,Paradox Pokémon
+1006,Iron Valiant,Fairy,Fighting,Gen 9,Future Paradox,False,590,74,130,90,120,60,116,1.4,35.0,10,0,295,Slow,,Undiscovered,Quark Drive,,Paradox Pokémon
+1007,Koraidon,Fighting,Dragon,Gen 9,Legendary,True,670,100,135,115,85,100,135,2.5,303.0,3,0,335,Slow,,Undiscovered,Orichalcum Pulse,,Paradox Pokémon
+1008,Miraidon,Electric,Dragon,Gen 9,Legendary,True,670,100,85,100,135,115,135,3.5,240.0,3,0,335,Slow,,Undiscovered,Hadron Engine,,Paradox Pokémon
+1009,Walking Wake,Water,Dragon,Gen 9,Ancient Paradox,False,590,99,83,91,125,83,109,3.5,280.0,5,,,Slow,,Undiscovered,Protosynthesis,,Paradox Pokémon
+1010,Iron Leaves,Grass,Psychic,Gen 9,Future Paradox,False,590,90,130,88,70,108,104,1.5,125.0,5,,,Slow,,Undiscovered,Quark Drive,,Paradox Pokémon
+1011,Dipplin,Grass,Dragon,Gen 9,Ordinary,False,485,80,80,110,95,80,40,0.4,4.4,45,,,Erratic,50.0,Dragon,Supersweet Syrup,Sticky Hold,Candy Apple Pokémon
+1012,Poltchageist,Grass,Ghost,Gen 9,Ordinary,False,308,40,45,45,74,54,50,0.1,1.1,120,,,Medium Fast,,Amorphous,Hospitality,,Matcha Pokémon
+1013,Sinistcha,Grass,Ghost,Gen 9,Ordinary,False,508,71,60,106,121,80,70,0.2,2.2,60,,,Medium Fast,,Amorphous,Hospitality,,Matcha Pokémon
+1014,Okidogi,Poison,Fighting,Gen 9,Legendary,True,555,88,128,115,58,86,80,1.8,92.0,3,,,Slow,0.0,Undiscovered,Toxic Chain,,Retainer Pokémon
+1015,Munkidori,Poison,Psychic,Gen 9,Legendary,True,555,88,75,66,130,90,106,1.0,12.2,3,,,Slow,0.0,Undiscovered,Toxic Chain,,Retainer Pokémon
+1016,Fezandipiti,Poison,Fairy,Gen 9,Legendary,True,555,88,91,82,70,125,99,1.4,30.1,3,,,Slow,0.0,Undiscovered,Toxic Chain,,Retainer Pokémon
+1017,Ogerpon,Grass,,Gen 9,Legendary,True,550,80,120,84,60,96,110,1.2,39.8,5,,,Slow,100.0,Undiscovered,Defiant,,Mask Pokémon
+1018,Archaludon,Steel,Dragon,Gen 9,Ordinary,False,600,90,105,130,125,65,85,2.0,60.0,10,,,Medium Fast,50.0,Dragon,Stamina,Stalwart,Alloy Pokémon
+1019,Hydrapple,Grass,Dragon,Gen 9,Ordinary,False,540,106,80,110,120,80,44,1.8,93.0,10,,,Erratic,50.0,Dragon,Supersweet Syrup,Sticky Hold,
+1020,Gouging Fire,Fire,Dragon,Gen 9,Ancient Paradox,False,590,105,115,121,65,93,91,3.5,590.0,10,,,Slow,,Undiscovered,Protosynthesis,,Paradox Pokémon
+1021,Raging Bolt,Electric,Dragon,Gen 9,Ancient Paradox,False,590,125,73,91,137,89,75,5.2,480.0,10,,,Slow,,Undiscovered,Protosynthesis,,Paradox Pokémon
+1022,Iron Boulder,Rock,Psychic,Gen 9,Future Paradox,False,590,90,120,80,68,108,124,1.5,162.5,10,,,Slow,,Undiscovered,Quark Drive,,Paradox Pokémon
+1023,Iron Crown,Steel,Psychic,Gen 9,Future Paradox,False,590,90,72,100,122,108,98,1.6,156.0,10,,,Slow,,Undiscovered,Quark Drive,,Paradox Pokémon
+1024,Terapagos,Normal,,Gen 9,Legendary,True,450,90,65,85,65,85,60,0.2,6.5,255,,,Slow,50.0,Undiscovered,Tera Shift,,Tera Pokémon
+1025,Pecharunt,Poison,Ghost,Gen 9,Mythical,True,600,88,88,160,88,88,88,0.3,0.3,3,,,Slow,,Undiscovered,Poison Puppeteer,,Subjugation Pokémon

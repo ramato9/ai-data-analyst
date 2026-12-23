@@ -11,13 +11,16 @@ from .tools import execute
 from .workspace import DataError, Workspace, one, quote
 
 AVERAGE = re.compile(r"price|rate|rating|ratio|percent|pct|avg|average|mean|median|score|age$|days|hours|minutes|discount|margin|temp|speed|index", re.I)
+# Added together these mean nothing. Only without a date column: the weight of all orders is a fair total.
+TRAIT = re.compile(r"(^|_)(hp|height|weight|width|length|depth|attack|defen[cs]e|stats?|level|power|strength|base)(_|$)", re.I)
 PERIODS = {"30d": ("30 days", 30), "3m": ("3 months", 91), "12m": ("12 months", 365), "all": ("All time", 0)}
 TOP = 8
 
 
 def label(name: str) -> str:
     text = re.sub(r"[_\s]+", " ", name).strip()
-    return text[:1].upper() + text[1:]
+    text = re.sub(r"\b(hp|id|url|bmi|gdp|vat)\b", lambda m: m[0].upper(), text)
+    return re.sub(r" (m|kg|cm|km)$", r" (\1)", text[:1].upper() + text[1:])
 
 
 def text(value) -> str:
@@ -40,7 +43,7 @@ class Overview:
         self._join_lookups(tables)
         self.date = next((c["name"] for c in self.fact["columns"] if self._role(self.fact, c["name"]) == "date"
                           and self.fact["profile"][c["name"]].get("min")), None)
-        self.unit = "$" if ws.meta.get("sample") else ""
+        self.unit = "$" if ws.meta.get("sample") is True else ""
         self.measures = self._measures(numbers(self.fact))
 
     @staticmethod
@@ -77,11 +80,12 @@ class Overview:
 
     def _measures(self, numbers: list[str]) -> dict[str, dict]:
         money = lambda c: self.unit if MONEY.search(c) and "discount" not in c else ""  # noqa: E731
-        sums = sorted((c for c in numbers if not AVERAGE.search(c)), key=lambda c: not MONEY.search(c))
+        averaged = lambda c: AVERAGE.search(c) or (not self.date and TRAIT.search(c))  # noqa: E731
+        sums = sorted((c for c in numbers if not averaged(c)), key=lambda c: not MONEY.search(c))
         out = {f"sum:{c}": {"label": label(c), "sql": f"sum(f.{quote(c)})", "unit": money(c), "adds": True} for c in sums}
         out["rows"] = {"label": label(self.table), "sql": "count(*)", "unit": "", "adds": True}
-        for c in [*sums[:1], *(c for c in numbers if AVERAGE.search(c))]:
-            out[f"avg:{c}"] = {"label": f"Average {label(c).lower()}", "sql": f"avg(f.{quote(c)})", "unit": money(c), "adds": False}
+        for c in [*sums[:1], *(c for c in numbers if averaged(c))]:
+            out[f"avg:{c}"] = {"label": "Average " + " ".join(w if w.isupper() else w.lower() for w in label(c).split(" ")), "sql": f"avg(f.{quote(c)})", "unit": money(c), "adds": False}
         for col in self.fact["columns"]:
             if col["type"].upper() == "BOOLEAN":
                 out[f"share:{col['name']}"] = {"label": label(col["name"]), "adds": False, "unit": "%",
@@ -120,6 +124,8 @@ class Overview:
     # ---------- the page ----------
     def build(self, measure: str = "", split: str = "", period: str = "", dim: str = "", value: str = "") -> dict:
         ms = self.measures
+        first_view = self.ws.meta.get("overview", {})
+        measure, split = measure or first_view.get("measure", ""), split or first_view.get("split", "")
         measure = measure if measure in ms else next(iter(ms))
         m = ms[measure]
         ranked = sorted((k for k, d in self.dims.items() if not d["flag"]), key=lambda k: (not 3 <= self.dims[k]["n"] <= 12, "name" in k))
@@ -201,7 +207,7 @@ class Overview:
             d = self.dims[by]
             field = quote(d["label"]) if d["label"] != name else quote(d["label"] + " ")
             full = f"SELECT coalesce({d['sql']}, 'empty') AS {field}, {m['sql']} AS {col} FROM {source}"
-            rows = card(key, f"{name} by {d['label'].lower()}", "horizontal_bar", f"{full}{where(skip=by)} GROUP BY 1 HAVING {m['sql']} IS NOT NULL ORDER BY 2 DESC, 1 LIMIT {TOP}",
+            rows = card(key, f"{name} by {d['label'].lower()}", "horizontal_bar", f"{full}{where(skip=by)} GROUP BY 1 HAVING {m['sql']} IS NOT NULL ORDER BY 2 DESC, 1 LIMIT {d['n'] if d['n'] <= TOP + 2 else TOP}",
                         field.strip('"').replace('""', '"'), name, wide, dim=by)
             if not rows:
                 return

@@ -14,6 +14,13 @@ def nice(name: str) -> str:
 
 
 def suggestions(ws: Workspace) -> list[str]:
+    if ws.meta.get("sample") == "pokemon":
+        return [
+            "Which type has the strongest Pokémon on average?",
+            "Are legendary Pokémon really stronger, and by how much?",
+            "Do heavier Pokémon move more slowly?",
+            "Have Pokémon become stronger with each generation?",
+        ]
     if ws.meta.get("sample"):
         return [
             "How has monthly revenue changed, and what drives the peaks?",

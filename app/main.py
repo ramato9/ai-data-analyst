@@ -1,10 +1,12 @@
-"""HTTP API and static files. Meant to run on your own computer only."""
+"""HTTP API and static files. Runs on your own computer, or as a website with ANALYST_PUBLIC=1 (see public.py)."""
 from __future__ import annotations
 
 import asyncio
 import json
 import logging
 import os
+import re
+import shutil
 import threading
 import time
 from contextlib import asynccontextmanager
@@ -12,12 +14,12 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import agent, dashboard, exports, share, transform
+from . import agent, dashboard, exports, public, share, transform
 from .llm import CLAUDE_MODELS, ClaudeChat, OllamaChat, claude_ready, ollama_models
-from .samples import sample_store
+from .samples import DEMO, pokemon, sample_store
 from .overview import Overview
 from .suggest import suggestions
 from .workspace import MAX_UPLOAD_BYTES, ROOT, DataError, Store, Workspace, quote
@@ -37,13 +39,43 @@ stops: dict[str, threading.Event] = {}
 async def local_only(request: Request, call_next):
     """Other websites open in the same browser must not be able to use this API."""
     host = request.headers.get("host", "")
+    if public.on():
+        return await website(request, call_next, host)
     name = host.rsplit(":", 1)[0] if not host.endswith("]") else host
     origin = request.headers.get("origin")
     if name not in LOCAL_HOSTS or (origin and origin.split("://", 1)[-1] != host):
         return JSONResponse({"detail": "Only available from this computer."}, 403)
     if request.method != "GET" and request.headers.get("x-analyst") != "1":
         return JSONResponse({"detail": "Missing request header."}, 403)
-    response = await call_next(request)
+    return finish(request, await call_next(request))
+
+
+async def website(request: Request, call_next, host: str):
+    """Anyone may visit, but each browser only ever sees what it added itself."""
+    origin = request.headers.get("origin")
+    if request.method not in ("GET", "HEAD"):
+        if request.headers.get("x-analyst") != "1" or (origin and origin.split("://", 1)[-1] != host):
+            return JSONResponse({"detail": "This request did not come from the site."}, 403)
+        size = request.headers.get("content-length", "0" if request.method == "DELETE" else "")
+        if not size.isdigit():
+            return JSONResponse({"detail": "The size of the request is missing."}, 411)
+        if int(size) > public.MAX_REQUEST_BYTES:  # checked before anything is stored
+            return JSONResponse({"detail": f"Files can be up to {public.MAX_UPLOAD_BYTES >> 20} MB each here."}, 413)
+    known = request.cookies.get(public.COOKIE, "")
+    known = known if re.fullmatch(r"[A-Za-z0-9_-]{32}", known) else ""
+    who = known or public.new_visitor()
+    token = public.visitor.set(who)
+    try:
+        response = await call_next(request)
+    finally:
+        public.visitor.reset(token)
+    if not known and request.url.path == "/":
+        response.set_cookie(public.COOKIE, who, max_age=7 * 86400, httponly=True, samesite="lax",
+                            secure=request.headers.get("x-forwarded-proto", request.url.scheme) == "https")
+    return finish(request, response)
+
+
+def finish(request: Request, response):
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -57,6 +89,11 @@ async def local_only(request: Request, call_next):
 @app.exception_handler(DataError)
 async def data_error(_request, e: DataError):
     return JSONResponse({"detail": str(e)}, 400)
+
+
+@app.exception_handler(public.Refused)
+async def refused(_request, e: public.Refused):
+    return JSONResponse({"detail": str(e)}, 429)
 
 
 def workspace(wid: str) -> Workspace:
@@ -73,7 +110,23 @@ def idle(ws: Workspace) -> Workspace:
 
 
 # ---------------------------------------------------------------- settings
+def site_model() -> str:
+    """The model paid for by the owner of a website, if there is one."""
+    wanted = os.environ.get("ANALYST_MODEL", "")
+    return next((m["id"] for m in CLAUDE_MODELS if m["id"] == wanted), CLAUDE_MODELS[0]["id"]) if claude_ready(None) else ""
+
+
+def website_status() -> dict:
+    mine = public.prefs(settings)
+    models = [m for m in CLAUDE_MODELS if mine["key"] or m["id"] == site_model()]
+    model = mine["model"] if any(m["id"] == mine["model"] for m in models) else models[0]["id"] if models else None
+    return {"provider": "claude" if model else None, "model": model, "claude_ready": bool(models), "claude_models": models or CLAUDE_MODELS,
+            "ollama_models": [], "channel": None, "own_key": bool(mine["key"]), "left": public.questions_left() if site_model() else 0}
+
+
 async def model_status() -> dict:
+    if public.on():
+        return website_status()
     local, claude = await ollama_models(), claude_ready(settings["key"])
     ids = {"claude": [m["id"] for m in CLAUDE_MODELS] if claude else [], "ollama": [m["id"] for m in local]}
     provider, model = settings["provider"], settings["model"]
@@ -93,8 +146,11 @@ async def status():
 
 @app.post("/api/settings")
 async def save_settings(body: dict = Body(...)):
+    settings = public.prefs(globals()["settings"])
     if "key" in body:
         settings["key"] = str(body["key"]).strip() or None  # memory only, never written to disk
+    if "channel" in body:
+        public.not_here("Posting to a channel")
     if "channel" in body:  # a webhook address lets anyone post, so it is treated like a key
         url = str(body["channel"]).strip()
         if url and not share.service_of(url):
@@ -122,13 +178,18 @@ def create_workspace(body: dict = Body(...)):
 
 
 @app.post("/api/workspaces/sample")
-def create_sample():
-    ws = store.create("Coffee store (sample)")
+def create_sample(body: dict = Body(default={})):
+    monsters = body.get("name") == "pokemon"
+    ws = store.create("Pokémon (sample)" if monsters else "Coffee store (sample)")
     with ws.writer() as con:
-        for name, frame in sample_store().items():
+        for name, frame in (pokemon() if monsters else sample_store()).items():
             ws._frame_to_table(con, frame, name)
-            ws._register(con, name, "Sample data")
-    ws.meta["sample"] = True
+            ws._register(con, name, "Kaggle: Pokemon Stats (1025 Pokemons)" if monsters else "Sample data")
+    ws.meta["sample"] = "pokemon" if monsters else True
+    if monsters:
+        ws.meta["overview"] = {"measure": "avg:total_stats", "split": "pokemon.primary_type"}
+        if (DEMO / "pokemon_chat.json").exists():  # answers made earlier by the app itself, so there is something to read at once
+            shutil.copy(DEMO / "pokemon_chat.json", ws.folder / "chat.json")
     ws.save()
     return detail(ws)
 
@@ -165,8 +226,9 @@ async def received(ws: Workspace, f: UploadFile):
         with target.open("wb") as out:
             while chunk := await f.read(1 << 20):
                 size += len(chunk)
-                if size > MAX_UPLOAD_BYTES:
-                    raise DataError(f"{name} is larger than {MAX_UPLOAD_BYTES >> 20} MB.")
+                limit = public.MAX_UPLOAD_BYTES if public.on() else MAX_UPLOAD_BYTES
+                if size > limit:
+                    raise DataError(f"{name} is larger than {limit >> 20} MB.")
                 await asyncio.to_thread(out.write, chunk)
         if not size:
             raise DataError(f"{name} is empty.")
@@ -178,12 +240,13 @@ async def received(ws: Workspace, f: UploadFile):
 @app.post("/api/workspaces/{wid}/files")
 async def upload(wid: str, files: list[UploadFile] = File(...)):
     ws, added, errors = idle(workspace(wid)), [], []
-    for f in files:
-        try:
-            async with received(ws, f) as (target, name):
-                added += await asyncio.to_thread(ws.add_file, target, name)
-        except DataError as e:
-            errors.append(str(e))
+    with public.slot():
+        for f in files:
+            try:
+                async with received(ws, f) as (target, name):
+                    added += await asyncio.to_thread(ws.add_file, target, name)
+            except DataError as e:
+                errors.append(str(e))
     if errors and not added:
         raise DataError(" ".join(errors))
     return {"added": added, "errors": errors, "workspace": detail(ws)}
@@ -191,6 +254,7 @@ async def upload(wid: str, files: list[UploadFile] = File(...)):
 
 @app.post("/api/workspaces/{wid}/connect")
 def connect(wid: str, body: dict = Body(...)):
+    public.not_here("Connecting a database")
     ws = idle(workspace(wid))
     return {"added": ws.add_database(str(body.get("url", ""))), "errors": [], "workspace": detail(ws)}
 
@@ -206,8 +270,9 @@ def table_preview(wid: str, table: str):
 @app.put("/api/workspaces/{wid}/tables/{table}")
 async def replace_table(wid: str, table: str, file: UploadFile = File(...)):
     ws = idle(workspace(wid))
-    async with received(ws, file) as (target, name):
-        await asyncio.to_thread(ws.replace_table, table, target, name)
+    with public.slot():
+        async with received(ws, file) as (target, name):
+            await asyncio.to_thread(ws.replace_table, table, target, name)
     return detail(ws)
 
 
@@ -242,6 +307,11 @@ def chosen(ws: Workspace, names) -> list[str]:
 
 @app.post("/api/transform")
 async def transform_files(files: list[UploadFile] = File(...)):
+    with public.slot():
+        return await transform_all(files)
+
+
+async def transform_all(files: list[UploadFile]) -> dict:
     await asyncio.to_thread(transform.forget_old_drafts, store, time.time() - 86400)
     ws = store.create(Path((files[0].filename or "File").replace("\\", "/")).stem)
     ws.meta["draft"] = True
@@ -337,6 +407,8 @@ def export(wid: str, body: dict = Body(...)):
     ws, kind = workspace(wid), str(body.get("format", ""))
     if kind not in exports.TYPES:
         raise DataError("Choose a file type.")
+    if kind in public.BLOCKED_EXPORTS:
+        public.not_here("This file type")
     title = str(body.get("title", "")).strip()[:120] or ws.meta["name"]
     if kind == "pdf":
         data = exports.to_pdf(str(body.get("html", "")))
@@ -355,6 +427,7 @@ def export(wid: str, body: dict = Body(...)):
 
 @app.post("/api/share")
 async def share_message(body: dict = Body(...)):
+    public.not_here("Posting to a channel")
     url = share.channel_url(settings)
     return {"service": await share.post(url, str(body.get("title", "")), str(body.get("text", "")))}
 
@@ -362,7 +435,7 @@ async def share_message(body: dict = Body(...)):
 # ---------------------------------------------------------------- asking
 def make_chat(provider: str, model: str, messages: list[dict]):
     kind = ClaudeChat if provider == "claude" else OllamaChat
-    return kind(model, agent.SYSTEM, agent.TOOL_SCHEMAS, messages, settings["key"])
+    return kind(model, agent.instructions(), agent.tool_schemas(), messages, public.prefs(settings)["key"])
 
 
 @app.post("/api/workspaces/{wid}/ask")
@@ -375,12 +448,15 @@ async def ask(wid: str, request: Request, body: dict = Body(...)):
         raise DataError("That question is too long.")
     if not ws.tables:
         raise DataError("Add some data first.")
+    public.take_slot()
     ws.busy = True  # claimed before the first await, so two requests cannot both pass
     cancel = stops[wid] = threading.Event()  # finding the model can take a while, and Stop must already work then
     try:
         choice = await model_status()
         if not choice["provider"]:
             raise DataError("Choose a model in Settings first.")
+        if public.on() and not public.prefs(settings)["key"]:
+            public.count_question()
         turns = ws.chat()
         turn = agent.new_turn(question, choice["model"])
         chat = await asyncio.to_thread(make_chat, choice["provider"], choice["model"], agent.build_messages(ws, turns, question))
@@ -389,6 +465,7 @@ async def ask(wid: str, request: Request, body: dict = Body(...)):
     except BaseException:
         ws.busy = False
         stops.pop(wid, None)
+        public.free_slot()
         raise
     queue: asyncio.Queue = asyncio.Queue()
 
@@ -411,6 +488,7 @@ async def ask(wid: str, request: Request, body: dict = Body(...)):
             finally:
                 ws.busy = False
                 stops.pop(wid, None)
+                public.free_slot()
                 queue.put_nowait(None)
 
     task = asyncio.create_task(work())
@@ -444,13 +522,22 @@ async def ask(wid: str, request: Request, body: dict = Body(...)):
 
 @app.post("/api/workspaces/{wid}/stop")
 async def stop(wid: str):
+    workspace(wid)
     if event := stops.get(wid):
         event.set()
     return {"ok": True}
 
 
+@app.get("/healthz")
+def healthz():
+    return {"ok": True}
+
+
 @app.get("/")
 def home():
+    if public.on():
+        page = (STATIC / "index.html").read_text(encoding="utf-8")
+        return HTMLResponse(page.replace("<html ", f'<html data-site="{public.MAX_UPLOAD_BYTES >> 20}" ', 1))
     return FileResponse(STATIC / "index.html")
 
 

@@ -1,0 +1,18 @@
+# One-click setup for render.com: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: ai-data-analyst
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      # Optional. With a key, visitors can ask a few questions a day at your expense. Without one, they add their own.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ANALYST_MODEL
+        value: claude-haiku-5-5
+      - key: ANALYST_VISITOR_QUESTIONS
+        value: "10"
+      - key: ANALYST_DAILY_QUESTIONS
+        value: "100"

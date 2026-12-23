@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
+from . import public
 from .sandbox import run_python
 from .workspace import DataError, Workspace
 
@@ -67,6 +68,8 @@ TOOLS: dict[str, tuple[type[BaseModel], str]] = {
 def tool_schemas() -> list[dict]:
     out = []
     for name, (model, description) in TOOLS.items():
+        if name == "run_python" and public.on():
+            continue
         schema = model.model_json_schema()
         schema.pop("title", None)
         for prop in schema["properties"].values():

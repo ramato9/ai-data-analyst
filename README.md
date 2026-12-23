@@ -38,6 +38,17 @@ Then pick a model in Settings, at the bottom left:
 - **Claude** (best answers): paste an API key, or copy `.env.example` to `.env` and put it there. An `ant auth login` sign-in also works ([Anthropic CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)).
 - **Ollama** (free and private): `ollama pull qwen3:8b`. Without a graphics card, expect a few minutes per question.
 
+## Put it online
+
+`python run.py --public --port 8772` starts the website version, so you can try it on your own computer first. It is made for strangers:
+
+- Each visitor gets a private space, tied to a cookie, and it is deleted after 24 hours.
+- The Python tool, database connections, PDF and Tableau export, channel posts, and Power BI, Tableau and DuckDB files are off. Each of them could be used to reach into the server.
+- Visitors add their own Claude API key, or ask a few free questions a day if you set one. `ANALYST_VISITOR_QUESTIONS` (10) and `ANALYST_DAILY_QUESTIONS` (100, for everyone together) limit what that can cost you. Set a spending limit in the Claude Console as well.
+- Files can be up to 15 MB. Reading photos and scans needs Windows, so it does not work on a Linux server.
+
+To publish it on [Render](https://render.com): New, Blueprint, pick this repository. `render.yaml` and the `Dockerfile` do the rest. Leave `ANTHROPIC_API_KEY` empty if visitors should bring their own key.
+
 ## How it works
 
 ```
@@ -57,6 +68,7 @@ question -> agent (plans, picks tools) -> run_sql | run_python | create_chart
 | `app/workspace.py` | Loads data into DuckDB, column profiles, read-only queries |
 | `app/sandbox.py`, `app/py_harness.py` | Runs the model's Python in a separate, restricted process |
 | `app/main.py` | Web API, with answers streamed as they are made |
+| `app/public.py` | The website version: visitors, limits, and what is off |
 | `app/transform.py` | Finds and cleans the tables in PDFs, pictures, documents and other files (`app/ocr.py` reads pictures) |
 | `app/overview.py` | Builds the overview: picks the measures, links the tables, writes the queries |
 | `app/dashboard.py` | Saved cards, re-run on the current data |
@@ -69,7 +81,7 @@ question -> agent (plans, picks tools) -> run_sql | run_python | create_chart
 
 ## Limits to know about
 
-- **Local use only.** The Python tool blocks network access, other programs, and files outside its own folder, but it is not a hard security boundary. Do not put this app on the internet without running that tool in a container.
+- **The normal version is for your own computer only.** The Python tool blocks network access, other programs, and files outside its own folder, but it is not a hard security boundary. To let others in, use the website version above, which has no Python tool.
 - With Claude, column names, sample values, query results and questions are sent to Anthropic. With Ollama, nothing leaves the computer unless you share it.
 - Claude Opus 5.6 requires 30-day data retention, so it does not work for organizations with zero data retention.
 - Databases are copied when you connect, up to 1 million rows and 60 tables. Connect again to refresh.
@@ -88,5 +100,7 @@ pytest
 The tests need no API key: the Claude client runs against a local stand-in.
 
 ## License
+
+The Pokémon sample is public domain data from Kaggle ([source](app/demo/SOURCE.md)). Pokémon is a trademark of Nintendo, Creatures Inc. and GAME FREAK inc.; this project is not connected to them.
 
 [MIT](LICENSE). The Instrument Sans font in `static/fonts` has its own [license](static/fonts/LICENSE).

@@ -24,6 +24,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from . import public
 from .workspace import FILE_TYPES, MAX_IMPORT_TABLES, DataError, Workspace, clean_name, one, quote, sql_path
 
 MAX_PAGES = 200
@@ -287,7 +288,7 @@ class Transformer:
                 with stream, target.open("wb") as out:
                     while chunk := stream.read(1 << 20):
                         self.unpacked += len(chunk)
-                        if self.unpacked > MAX_UNPACKED:
+                        if self.unpacked > (public.MAX_UNPACKED if public.on() else MAX_UNPACKED):
                             raise DataError(f"{name} unpacks to more than 1 GB.")
                         out.write(chunk)
                 try:

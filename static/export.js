@@ -8,13 +8,16 @@ const FORMATS = [
   ['Data visualization tools', [['pbip', 'Power BI', 'A project with the charts and data'], ['twbx', 'Tableau', 'A workbook with a dashboard']]],
 ];
 const END = { pdf: '.pdf', docx: '.docx', pptx: '.pptx', html: '.html', xlsx: '.xlsx', csv: '-data.zip', png: '-charts.zip', pbip: '-power-bi.zip', twbx: '.twbx' };
-const AFTER = { pbip: 'Unzip it, open the .pbip file in Power BI Desktop, then click Refresh once.', twbx: 'Open it in Tableau Desktop or Tableau Public.' };
+const AFTER = { pbip: 'Unzip it, open the .pbip file in Power BI Desktop, then click Refresh once.', twbx: 'Open it in Tableau Desktop or Tableau Public.', ...(document.documentElement.dataset.site && { html: 'For a PDF, open it and print it to a PDF.' }) };
 const fileName = (t) => t.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60) || 'report';
 // Messages are plain text: no markdown marks, and table rows as "Italy, 1".
 const plainText = (md) => md.replace(/^\s*\|?[\s:|-]*-{3}[\s:|-]*$\n?/gm, '')
   .replace(/^\s*\|(.+)\|\s*$/gm, (_, row) => row.split('|').map((c) => c.trim()).filter(Boolean).join(', '))
   .replace(/\*\*|`|^#+\s*/gm, '');
-let last = 'pdf';
+// A website does not start other programs for its visitors, so these two are left out there.
+const SITE = !!document.documentElement.dataset.site;
+if (SITE) FORMATS.forEach((f) => { f[1] = f[1].filter(([id]) => id !== 'pdf' && id !== 'twbx'); });
+let last = SITE ? 'html' : 'pdf';
 
 /* app: { api, toast, openDialog, dlgHead, dialog, guard, status } */
 export function openExport(app, { ws, cards }) {
@@ -89,7 +92,7 @@ function openShare(app, { file, title, text }) {
       ${canSend ? `<button data-way="app">${icon('share')}<span><b>Send the file with an app</b><small>Opens your computer's share window: Teams, Outlook, WhatsApp and others</small></span></button>` : ''}
       <button data-way="mail">${icon('mail')}<span><b>Email</b><small>Saves the file and opens a new email for you to attach it to</small></span></button>
       <button data-way="teams">${icon('chat')}<span><b>Teams chat</b><small>Saves the file and opens a chat with the message written</small></span></button>
-      <button data-way="channel">${icon('send')}<span><b>${channel ? `Post to your ${esc(channel)} channel` : 'Post to a Teams or Slack channel'}</b><small>${channel ? 'Sends the message only, without the file' : 'Set up once with a webhook address'}</small></span></button>
+      ${SITE ? '' : `<button data-way="channel">${icon('send')}<span><b>${channel ? `Post to your ${esc(channel)} channel` : 'Post to a Teams or Slack channel'}</b><small>${channel ? 'Sends the message only, without the file' : 'Set up once with a webhook address'}</small></span></button>`}
     </div>`);
   const message = () => $('#sh-text').value.trim();
   const people = () => $('#sh-to').value.split(/[,;\s]+/).filter(Boolean);

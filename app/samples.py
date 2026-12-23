@@ -1,8 +1,17 @@
 """A made-up online store with a few patterns worth finding. Same data every time."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+
+DEMO = Path(__file__).with_name("demo")
+
+
+def pokemon() -> dict[str, pd.DataFrame]:
+    """All 1,025 Pokémon of generations 1 to 9, from a public domain dataset on Kaggle (see demo/SOURCE.md)."""
+    return {"pokemon": pd.read_csv(DEMO / "pokemon.csv", encoding="utf-8")}
 
 
 def sample_store() -> dict[str, pd.DataFrame]:
