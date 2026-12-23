@@ -78,10 +78,11 @@ function shape(c) {
 const nice = (s) => { const t = String(s).replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
 
 /* ---------- drawing ---------- */
-let ruler;
+let ruler, face = '"Instrument Sans", system-ui, sans-serif';
+export const useFont = (f) => { face = f ?? '"Instrument Sans", system-ui, sans-serif'; }; // labels are measured in the font they are drawn in
 export function measure(text, bold) {
   ruler ??= document.createElement('canvas').getContext('2d');
-  ruler.font = `${bold ? 600 : 400} 12px "Instrument Sans", system-ui, sans-serif`;
+  ruler.font = `${bold ? 600 : 400} 12px ${face}`;
   return ruler.measureText(text).width;
 }
 export function clip(text, max) {
@@ -367,10 +368,11 @@ export async function chartPng(c, title = c.title, w = 860) {
   const head = legend ? ly + 28 : 36, W = w + pad * 2, H = h + head + pad * 2;
   return toUrl(`<g transform="translate(${pad} ${pad})"><text class="title" y="14">${esc(title)}</text>${legend}<g transform="translate(0 ${head})">${body}</g></g>`, W, H);
 }
-async function toCanvas(inner, W, H, page) {
-  const markup = `<svg xmlns="${SVG}" width="${W}" height="${H}"><style>text{font:12px system-ui,"Segoe UI",sans-serif;fill:var(--ink-2)}.val,.cell,.big,.huge,.title{fill:var(--ink)}.val,.big,.huge,.title{font-weight:600}.title{font-size:15px}.big{font-size:22px}.huge{font-size:26px}.hit,.spot,.near{display:none}.faded{opacity:.28}</style>
+async function toCanvas(inner, W, H, page, look) {
+  const vars = look?.vars ?? LIGHT, font = (look?.font ?? 'system-ui,"Segoe UI",sans-serif').replaceAll('"', "'"), head = (look?.head ?? font).replaceAll('"', "'");
+  const markup = `<svg xmlns="${SVG}" width="${W}" height="${H}"><style>text{font:12px ${font};fill:var(--ink-2)}.val,.cell,.big,.huge,.title{fill:var(--ink)}.val,.big,.huge,.title{font-weight:600}.title{font-size:15px}.big{font-size:22px}.huge{font-size:26px}.big,.huge,.title{font-family:${head}}.hit,.spot,.near{display:none}.faded{opacity:.28}</style>
     <rect width="100%" height="100%" fill="${page}"/>${inner}</svg>`
-    .replace(/var\((--[\w-]+)\)/g, (_, n) => LIGHT[n]).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
+    .replace(/var\((--[\w-]+)\)/g, (_, n) => vars[n]).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
   const img = new Image();
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
   await img.decode();
@@ -381,4 +383,4 @@ async function toCanvas(inner, W, H, page) {
   return canvas;
 }
 const toUrl = async (inner, W, H) => (await toCanvas(inner, W, H, 'var(--surface)')).toDataURL('image/png');
-export const svgPng = async (inner, W, H, page = 'var(--surface)') => { const canvas = await toCanvas(inner, W, H, page); return new Promise((done) => canvas.toBlob(done, 'image/png')); };
+export const svgPng = async (inner, W, H, page = 'var(--surface)', look) => { const canvas = await toCanvas(inner, W, H, page, look); return new Promise((done) => canvas.toBlob(done, 'image/png')); };

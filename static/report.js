@@ -20,7 +20,7 @@ details{margin-top:18px}summary{cursor:pointer;color:var(--ink-2)}pre{margin:8px
 @media(max-width:700px){.board{grid-template-columns:1fr}main{padding:28px 18px}}@media print{main{padding:0;max-width:none!important}@page{margin:16mm}h2,figcaption,summary,details>p{break-after:avoid}summary{list-style:none}}`;
 
 let fontData;
-async function font() {
+export async function font() {
   fontData ??= fetch('/static/fonts/instrument-sans-latin-wght-normal.woff2').then((r) => r.blob()).then((b) => new Promise((done) => {
     const f = new FileReader();
     f.onload = () => done(f.result);

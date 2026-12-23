@@ -17,7 +17,7 @@ from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import agent, dashboard, exports, public, share, studio, transform
+from . import agent, dashboard, exports, public, share, studio, studio_export, transform
 from .llm import CLAUDE_MODELS, ClaudeChat, OllamaChat, claude_ready, ollama_models
 from .samples import DEMO, pokemon, sample_store
 from .overview import Overview
@@ -390,6 +390,17 @@ def studio_data(wid: str, body: dict = Body(default={})):
 @app.put("/api/workspaces/{wid}/studio")
 def save_studio(wid: str, body: dict = Body(...)):
     return studio.save(workspace(wid), body)
+
+
+@app.post("/api/workspaces/{wid}/studio/export")
+def export_studio(wid: str, body: dict = Body(...)):
+    ws, kind = workspace(wid), str(body.get("format", ""))
+    if kind not in exports.TYPES or kind == "png":  # the browser draws the picture itself
+        raise DataError("Choose a file type.")
+    if kind in public.BLOCKED_EXPORTS:
+        public.not_here("This file type")
+    data = exports.to_pdf(str(body.get("html", ""))) if kind == "pdf" else studio_export.write(ws, kind, body)
+    return Response(data, media_type=exports.TYPES[kind])
 
 
 @app.delete("/api/workspaces/{wid}/studio")

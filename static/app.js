@@ -173,7 +173,7 @@ async function drawStudio() {
   const ws = S.ws, here = () => S.ws === ws && S.view === 'studio' && lane.isConnected;
   main.innerHTML = `${topBar(ws.name, tools())}<div class="scroll"><div class="ov-lane st-lane" aria-busy="true">${$('.ov-lane', Object.assign(document.createElement('div'), { innerHTML: skeleton() })).innerHTML}</div></div>`;
   const lane = $('.st-lane', main);
-  try { await openStudio({ api, guard, toast, openDialog, dlgHead, dialog }, lane, ws, here); }
+  try { await openStudio(exporter, lane, ws, here); }
   catch (e) { if (here()) $('.scroll', main).innerHTML = `<section class="empty"><h2>No dashboard for this data</h2><p>${esc(e.message)}</p><button class="btn primary" data-act="chat">Go to the chat</button></section>`; }
 }
 async function drawBoard() {

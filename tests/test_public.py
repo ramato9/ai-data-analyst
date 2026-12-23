@@ -45,7 +45,7 @@ def test_visitors_cannot_see_each_other(site):
     assert r.json()["added"] == ["a"] and len(ann.get("/api/workspaces").json()) == 1
     assert bob.get("/api/workspaces").json() == []
     for method, path, body in [("GET", "", None), ("DELETE", "", None), ("PATCH", "", {"name": "x"}), ("GET", "/tables/a", None), ("GET", "/overview", None),
-                               ("GET", "/dashboard", None), ("GET", "/studio", None), ("POST", "/studio/data", {"tiles": [], "kpis": []}), ("PUT", "/studio", {"tiles": [], "kpis": []}), ("DELETE", "/studio", None), ("POST", "/ask", {"question": "?"}), ("POST", "/export", {"format": "csv"}), ("POST", "/stop", None)]:
+                               ("GET", "/dashboard", None), ("GET", "/studio", None), ("POST", "/studio/data", {"tiles": [], "kpis": []}), ("PUT", "/studio", {"tiles": [], "kpis": []}), ("DELETE", "/studio", None), ("POST", "/studio/export", {"format": "csv", "spec": {"tiles": [], "kpis": []}}), ("POST", "/ask", {"question": "?"}), ("POST", "/export", {"format": "csv"}), ("POST", "/stop", None)]:
         assert bob.request(method, f"/api/workspaces/{wid}{path}", json=body).status_code == 404, path
     assert ann.get(f"/api/workspaces/{wid}").status_code == 200
     assert "owner" not in ann.get(f"/api/workspaces/{wid}").text

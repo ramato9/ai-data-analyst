@@ -15,7 +15,9 @@ Upload a file or connect a database, ask a question in plain words, and get an a
 ## What it can do
 
 - **See an overview at once.** Headline numbers, trends, breakdowns and a daily calendar are built from the data in seconds, without a model. Click a bar or a slice to filter the page, or ask why something changed.
-- **Get a full dashboard in one click.** Key numbers, a donut, histograms, bars, box plots, scatter, 100% bars, a heatmap, a radar profile, ratios and a top 10 are chosen to suit your data, without a model. Click any part, drag across a histogram, or use the filters, and every chart follows. Add, change, move and remove charts with a live preview, rebuild it around another number, and save it all as one image.
+- **Get a full dashboard in one click.** Key numbers, a donut, histograms, bars, box plots, scatter, 100% bars, a heatmap, a radar profile, ratios and a top 10 are chosen to suit your data, without a model. Click any part, drag across a histogram, or use the filters, and every chart follows. Add and change charts with a live preview, or rebuild it around another number.
+- **Make the dashboard yours.** Click Arrange to drag charts into place, resize them by the corner, or hide the ones you don't need, with undo. Colors and fonts sets the palette (or your own eight colors), the text and title fonts and the background, and any single chart can have its own color.
+- **Take the dashboard with you.** Export it as a picture, PDF, web page, PowerPoint, Word, Excel, CSV, Power BI project or Tableau workbook, in your colors, fonts and layout. In Power BI and Tableau it stays a live report: click a bar and the other charts follow.
 - **Ask in plain words.** The analyst writes the SQL or Python, runs it, and explains the result.
 - **Save charts from answers.** Pin any chart or query result under Saved. Swap in a newer file and everything updates.
 - **Read** CSV, Excel, Parquet, JSON, SQLite, DuckDB, Power BI (`.pbix`) and Tableau (`.twbx`, `.tdsx`, `.hyper`) files, or connect to PostgreSQL and MySQL.
@@ -73,11 +75,12 @@ question -> agent (plans, picks tools) -> run_sql | run_python | create_chart
 | `app/transform.py` | Finds and cleans the tables in PDFs, pictures, documents and other files (`app/ocr.py` reads pictures) |
 | `app/overview.py` | Builds the overview: picks the measures, links the tables, writes the queries |
 | `app/studio.py` | The dashboard builder: picks charts, checks what the browser asks for, writes the queries |
+| `app/studio_export.py` | Turns the built dashboard into Office, Power BI and Tableau files |
 | `app/dashboard.py` | Saved cards, re-run on the current data |
 | `app/exports.py`, `app/bi_export.py` | Office, PDF and data files; Power BI and Tableau files |
 | `app/bi_import.py` | Reads tables and formulas out of Power BI and Tableau files |
 | `app/share.py` | Posts a message to a channel webhook |
-| `static/` | The interface: plain JavaScript and hand-drawn SVG charts, no build step |
+| `static/` | The interface: plain JavaScript and hand-drawn SVG charts, no build step (`look.js` holds the palettes, fonts and backgrounds) |
 
 **The number check.** When the model finishes, each figure in its answer is looked up in what the tools returned. If some are missing, the model gets one chance to compute or correct them. Any that remain are marked with a wavy line. This catches invented and miscopied figures. It cannot tell whether the query itself was the right one, and a figure can match an unrelated result by chance.
 
@@ -88,6 +91,7 @@ question -> agent (plans, picks tools) -> run_sql | run_python | create_chart
 - Claude Opus 5.6 requires 30-day data retention, so it does not work for organizations with zero data retention.
 - Databases are copied when you connect, up to 1 million rows and 60 tables. Connect again to refresh.
 - **Power BI and Tableau files:** tables and formulas are read, not the report pages. A `.pbix` that only points to a dataset online has no data inside, so it cannot be read. After opening an exported Power BI project, click Refresh once. You can close the sign-in prompt.
+- **Dashboards in Power BI and Tableau:** Power BI shows box plots as a table and the radar as bars. In Tableau, the radar, ratio and table charts don't follow clicks on the others. With more than 100,000 rows in view, both get each chart's results instead of the rows, so charts no longer filter each other.
 - **Other tools** (Looker Studio, Qlik, Metabase and so on) have no file format to write, so use the Excel or CSV export there.
 - **Sharing:** web links cannot carry a file, so for email and Teams chat the app saves the file and you attach it. Channel posts contain the message only.
 - PDF export uses the Edge or Chrome on your computer.

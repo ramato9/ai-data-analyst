@@ -1,5 +1,8 @@
 import { esc, icon, num, plural, grid, toCsv, download } from './util.js';
-import { bar, clip, full, hideTip, measure, moment, short, showTip, svgPng, ticks } from './charts.js';
+import { bar, clip, full, hideTip, measure, moment, short, showTip, svgPng, ticks, useFont } from './charts.js';
+import { FONTS, LOOKS, PALETTES, dress, fixed, fontOf, isDark, swatches } from './look.js';
+import { openExport } from './export.js';
+import { font } from './report.js';
 
 /* The dashboard builder. The server picks the first set of charts and works out every number; this file draws them,
    lets one chart filter the others, and lets people add, change, move and remove charts. */
@@ -18,13 +21,16 @@ const line = (x1, y1, x2, y2, c = 'var(--grid)', more = '') => `<line x1="${x1}"
 const words = (x, y, s, more = '') => `<text x="${x}" y="${y}" ${more}>${esc(s)}</text>`;
 const mark = (i, inside, off, x, y, w, h) => `<g class="mark${off ? ' faded' : ''}" data-h="${i}">${inside}<rect class="hit" x="${x}" y="${y}" width="${Math.max(0, w)}" height="${Math.max(0, h)}"/></g>`;
 
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const fit = (band, count, more) => Math.max(19, band + more / Math.max(1, count)); // rows share the extra height
+
 /* Each chart returns its height, its drawing, and what to say and filter for every part that can be pointed at. */
 const draw = {
   bar(t, W, c, more = 0) {
     const hits = t.rows.map(([n, v, rows]) => ({ title: c.show(t.dim, n), items: [['', t.columns[1], full(v, t.unit)], ['', 'Rows', num(rows)]], pick: [t.dim, n] }));
     const values = t.rows.map((r) => r[1]), out = [];
     if (t.upright) {
-      const H = 300 + more, foot = 26, ts = ticks(Math.min(0, ...values), Math.max(0, ...values), 5), left = Math.max(...ts.map((v) => measure(short(v, t.unit)))) + 12;
+      const H = Math.max(150, 300 + more), foot = 26, ts = ticks(Math.min(0, ...values), Math.max(0, ...values), 5), left = Math.max(...ts.map((v) => measure(short(v, t.unit)))) + 12;
       const Y = (v) => 16 + (1 - (v - ts[0]) / (ts.at(-1) - ts[0] || 1)) * (H - foot - 16), band = (W - left - 4) / t.rows.length, w = Math.min(46, band * .68);
       ts.forEach((v) => out.push(line(left, Y(v), W, Y(v), v ? undefined : 'var(--axis)'), words(left - 8, Y(v), short(v, t.unit), 'dy=".35em" text-anchor="end"')));
       t.rows.forEach(([n, v], i) => {
@@ -35,10 +41,10 @@ const draw = {
       if (t.average !== undefined && t.average !== null) out.push(line(left, Y(t.average), W, Y(t.average), 'var(--ink-2)', 'stroke-dasharray="4 4"'));
       return { H, body: out.join(''), hits };
     }
-    const band = t.rows.length > 12 ? 23 : 31, thick = band - 9, H = t.rows.length * band + (t.average != null ? 24 : 6), left = Math.min(W * .36, Math.max(...t.rows.map((r) => measure(c.show(t.dim, r[0])))) + 12);
+    const band = fit(t.rows.length > 12 ? 23 : 31, t.rows.length, more), thick = Math.min(56, band - (band < 23 ? 6 : 9)), H = t.rows.length * band + (t.average != null ? 24 : 6), left = Math.min(W * .36, Math.max(...t.rows.map((r) => measure(c.show(t.dim, r[0])))) + 12);
     const lo = Math.min(0, ...values), hi = Math.max(0, ...values), room = Math.max(...values.map((v) => measure(short(v, t.unit), true))) + 10, X = (v) => left + (lo < 0 ? room : 0) + (v - lo) / (hi - lo || 1) * (W - left - room * (lo < 0 ? 2 : 1));
     t.rows.forEach(([n, v], i) => {
-      const y = i * band + 4;
+      const y = i * band + Math.max(3, (band - thick) / 2);
       out.push(mark(i, words(left - 10, y + thick / 2, clip(c.show(t.dim, n), left - 12), 'dy=".35em" text-anchor="end"') + `<path class="bh" style="--i:${i}" d="${bar(Math.min(X(0), X(v)), y, Math.max(1, Math.abs(X(v) - X(0))), thick, v < 0 ? 'left' : 'right')}" fill="var(--s1)"/>`
         + words(X(v) + (v < 0 ? -6 : 6), y + thick / 2, short(v, t.unit), `class="val" dy=".35em" text-anchor="${v < 0 ? 'end' : 'start'}"`), c.off(t.dim, n), 0, i * band, W, band));
     });
@@ -49,24 +55,24 @@ const draw = {
     return { H, body: out.join(''), hits };
   },
 
-  donut(t, W, c) {
-    const wide = W > 390, R = 74, size = 196, C = 2 * Math.PI * R, H = wide ? Math.max(280, t.rows.length * 30 + 20) : size + 24 + t.rows.length * 30;
+  donut(t, W, c, more = 0) {
+    const wide = W > 390, tall = Math.max(t.rows.length * 30 + 10, 280 + more), R = wide ? clamp(74 + (tall - 280) / 2, 40, Math.min(170, W * .22)) : clamp(74 + more / 2, 44, Math.max(44, W / 2 - 24)), size = R * 2 + 48, C = 2 * Math.PI * R, H = wide ? tall : size + 24 + t.rows.length * 30;
     const cx = wide ? size / 2 + 6 : W / 2, cy = wide ? H / 2 : size / 2 + 4, x0 = wide ? size + 34 : 4, y0 = wide ? (H - t.rows.length * 30) / 2 : size + 24, out = [], hits = [];
     let at = 0;
     t.rows.forEach(([n, v], i) => {
       const part = v / t.total, len = part * C, tint = c.tint(t.order, n), share = `${(part * 100).toFixed(part < .1 ? 1 : 0)}%`, y = y0 + i * 30, name = c.show(t.dim, n);
       const text = W - x0 - 8, gap = t.rows.length > 1 ? 3 : 0;
       hits.push({ title: name, items: [[tint, t.name, full(v, t.unit)], ['', 'Share', share]], pick: n === null ? null : [t.dim, n] });
-      out.push(`<g class="mark${c.off(t.dim, n) ? ' faded' : ''}" data-h="${i}"><g transform="rotate(-90 ${cx} ${cy})"><circle class="arc" style="--i:${i}" r="${R}" cx="${cx}" cy="${cy}" fill="none" stroke="${tint}" stroke-width="28" stroke-dasharray="${Math.max(1, len - gap)} ${C}" stroke-dashoffset="${-at}"/></g>
+      out.push(`<g class="mark${c.off(t.dim, n) ? ' faded' : ''}" data-h="${i}"><g transform="rotate(-90 ${cx} ${cy})"><circle class="arc" style="--i:${i}" r="${R}" cx="${cx}" cy="${cy}" fill="none" stroke="${tint}" stroke-width="${(R * .38).toFixed(1)}" stroke-dasharray="${Math.max(1, len - gap)} ${C}" stroke-dashoffset="${-at}"/></g>
         <rect x="${x0}" y="${y + 9}" width="11" height="11" rx="3" fill="${tint}"/>${words(x0 + 20, y + 15, clip(name, text - 120), 'dy=".35em"')}${words(W - 48, y + 15, short(v, t.unit), 'class="val" dy=".35em" text-anchor="end"')}${words(W - 2, y + 15, share, 'dy=".35em" text-anchor="end"')}<rect class="hit" x="${x0 - 4}" y="${y}" width="${W - x0 + 4}" height="30"/></g>`);
       at += len;
     });
-    out.push(words(cx, cy - 2, short(t.total, t.unit), 'class="big" text-anchor="middle"'), words(cx, cy + 18, clip(t.name, 100), 'text-anchor="middle"'));
+    out.push(words(cx, cy - 2, short(t.total, t.unit), 'class="big" text-anchor="middle"'), words(cx, cy + 18, clip(t.name, R * 1.35), 'text-anchor="middle"'));
     return { H, body: out.join(''), hits };
   },
 
   hist(t, W, c, more = 0) {
-    const H = 280 + more, foot = 40, top = Math.max(1, ...t.rows.map((r) => r[2])), ts = ticks(0, top, 4).filter(Number.isInteger), left = Math.max(...ts.map((v) => measure(short(v, '')))) + 12, band = (W - left - 4) / t.rows.length, out = [];
+    const H = Math.max(150, 280 + more), foot = 40, top = Math.max(1, ...t.rows.map((r) => r[2])), ts = ticks(0, top, 4).filter(Number.isInteger), left = Math.max(...ts.map((v) => measure(short(v, '')))) + 12, band = (W - left - 4) / t.rows.length, out = [];
     const Y = (v) => 22 + (1 - v / ts.at(-1)) * (H - foot - 22), range = c.filters.ranges[t.col], total = t.rows.reduce((a, r) => a + r[2], 0) || 1, X = (v) => Math.min(W - 4, Math.max(left, left + (v - t.start) / t.step * band));
     ts.forEach((v) => out.push(line(left, Y(v), W, Y(v), v ? undefined : 'var(--axis)'), words(left - 8, Y(v), short(v, ''), 'dy=".35em" text-anchor="end"')));
     const every = Math.ceil(54 / band), hits = t.rows.map(([a, b, n]) => ({
@@ -83,20 +89,20 @@ const draw = {
     return { H, body: out.join(''), hits, brush: t.col, note: ends && `To keep the chart readable, ${ends}.` };
   },
 
-  box(t, W, c) {
-    const band = t.rows.length > 12 ? 23 : 31, H = t.rows.length * band + 24, left = Math.min(W * .36, Math.max(...t.rows.map((r) => measure(c.show(t.dim, r[0])))) + 12), out = [];
+  box(t, W, c, more = 0) {
+    const band = fit(t.rows.length > 12 ? 23 : 31, t.rows.length, more), H = t.rows.length * band + 24, left = Math.min(W * .36, Math.max(...t.rows.map((r) => measure(c.show(t.dim, r[0])))) + 12), out = [];
     const lo = Math.min(...t.rows.map((r) => r[1])), hi = Math.max(...t.rows.map((r) => r[5])), ts = ticks(lo, hi, Math.max(3, Math.floor((W - left) / 80))), X = (v) => left + 4 + (v - ts[0]) / (ts.at(-1) - ts[0] || 1) * (W - left - 18);
     ts.forEach((v) => out.push(line(X(v), 0, X(v), H - 22), words(X(v), H - 5, short(v, t.unit, Math.max(Math.abs(lo), Math.abs(hi))), 'text-anchor="middle"')));
     const hits = t.rows.map((r) => ({ title: c.show(t.dim, r[0]), items: [['', '95% are below', tidy(r[5], t.unit)], ['', '75% are below', tidy(r[4], t.unit)], ['', 'Middle value', tidy(r[3], t.unit)], ['', '25% are below', tidy(r[2], t.unit)], ['', '5% are below', tidy(r[1], t.unit)], ['', 'Rows', num(r[6])]], pick: [t.dim, r[0]] }));
     t.rows.forEach(([n, p5, q1, mid, q3, p95], i) => {
-      const y = i * band + band / 2, h = Math.min(15, band - 9);
+      const y = i * band + band / 2, h = clamp(band - 9, 11, band > 34 ? Math.min(32, band * .5) : 15);
       out.push(mark(i, words(left - 10, y, clip(c.show(t.dim, n), left - 12), 'dy=".35em" text-anchor="end"') + `<g class="bh" style="--i:${i}">${line(X(p5), y, X(p95), y, SPREAD, 'stroke-width="2"')}<rect x="${X(q1)}" y="${y - h / 2}" width="${Math.max(2, X(q3) - X(q1))}" height="${h}" rx="4" fill="var(--surface)"/><rect x="${X(q1)}" y="${y - h / 2}" width="${Math.max(2, X(q3) - X(q1))}" height="${h}" rx="4" fill="${SPREAD}" fill-opacity=".45" stroke="${SPREAD}"/>${line(X(mid), y - h / 2 - 1, X(mid), y + h / 2 + 1, 'var(--ink)', 'stroke-width="2.5"')}</g>`, c.off(t.dim, n), 0, i * band, W, band));
     });
     return { H, body: out.join(''), hits };
   },
 
   scatter(t, W, c, more = 0) {
-    const H = 320 + more, foot = 40, tx = ticks(Math.min(...t.rows.map((r) => r[0])), Math.max(...t.rows.map((r) => r[0])), Math.max(3, Math.floor(W / 100))), ty = ticks(Math.min(...t.rows.map((r) => r[1])), Math.max(...t.rows.map((r) => r[1])), 5);
+    const H = Math.max(180, 320 + more), foot = 40, tx = ticks(Math.min(...t.rows.map((r) => r[0])), Math.max(...t.rows.map((r) => r[0])), Math.max(3, Math.floor(W / 100))), ty = ticks(Math.min(...t.rows.map((r) => r[1])), Math.max(...t.rows.map((r) => r[1])), 5);
     const left = Math.max(...ty.map((v) => measure(short(v, t.units[1])))) + 12, X = (v) => left + 6 + (v - tx[0]) / (tx.at(-1) - tx[0] || 1) * (W - left - 14), Y = (v) => 24 + (1 - (v - ty[0]) / (ty.at(-1) - ty[0] || 1)) * (H - foot - 24), out = [];
     ty.forEach((v) => out.push(line(left, Y(v), W, Y(v)), words(left - 8, Y(v), short(v, t.units[1]), 'dy=".35em" text-anchor="end"')));
     tx.forEach((v) => out.push(words(X(v), H - foot + 17, short(v, t.units[0]), 'text-anchor="middle"')));
@@ -112,8 +118,8 @@ const draw = {
     return { H, body: out.join(''), hits: [], points, legend: t.dim && [...t.order, ...(t.rows.some((r) => r[2] === null) ? [null] : [])].map((n) => [c.tint(t.order, n), c.show(t.dim, n)]), note: t.count > t.rows.length ? `Showing ${num(t.rows.length)} of ${num(t.count)} points. The link is worked out from all of them.` : '' };
   },
 
-  stacked(t, W, c) {
-    const names = [...new Set(t.rows.map((r) => r[0]))], band = names.length > 12 ? 23 : 31, H = names.length * band + 24, left = Math.min(W * .36, Math.max(...names.map((n) => measure(c.show(t.dim, n)))) + 12), X = (v) => left + v / 100 * (W - left - 14), out = [], hits = [];
+  stacked(t, W, c, more = 0) {
+    const names = [...new Set(t.rows.map((r) => r[0]))], band = fit(names.length > 12 ? 23 : 31, names.length, more), H = names.length * band + 24, left = Math.min(W * .36, Math.max(...names.map((n) => measure(c.show(t.dim, n)))) + 12), X = (v) => left + v / 100 * (W - left - 14), out = [], hits = [];
     [0, 25, 50, 75, 100].forEach((v) => out.push(line(X(v), 0, X(v), H - 22), words(X(v), H - 5, `${v}%`, 'text-anchor="middle"')));
     names.forEach((n, i) => {
       let at = 0; const y = i * band + 4, off = c.off(t.dim, n);
@@ -129,8 +135,8 @@ const draw = {
     return { H, body: out.join(''), hits, legend: [...t.order, null].filter((k) => used.has(k)).map((k) => [c.tint(t.order, k), c.show(t.dim2, k)]) };
   },
 
-  heat(t, W, c) {
-    const xs = t.xs, ys = t.ys, left = Math.min(W * .3, Math.max(...ys.map((n) => measure(c.show(t.dim, n)))) + 12), cw = (W - left) / xs.length, ch = 25, H = ys.length * ch + 26, out = [], hits = [], v = t.rows.map((r) => r[2]), lo = t.rows.length ? Math.min(...v) : 0, hi = t.rows.length ? Math.max(...v) : 1;
+  heat(t, W, c, more = 0) {
+    const xs = t.xs, ys = t.ys, left = Math.min(W * .3, Math.max(...ys.map((n) => measure(c.show(t.dim, n)))) + 12), cw = (W - left) / xs.length, ch = fit(25, ys.length, more), H = ys.length * ch + 26, out = [], hits = [], v = t.rows.map((r) => r[2]), lo = t.rows.length ? Math.min(...v) : 0, hi = t.rows.length ? Math.max(...v) : 1;
     xs.forEach((n, i) => out.push(words(left + cw * (i + .5), 14, clip(c.show(t.dim2, n), cw - 4), 'text-anchor="middle"')));
     ys.forEach((n, i) => out.push(words(left - 10, 24 + ch * (i + .5), clip(c.show(t.dim, n), left - 12), 'dy=".35em" text-anchor="end"')));
     for (const [a, b, value, rows] of t.rows) {
@@ -138,11 +144,11 @@ const draw = {
       hits.push({ title: `${c.show(t.dim, a)}, ${c.show(t.dim2, b)}`, items: [['', t.name, full(value, t.unit)], ['', 'Rows', num(rows)]], pick: [t.dim, a], also: [t.dim2, b] });
       out.push(mark(hits.length - 1, `<rect x="${x + 1}" y="${y + 1}" width="${cw - 2}" height="${ch - 2}" rx="4" fill="var(--s1)" fill-opacity="${(.08 + (value - lo) / (hi - lo || 1) * .54).toFixed(3)}"/>${measure(text) < cw - 6 ? words(x + cw / 2, y + ch / 2, text, 'class="cell" dy=".35em" text-anchor="middle"') : ''}`, false, x, y, cw, ch));
     }
-    return { H, body: out.join(''), hits, note: `Darker blue is higher: ${tidy(lo, t.unit)} to ${tidy(hi, t.unit)}. Empty squares have no rows.` };
+    return { H, body: out.join(''), hits, note: `${isDark(c.style, darkApp()) ? 'Brighter' : 'Darker'} is higher: ${tidy(lo, t.unit)} to ${tidy(hi, t.unit)}. Empty squares have no rows.` };
   },
 
   radar(t, W, c, more = 0) {
-    const H = 320 + more, cx = W / 2, cy = H / 2 + 2, R = Math.min(W / 2 - 74, 116 + more / 2), n = t.rows.length, top = ticks(0, Math.max(1e-9, ...t.rows.flatMap((r) => [r[1] ?? 0, r[2] ?? 0])), 4).at(-1), at = (i, v) => { const a = i / n * 2 * Math.PI - Math.PI / 2; return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v]; }, out = [];
+    const H = Math.max(200, 320 + more), cx = W / 2, cy = H / 2 + 2, R = Math.max(30, Math.min(W / 2 - 74, 116 + (H - 320) / 2)), n = t.rows.length, top = ticks(0, Math.max(1e-9, ...t.rows.flatMap((r) => [r[1] ?? 0, r[2] ?? 0])), 4).at(-1), at = (i, v) => { const a = i / n * 2 * Math.PI - Math.PI / 2; return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v]; }, out = [];
     const ring = (f) => t.rows.map((r, i) => at(i, f(r)).map((p) => p.toFixed(1)).join(',')).join(' ');
     [.25, .5, .75, 1].forEach((k) => out.push(`<polygon points="${ring(() => k)}" fill="none" stroke="var(--grid)"/>`));
     t.rows.forEach((r, i) => { const [x, y] = at(i, 1); out.push(line(cx, cy, x, y)); });
@@ -156,8 +162,8 @@ const draw = {
     return { H, body: out.join(''), hits, legend: t.compared && [['var(--s3)', 'Filtered'], ['var(--ink-3)', 'All']] };
   },
 
-  meters(t, W, c) {
-    const band = 48, H = Math.max(1, t.rows.length) * band, out = [], hits = [];
+  meters(t, W, c, more = 0) {
+    const band = Math.max(40, 48 + more / Math.max(1, t.rows.length)), H = Math.max(1, t.rows.length) * band, out = [], hits = [];
     t.rows.forEach(([dim, v, now, base], i) => {
       const y = i * band, share = now ?? 0, name = `${c.show(dim, v)}`, of = c.isFlag(dim) ? '' : c.label(dim);
       hits.push({ title: name, items: [['', 'Share', `${share.toFixed(1)}%`], ...(t.compared ? [['', 'Share of all', `${(base ?? 0).toFixed(1)}%`]] : [])], pick: [dim, v] });
@@ -168,8 +174,8 @@ const draw = {
     return { H, body: out.join(''), hits };
   },
 
-  table(t, W, c) {
-    const band = 29, H = t.rows.length * band + 4, top = Math.max(1e-9, ...t.rows.map((r) => Math.abs(r[1]))), wide = W > 480 && t.dim, left = Math.min(W * .34, Math.max(60, ...t.rows.map((r) => measure(r[0] ?? 'no name', true))) + 40), right = (wide ? 130 : 0) + Math.max(...t.rows.map((r) => measure(tidy(r[1], t.unit), true))) + 14, out = [];
+  table(t, W, c, more = 0) {
+    const band = fit(29, t.rows.length, more), H = t.rows.length * band + 4, top = Math.max(1e-9, ...t.rows.map((r) => Math.abs(r[1]))), wide = W > 480 && t.dim, left = Math.min(W * .34, Math.max(60, ...t.rows.map((r) => measure(r[0] ?? 'no name', true))) + 40), right = (wide ? 130 : 0) + Math.max(...t.rows.map((r) => measure(tidy(r[1], t.unit), true))) + 14, out = [];
     const hits = t.rows.map((r) => ({ title: r[0] ?? 'no name', items: [['', t.columns[1], full(r[1], t.unit)], ...(t.dim ? [['', t.columns[2], c.show(t.dim, r[2])]] : [])], pick: t.dim ? [t.dim, r[2]] : null }));
     t.rows.forEach(([n, v, d], i) => {
       const y = i * band + band / 2, w = Math.max(2, Math.abs(v) / top * (W - left - right));
@@ -179,7 +185,7 @@ const draw = {
   },
 
   trend(t, W, c, more = 0) {
-    const H = 280 + more, xs = [...new Set(t.rows.map((r) => r[0]))].sort(), keys = t.dim ? [...t.order, null].filter((k) => t.rows.some((r) => r[2] === k)) : [null], at = new Map(t.rows.map((r) => [`${r[0]}|${r[2]}`, r[1]])), known = t.rows.map((r) => r[1]).filter((v) => v !== null), out = [];
+    const H = Math.max(150, 280 + more), xs = [...new Set(t.rows.map((r) => r[0]))].sort(), keys = t.dim ? [...t.order, null].filter((k) => t.rows.some((r) => r[2] === k)) : [null], at = new Map(t.rows.map((r) => [`${r[0]}|${r[2]}`, r[1]])), known = t.rows.map((r) => r[1]).filter((v) => v !== null), out = [];
     let lo = Math.min(...known), hi = Math.max(...known);
     if (t.adds || (lo >= 0 && lo < hi * .6)) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
     const ts = ticks(lo, hi, 5), left = Math.max(...ts.map((v) => measure(short(v, t.unit, hi)))) + 12, X = (i) => (xs.length > 1 ? left + 8 + i / (xs.length - 1) * (W - left - 22) : (W + left) / 2), Y = (v) => 14 + (1 - (v - ts[0]) / (ts.at(-1) - ts[0] || 1)) * (H - 42), tint = (k) => (t.dim ? c.tint(t.order, k) : 'var(--s1)');
@@ -197,11 +203,27 @@ const draw = {
   },
 };
 
+/* One chart at a width, in its own colour if it has one, and as tall as someone made it. */
+const MAIN = (t) => ({ bar: 1, heat: 1, hist: 7, box: 7, radar: 3, meters: 3, table: 2, trend: t.dim ? 0 : 1, scatter: t.dim ? 0 : 1 })[t.kind] || 0;
+export const oneColour = (t) => Boolean(MAIN(t));
+function drawn(t, W, c, spare = 0) {
+  let geo = draw[t.kind](t, W, c, 0);
+  if (t.h || spare) geo = draw[t.kind](t, W, c, (t.h ? t.h - geo.H : 0) + spare);
+  if (t.paint && MAIN(t)) {
+    const from = `var(--s${MAIN(t)})`, swap = (x) => (x === from ? t.paint : x);
+    geo.body = geo.body.replaceAll(from, t.paint);
+    geo.hits.forEach((h) => h.items.forEach((x) => { x[0] = swap(x[0]); }));
+    geo.legend = geo.legend && geo.legend.map(([tint, n]) => [swap(tint), n]);
+  }
+  return geo;
+}
+const darkApp = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; };
+
 /* ---------- names, colours and what is switched off by a filter ---------- */
-function context(fields, filters) {
+function context(fields, filters, style = {}) {
   const dims = new Map(fields.dims.map((d) => [d.id, { ...d, names: new Map(d.values.map((v) => [v[0], v[1]])) }]));
   return {
-    filters, label: (d) => dims.get(d)?.label ?? d, isFlag: (d) => dims.get(d)?.flag,
+    filters, style, label: (d) => dims.get(d)?.label ?? d, isFlag: (d) => dims.get(d)?.flag,
     show: (d, v) => (v === null ? 'Everything else' : dims.get(d)?.names.get(v) ?? (v === 'empty' ? 'None' : String(v))),
     tint: (order, v) => (v === null ? REST : `var(--s${order.indexOf(v) % 8 + 1})`), // the place in the full list, so a filter never repaints
     off: (d, v) => Boolean(filters.dims[d] && !filters.dims[d].includes(v)),
@@ -228,7 +250,7 @@ function tileCard(t, c, { onPick, onRange, tools = '' } = {}) {
   const plot = el.querySelector('.plot');
   let geo, width = 0, from = null;
   const paint = (w, more) => {
-    geo = draw[t.kind](t, w, c, more);
+    geo = drawn(t, w, c, more);
     plot.innerHTML = `<svg viewBox="0 0 ${w} ${geo.H}" height="${geo.H}" role="img" aria-label="${esc(t.title)}. ${esc(t.caption)} Use Show as table for the values.">${geo.body}</svg>`;
     el.querySelector('.legend-box').innerHTML = legendOf(geo.legend);
     const extra = geo.note || (t.groups > t.rows.length && ['bar', 'box'].includes(t.kind) ? `The first ${t.rows.length} of ${num(t.groups)}` : '');
@@ -240,10 +262,12 @@ function tileCard(t, c, { onPick, onRange, tools = '' } = {}) {
     const w = Math.round(plot.clientWidth);
     if (!w || w === width) return;
     width = w; paint(w);
-    if (!STRETCH(t) || !onPick) return;
+    if (!STRETCH(t) || !tools || t.h) return;
     // A taller neighbour in the same row leaves room below: use it for the chart.
     requestAnimationFrame(() => { const next = [...plot.parentNode.children].filter((x) => x.offsetHeight && x.offsetTop > plot.offsetTop)[0], spare = next ? next.offsetTop - plot.offsetTop - plot.offsetHeight : 0; if (width === w && spare > 14) paint(w, Math.min(320, spare)); });
   }).observe(plot);
+  el.tall = (h) => { t.h = h; if (width) paint(width); return geo?.H; };
+  el.plotHeight = () => geo?.H ?? 0;
   const at = (e) => { const g = e.target.closest?.('[data-h]'); return g ? +g.dataset.h : null; };
   const clear = () => { hideTip(); plot.querySelectorAll('.on').forEach((m) => m.classList.remove('on')); plot.firstElementChild?.classList.remove('hovering'); const near = plot.querySelector('.near'); if (near) near.innerHTML = ''; };
   plot.addEventListener('pointerleave', () => { clear(); from = null; });
@@ -275,7 +299,7 @@ function tileCard(t, c, { onPick, onRange, tools = '' } = {}) {
     if (!b) return;
     const file = t.title.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 60) || 'chart';
     if (b.dataset.do === 'csv') download(`${file}.csv`, toCsv(t.columns, rowsOf(t, c)), 'text/csv');
-    if (b.dataset.do === 'png') { const p = picture(t, c, t.w === 12 ? 1100 : 720); download(`${file}.png`, await svgPng(`<g transform="translate(24 24)">${p.body}</g>`, p.W + 48, p.H + 48)); }
+    if (b.dataset.do === 'png') { const p = picture(t, c, t.w === 12 ? 1100 : 720); download(`${file}.png`, await svgPng(`<g transform="translate(24 24)">${p.body}</g>`, p.W + 48, p.H + 48, 'var(--surface)', fixed(c.style))); }
     if (b.dataset.do === 'table') {
       const on = b.getAttribute('aria-pressed') !== 'true', table = el.querySelector('.as-table');
       if (on && !table.innerHTML) table.innerHTML = grid(t.columns, rowsOf(t, c).slice(0, 500));
@@ -286,17 +310,17 @@ function tileCard(t, c, { onPick, onRange, tools = '' } = {}) {
 }
 
 /* ---------- pictures ---------- */
-function picture(t, c, W) {
+function picture(t, c, W, spare) {
   const title = words(0, 14, clip(t.title, W * .9), 'class="title"');
   if (t.error || isEmpty(t)) return { W, H: 60, body: title + words(0, 44, t.error || 'Nothing matches these filters.') };
-  const geo = draw[t.kind](t, W, c);
+  const geo = drawn(t, W, c, spare);
   let x = 0, y = 32, legend = '';
   for (const [tint, n] of geo.legend || []) { const w = measure(n) + 34; if (x && x + w > W) { x = 0; y += 20; } legend += `<rect x="${x}" y="${y}" width="10" height="10" rx="3" fill="${tint}"/>${words(x + 16, y + 9, n)}`; x += w; }
   const top = legend ? y + 26 : 34;
   return { W, H: top + geo.H + (t.caption ? 28 : 0), body: `${title}${legend}<g transform="translate(0 ${top})">${geo.body}</g>${t.caption ? words(0, top + geo.H + 22, clip(t.caption, W)) : ''}` };
 }
 async function wholePicture(spec, data, c, chips) {
-  const W = 1360, pad = 32, gap = 16, col = (W - pad * 2 - gap * 11) / 12, out = [words(pad, pad + 22, spec.title, 'class="huge"'), words(pad, pad + 46, [`${num(data.shown)} of ${num(data.rows)} rows`, ...chips].join('   '))];
+  const look = fixed(spec.style), W = 1360, pad = 32, gap = 16, col = (W - pad * 2 - gap * 11) / 12, out = [words(pad, pad + 22, spec.title, 'class="huge"'), words(pad, pad + 46, [`${num(data.shown)} of ${num(data.rows)} rows`, ...chips].join('   '))];
   let y = pad + 66;
   const box = (x, top, w, h) => `<rect x="${x}" y="${top}" width="${w}" height="${h}" rx="14" fill="var(--surface)" stroke="var(--grid)"/>`;
   if (data.kpis.length) {
@@ -305,14 +329,47 @@ async function wholePicture(spec, data, c, chips) {
     y += 84 + gap;
   }
   let row = [], used = 0;
-  const flush = () => { const h = Math.max(...row.map((r) => r.p.H)) + 36; row.forEach(({ x, w, p }) => out.push(box(x, y, w, h), `<g transform="translate(${x + 18} ${y + 18})">${p.body}</g>`)); y += h + gap; row = []; used = 0; };
+  const flush = () => { const top = Math.max(...row.map((r) => r.p.H)), h = top + 36; row.forEach((r) => { if (STRETCH(r.t) && !r.t.h && top - r.p.H > 14) r.p = picture(r.t, c, r.w - 36, Math.min(320, top - r.p.H)); }); row.forEach(({ x, w, p }) => out.push(box(x, y, w, h), `<g transform="translate(${x + 18} ${y + 18})">${p.body}</g>`)); y += h + gap; row = []; used = 0; };
   for (const t of data.tiles) {
     if (used + t.w > 12) flush();
     const w = col * t.w + gap * (t.w - 1);
-    row.push({ x: pad + used * (col + gap), w, p: picture(t, c, w - 36) }); used += t.w;
+    row.push({ t, x: pad + used * (col + gap), w, p: picture(t, c, w - 36) }); used += t.w;
   }
   if (row.length) flush();
-  return svgPng(out.join(''), W, y + pad - gap, '#f1f5fa');
+  return svgPng(out.join(''), W, y + pad - gap, 'var(--page)', look);
+}
+const six = (x) => (x.length === 4 ? '#' + [...x.slice(1)].map((d) => d + d).join('') : x);
+const plainColours = ({ vars }) => ({ colors: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => vars[`--s${i}`]), ...Object.fromEntries([['page', '--page'], ['surface', '--surface'], ['ink', '--ink'], ['soft', '--ink-2'], ['line', '--grid']].map(([k, v]) => [k, six(vars[v])])) });
+const asUrl = (blob) => new Promise((done) => { const f = new FileReader(); f.onload = () => done(f.result); f.readAsDataURL(blob); });
+
+/* The dashboard as one web page: same places, colours and fonts, and the values when pointing at a part. No scripts. */
+async function webPage(spec, data, c, chips) {
+  const look = fixed(spec.style), W = 1296, gap = 16, note = (h) => `<title>${esc([h.title, ...h.items.map((x) => `${x[1]}: ${x[2]}`)].join('\n'))}</title>`;
+  // As on screen: a chart with a taller neighbour in its row uses the room below it.
+  const wide = (t) => Math.round((W - gap * 11) / 12 * t.w + gap * (t.w - 1) - 40), rows = [];
+  let used = 13;
+  for (const t of data.tiles) {
+    if (used + t.w > 12) { rows.push([]); used = 0; }
+    used += t.w;
+    if (!t.error && !isEmpty(t)) { const g = drawn(t, wide(t), c); rows.at(-1).push([t, g, g.H + (g.legend?.length ? 28 : 0)]); }
+  }
+  const shapes = new Map(rows.flatMap((row) => { const top = Math.max(...row.map((r) => r[2])); return row.map(([t, g, h]) => [t, STRETCH(t) && !t.h && top - h > 14 ? drawn(t, wide(t), c, Math.min(320, top - h)) : g]); }));
+  const cards = data.tiles.map((t) => {
+    if (t.error || isEmpty(t)) return `<figure style="grid-column:span ${t.w}"><figcaption>${esc(t.title)}</figcaption><p>${esc(t.error || 'Nothing matches these filters.')}</p></figure>`;
+    const w = wide(t), geo = shapes.get(t);
+    const body = geo.body.replace(/data-h="(\d+)">/g, (_, i) => `>${note(geo.hits[i])}`) + (geo.points ?? []).map((p) => `<circle class="hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6">${note(p)}</circle>`).join('');
+    return `<figure style="grid-column:span ${t.w}"><figcaption>${esc(t.title)}</figcaption>${legendOf(geo.legend)}<svg viewBox="0 0 ${w} ${geo.H}" role="img" aria-label="${esc(t.title)}. ${esc(t.caption)}">${body}</svg>${t.caption ? `<p>${esc(t.caption)}</p>` : ''}${geo.note ? `<small>${esc(geo.note)}</small>` : ''}</figure>`;
+  }).join('');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';font-src data:"><title>${esc(spec.title)}</title><style>${look.ownFont ? await font() : ''}
+:root{color-scheme:${look.scheme};${Object.entries(look.vars).map(([k, v]) => `${k}:${v}`).join(';')}}*{box-sizing:border-box}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 ${look.font}}main{max-width:1360px;margin:0 auto;padding:32px}h1,figcaption,.k b{font-family:${look.head}}h1{margin:0;font-size:30px;line-height:1.2}header p{margin:6px 0 20px;color:var(--ink-2)}
+.ks{display:grid;grid-template-columns:repeat(${Math.max(1, data.kpis.length)},1fr);gap:16px;margin-bottom:16px}.k,figure{margin:0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--surface);break-inside:avoid}.k span{display:block;color:var(--ink-2);font-size:14px}.k b{font-size:26px}
+.b{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}figure{min-width:0}figcaption{margin-bottom:12px;font-size:16px;font-weight:600}figure p{margin:12px 0 0;color:var(--ink-2);font-size:14px}small{color:var(--ink-3)}
+svg{display:block;width:100%;height:auto}svg text{font:12px ${look.font};fill:var(--ink-2);pointer-events:none}svg .val,svg .cell,svg .big{fill:var(--ink)}svg .val,svg .big{font-weight:600}svg .big{font-size:22px;font-family:${look.head}}.hit{fill:none;pointer-events:all}.spot>line,.spot>circle{opacity:0}.spot:hover>line,.spot:hover>circle{opacity:1}.mark:hover{opacity:.8}.faded{opacity:.28}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:10px;font-size:13px;color:var(--ink-2)}.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}
+@media screen and (max-width:900px){.b figure{grid-column:1/-1!important}.ks{grid-template-columns:repeat(2,1fr)}main{padding:16px}}@page{size:A4 landscape;margin:0}@media print{main{max-width:none;padding:28px;zoom:.78}}</style></head>
+<body><main><header><h1>${esc(spec.title)}</h1><p>${esc([`${num(data.shown)} of ${num(data.rows)} rows`, ...chips].join('   '))}</p></header>${data.kpis.length ? `<div class="ks">${data.kpis.map((k) => `<div class="k"><span>${esc(k.label)}</span><b>${esc(tidy(k.value, k.unit))}</b></div>`).join('')}</div>` : ''}<div class="b">${cards}</div></main></body></html>`;
 }
 
 /* ---------- the page ---------- */
@@ -334,12 +391,15 @@ function kpiCard(k) {
 
 export async function openStudio(app, lane, ws, here) {
   const path = `/workspaces/${ws.id}/studio`, st = (ws.studio ??= { filters: { dims: {}, ranges: {}, period: '' } });
-  let asked = 0, data, c;
+  let asked = 0, data, c, arranging = false, saving = Promise.resolve();
+  const known = new Map(), old = new Set(), past = []; // the last drawing of every chart, those that missed a filter while hidden, and earlier versions
+  const page = lane.parentElement, tip = document.getElementById('tip');
   const load = await app.api(path);
   if (!here()) return;
   const { fields, auto, ...spec } = load;
   let isAuto = auto;
-  const sizes = { 4: 'Small', 6: 'Half', 8: 'Large', 12: 'Full width' };
+  spec.style ??= {};
+  const sizes = { 3: 'A quarter', 4: 'A third', 5: '5 of 12 columns', 6: 'Half', 7: '7 of 12 columns', 8: 'Two thirds', 9: 'Three quarters', 10: '10 of 12 columns', 11: '11 of 12 columns', 12: 'Full width' };
 
   const chips = () => [
     ...Object.entries(st.filters.dims).map(([d, v]) => ({ key: `d:${d}`, text: `${c.label(d)}: ${v.length > 2 ? `${v.length} chosen` : v.map((x) => c.show(d, x)).join(', ')}` })),
@@ -362,8 +422,8 @@ export async function openStudio(app, lane, ws, here) {
     refresh();
   };
 
-  lane.innerHTML = `<div class="ov-bar"><div class="grow"><h2></h2><p class="st-sub" role="status"></p></div><div class="st-acts"><button class="btn primary" data-st="add">${icon('plus')}Add chart</button><button class="btn" data-st="setup">${icon('wand')}Rebuild</button><button class="btn" data-st="kpis">${icon('gauge')}Key numbers</button><button class="btn" data-st="png">${icon('image')}Save as image</button></div></div>
-    <div class="st-filters"></div><div class="kpis st-kpis"></div><div class="st-board"></div>`;
+  lane.innerHTML = `<div class="ov-bar"><div class="grow"><h2></h2><p class="st-sub" role="status"></p></div><div class="st-acts"><button class="btn primary" data-st="add">${icon('plus')}Add chart</button><button class="btn" data-st="arrange" aria-pressed="false">${icon('move')}Arrange</button><button class="btn" data-st="style">${icon('palette')}Colors and fonts</button><button class="btn" data-st="kpis">${icon('gauge')}Key numbers</button><button class="btn" data-st="setup">${icon('wand')}Rebuild</button><button class="btn" data-st="export">${icon('share')}Export or share</button></div></div>
+    <div class="st-arrange" hidden></div><div class="st-filters"></div><div class="kpis st-kpis"></div><div class="st-board"></div>`;
   const $ = (s, root = lane) => root.querySelector(s);
 
   function drawFilters() {
@@ -376,17 +436,92 @@ export async function openStudio(app, lane, ws, here) {
     if (keep) [...bar_.querySelectorAll('input')].find((x) => x.dataset.dim === keep[0] && x.value === keep[1])?.focus({ preventScroll: true });
   }
   const tools = (t) => `<button class="icon-btn" data-edit="${esc(t.id)}" title="Change this chart" aria-label="Change ${esc(t.title)}">${icon('edit')}</button>`;
+  const step = (go, glyph, text, off) => `<button class="icon-btn" data-go="${go}" title="${text}" aria-label="${text}" ${off ? 'disabled' : ''}>${icon(glyph)}</button>`;
+  const seen = () => spec.tiles.filter((t) => !t.hide);
+  const nameOf = (t) => t.title || known.get(t.id)?.title || KINDS[t.kind][0];
+  function drawArrange() {
+    const box = $('.st-arrange'), open = Boolean($('.drop[open]', box)), at = document.activeElement?.dataset?.showTile, top = $('.drop-list', box)?.scrollTop, hidden = spec.tiles.length - seen().length;
+    lane.classList.toggle('arranging', arranging);
+    $('[data-st=arrange]').setAttribute('aria-pressed', arranging);
+    box.hidden = !arranging;
+    box.innerHTML = `<p><b>Arrange.</b> Drag a chart to move it. Drag its corner to change the size.<span class="only-narrow"> This window is narrow, so charts are wider here than on a big screen.</span></p><details class="drop" ${open ? 'open' : ''}><summary>${icon('eye')}<span>Show or hide</span>${hidden ? `<b>${hidden} hidden</b>` : ''}</summary><div class="drop-list">${spec.tiles.map((t) => `<label><input type="checkbox" data-show-tile="${esc(t.id)}" ${t.hide ? '' : 'checked'}><span>${esc(nameOf(t))}</span></label>`).join('')}</div></details>
+      <button class="btn" data-st="fill" title="Widen charts so every row is full">Fill the gaps</button><button class="btn" data-st="undo" ${past.length ? '' : 'disabled'}>${icon('undo')}Undo</button><button class="btn primary" data-st="arrange">${icon('check')}Done</button>`;
+    if (open) { $('.drop-list', box).scrollTop = top; $(`[data-show-tile="${at}"]`, box)?.focus({ preventScroll: true }); }
+  }
+  /* Changes that need no new numbers are drawn at once and saved behind the scenes. */
+  function wear() { dress(page, spec.style); dress(tip, spec.style, true); useFont(fontOf(spec.style)); }
+  function remember() { past.push(JSON.stringify(spec)); if (past.length > 40) past.shift(); }
+  const store = () => { const body = JSON.stringify(spec); isAuto = false; saving = saving.catch(() => {}).then(() => app.api(path, { method: 'PUT', json: JSON.parse(body) })); return saving; };
+  async function layout(change, quiet) {
+    if (!quiet) remember();
+    Object.assign(spec, change);
+    if (seen().some((t) => old.has(t.id) || !known.has(t.id))) { await store(); return refresh(); }
+    redraw();
+    await store();
+  }
+  function redraw() { const y = page.scrollTop, on = document.activeElement?.closest?.('.tile')?.dataset.id, go = document.activeElement?.dataset?.go; drawAll(false); page.scrollTo({ top: y, behavior: 'instant' }); if (on && go) $(`.tile[data-id="${on}"] [data-go="${go}"]`)?.focus({ preventScroll: true }); }
+  const alter = (id, more, quiet) => layout({ tiles: spec.tiles.map((t) => (t.id === id ? { ...t, ...more } : t)) }, quiet);
+  function go(id, what, el) {
+    const t = spec.tiles.find((x) => x.id === id), shown = seen(), at = shown.indexOf(t), h = Math.round(el.plotHeight());
+    if (what === 'left' || what === 'right') { const other = shown[at + (what === 'right' ? 1 : -1)]; return shift(id, spec.tiles.indexOf(other)); }
+    if (what === 'narrower') return alter(id, { w: Math.max(3, t.w - 1) });
+    if (what === 'wider') return alter(id, { w: Math.min(12, t.w + 1) });
+    if (what === 'shorter') return alter(id, { h: Math.max(140, h - 40) });
+    if (what === 'taller') return alter(id, { h: Math.min(1000, h + 40) });
+    if (what === 'hide') return alter(id, { hide: true }).then(() => app.toast('Hidden. Bring it back under Show or hide.'));
+  }
+  function fill() {
+    const next = new Map(); let row = [], used = 0;
+    const close = () => { if (row.length && used < 12) { let spare = 12 - used; for (let i = 0; spare; i = (i + 1) % row.length, spare--) next.set(row[i].id, (next.get(row[i].id) ?? row[i].w) + 1); } row = []; used = 0; };
+    for (const t of seen()) { if (used + t.w > 12) close(); row.push(t); used += t.w; }
+    close();
+    return next.size ? layout({ tiles: spec.tiles.map((t) => (next.has(t.id) ? { ...t, w: next.get(t.id) } : t)) }) : app.toast('Every row is already full');
+  }
+  async function undo() {
+    const was = past.pop();
+    if (!was) return;
+    const { tiles, kpis, title, style } = JSON.parse(was), same = JSON.stringify([tiles.map(({ w, h, hide, paint, ...t }) => t), kpis].map((x) => (x === kpis ? x : [...x].sort((a, b) => (a.id < b.id ? -1 : 1))))) === JSON.stringify([spec.tiles.map(({ w, h, hide, paint, ...t }) => t), spec.kpis].map((x) => (x === spec.kpis ? x : [...x].sort((a, b) => (a.id < b.id ? -1 : 1)))));
+    if (same) return layout({ tiles, kpis, title, style }, true);
+    known.clear(); Object.assign(spec, { tiles, kpis, title, style });
+    await store(); await refresh();
+  }
+  function resizable(el, t) {
+    const grip = Object.assign(document.createElement('div'), { className: 'grip', title: 'Drag to change the size' });
+    el.append(grip);
+    grip.onpointerdown = (e) => {
+      if (e.button) return;
+      e.preventDefault(); e.stopPropagation(); el.draggable = false; grip.setPointerCapture(e.pointerId); // or the card itself would be dragged
+      const col = ($('.st-board').clientWidth + 16) / 12, free = innerWidth > 1150, x = e.clientX, y = e.clientY, w0 = t.w, h0 = el.plotHeight(), next = {};
+      const badge = Object.assign(document.createElement('span'), { className: 'size' }); el.append(badge); el.classList.add('sizing');
+      grip.onpointermove = (m) => {
+        const w = free ? clamp(Math.round(w0 + (m.clientX - x) / col), 3, 12) : w0, h = clamp(Math.round((h0 + m.clientY - y) / 20) * 20, 140, 1000);
+        if (w !== w0 || next.w) { next.w = w; el.className = el.className.replace(/\bw\d+\b/, `w${w}`); }
+        if (Math.abs(m.clientY - y) > 8 || next.h) { next.h = h; el.tall(h); }
+        badge.textContent = `${w} of 12 wide, ${Math.round(el.plotHeight())} high`;
+      };
+      grip.onpointerup = grip.onpointercancel = app.guard(async () => { grip.onpointermove = grip.onpointerup = grip.onpointercancel = null; badge.remove(); el.classList.remove('sizing'); el.draggable = true; if (Object.keys(next).length) await alter(t.id, next); });
+    };
+  }
+  const arrangeTools = (t, i, all) => `${step('left', 'left', 'Move earlier', !i)}${step('right', 'right', 'Move later', i === all.length - 1)}${step('narrower', 'narrower', 'Narrower', t.w <= 3)}${step('wider', 'wider', 'Wider', t.w >= 12)}${step('shorter', 'shorter', 'Shorter')}${step('taller', 'taller', 'Taller')}${step('hide', 'hide', 'Hide this chart')}`;
+
   function drawAll(first) {
-    c = context(fields, st.filters);
+    c = context(fields, st.filters, spec.style);
+    wear(); drawArrange();
     $('h2').textContent = spec.title;
     const span = data.from ? `${moment(data.from, 'day')} to ${moment(data.to, 'day')}. ` : '';
     $('.st-sub').textContent = `${span}${chips().length ? `${num(data.shown)} of ${plural(data.rows, 'row')} match the filters.` : `${plural(data.shown, 'row')}.`}${fields.partial ? ' Only part of the file was copied, so totals are incomplete.' : ''}`;
     drawFilters();
     $('.st-kpis').hidden = !data.kpis.length;
     $('.st-kpis').innerHTML = data.kpis.map(kpiCard).join('');
-    const cards = data.tiles.map((t) => { const el = tileCard(t, c, { onPick: pick, onRange: range, tools: tools(t) }); movable(el, t.id); if (!first) el.classList.remove('draw'); return el; });
+    const cards = seen().filter((t) => known.has(t.id)).map((mine, i, all) => {
+      const { h, paint, ...rest } = known.get(mine.id), t = { ...rest, w: mine.w, ...(mine.h && { h: mine.h }), ...(mine.paint && { paint: mine.paint }) };
+      const el = tileCard(t, c, arranging ? { tools: tools(t) } : { onPick: pick, onRange: range, tools: tools(t) });
+      if (arranging) { $('.chart-head', el).insertAdjacentHTML('afterend', `<div class="tile-bar" role="group" aria-label="Arrange ${esc(t.title)}">${arrangeTools(t, i, all)}</div>`); if (el.plotHeight && $('.plot', el)) resizable(el, t); }
+      movable(el, t.id); if (!first) el.classList.remove('draw');
+      return el;
+    });
     $('.st-board').replaceChildren(...cards);
-    if (!cards.length) $('.st-board').innerHTML = `<p class="tile-none">No charts yet. Add one, or rebuild the dashboard.</p>`;
+    if (!cards.length) $('.st-board').innerHTML = `<p class="tile-none">${spec.tiles.length ? 'Every chart is hidden. Choose Arrange, then Show or hide.' : 'No charts yet. Add one, or rebuild the dashboard.'}</p>`;
     if (first) [...lane.querySelectorAll('.kpi,.tile')].forEach((x, i) => x.style.setProperty('--n', Math.min(i, 9)));
     lane.classList.toggle('enter', Boolean(first));
     lane.removeAttribute('aria-busy');
@@ -396,24 +531,98 @@ export async function openStudio(app, lane, ws, here) {
     hideTip();
     lane.setAttribute('aria-busy', 'true');
     try {
-      const got = await app.api(`${path}/data`, { method: 'POST', json: { tiles: spec.tiles, kpis: spec.kpis, filters: st.filters } });
-      if (here() && mine === asked) { data = got; st.filters.period = got.period; const y = lane.parentElement.scrollTop; drawAll(first === true); lane.parentElement.scrollTop = y; }
+      const got = await app.api(`${path}/data`, { method: 'POST', json: { tiles: first === true ? spec.tiles : spec.tiles.filter((t) => !t.hide || !known.has(t.id)), kpis: spec.kpis, filters: st.filters } });
+      if (here() && mine === asked) { data = got; spec.tiles.forEach((t) => old.add(t.id)); got.tiles.forEach((t) => { known.set(t.id, t); old.delete(t.id); }); st.filters.period = got.period; const y = lane.parentElement.scrollTop; drawAll(first === true); lane.parentElement.scrollTop = y; }
     } finally { if (mine === asked) lane.removeAttribute('aria-busy'); }
   });
   async function keep(change) {
+    await saving.catch(() => {});
+    const was = JSON.stringify(spec);
     Object.assign(spec, await app.api(path, { method: 'PUT', json: { ...spec, ...change } }));
-    isAuto = false;
+    past.push(was); isAuto = false;
     await refresh();
   }
-  const shift = (id, to) => { const list = [...spec.tiles], at = list.findIndex((t) => t.id === id), [t] = list.splice(at, 1); list.splice(to, 0, t); return keep({ tiles: list }); };
+  const shift = (id, to) => { const list = [...spec.tiles], at = list.findIndex((t) => t.id === id), [t] = list.splice(at, 1); list.splice(to, 0, t); return layout({ tiles: list }); };
   function movable(el, id) {
-    const head = $('.chart-head', el);
-    head.draggable = true; head.title = 'Drag to move';
-    head.ondragstart = (e) => { e.dataTransfer.setData('text/tile', id); e.dataTransfer.effectAllowed = 'move'; setTimeout(() => el.classList.add('moving')); };
-    head.ondragend = () => { el.classList.remove('moving'); lane.querySelectorAll('.over').forEach((x) => x.classList.remove('over')); };
-    el.ondragover = (e) => { if (e.dataTransfer.types.includes('text/tile')) { e.preventDefault(); el.classList.add('over'); } };
-    el.ondragleave = () => el.classList.remove('over');
-    el.ondrop = app.guard(async (e) => { const from = e.dataTransfer.getData('text/tile'); if (!from) return; e.preventDefault(); if (from !== id) await shift(from, spec.tiles.findIndex((t) => t.id === id)); });
+    const head = arranging ? el : $('.chart-head', el), board = $('.st-board');
+    let last = null;
+    head.draggable = true; if (!arranging) head.title = 'Drag to move';
+    head.ondragstart = (e) => { e.dataTransfer.setData('text/tile', id); e.dataTransfer.effectAllowed = 'move'; dragging = el; inside = false; document.addEventListener('dragover', watch); setTimeout(() => el.classList.add('moving')); };
+    // The other charts make room while one is dragged. Letting go outside the dashboard puts it back.
+    head.ondragend = app.guard(async () => { el.classList.remove('moving'); dragging = null; document.removeEventListener('dragover', watch); if (inside) await settle(); else redraw(); });
+    el.ondragover = (e) => {
+      if (!dragging) return;
+      e.preventDefault();
+      if (dragging === el || last === dragging) return;
+      last = dragging;
+      const cards = [...board.children];
+      if (cards.indexOf(dragging) < cards.indexOf(el)) el.after(dragging); else el.before(dragging);
+    };
+    el.ondragleave = (e) => { if (!el.contains(e.relatedTarget)) last = null; };
+  }
+
+  // Making room can move everything under the pointer, so what counts is where it was last, not what it was let go on.
+  let dragging = null, inside = false;
+  const watch = (e) => { inside = Boolean(e.target.closest?.('.st-board')); };
+  const settle = async () => {
+    const order = [...$('.st-board').children].map((x) => x.dataset.id), byId = new Map(spec.tiles.map((t) => [t.id, t]));
+    if (order.join() === seen().map((t) => t.id).join()) return;
+    await layout({ tiles: spec.tiles.map((t) => (t.hide ? t : byId.get(order.shift()))) });
+  };
+  $('.st-board').ondragover = (e) => { if (dragging) e.preventDefault(); };
+  $('.st-board').ondrop = (e) => e.preventDefault();
+
+  /* ---------- colours and fonts, shown on the page while they are chosen ---------- */
+  function styler() {
+    const open = $('.st-style');
+    if (open) { open.remove(); $('[data-st=style]').focus(); return; }
+    remember();
+    const box = Object.assign(document.createElement('section'), { className: 'st-style' });
+    box.setAttribute('aria-label', 'Colors and fonts');
+    lane.append(box);
+    let timer;
+    const s = () => spec.style, set = (more) => { spec.style = { ...s(), ...more }; paint(); redraw(); clearTimeout(timer); timer = setTimeout(app.guard(store), 500); };
+    const radio = (name, id, on, label, inside) => `<label class="look"><input type="radio" name="${name}" value="${id}" ${on ? 'checked' : ''}>${inside}<span>${label}</span></label>`;
+    const strip = (list) => `<i class="strip">${list.map((x) => `<b style="background:${x}"></b>`).join('')}</i>`;
+    function paint() {
+      const dark = isDark(s(), darkApp()), at = document.activeElement, keepAt = box.contains(at) ? (at.name ? `[name="${at.name}"][value="${at.value}"]` : at.dataset.slot ? `[data-slot="${at.dataset.slot}"]` : at.dataset.font ? `[data-font="${at.dataset.font}"]` : '') : '', top = box.scrollTop;
+      const fonts = (key, none) => `<select data-font="${key}">${none ? `<option value="">${none}</option>` : ''}${Object.entries(FONTS).map(([id, f]) => `<option value="${id}" ${(s()[key] || (none ? '' : 'app')) === id ? 'selected' : ''}>${f[0]}</option>`).join('')}</select>`;
+      box.innerHTML = `<div class="st-style-head"><h3>Colors and fonts</h3><button class="icon-btn" data-close aria-label="Close" title="Close">${icon('x')}</button></div>
+        <fieldset><legend>Colors</legend>${Object.keys(PALETTES).map((id) => radio('palette', id, (s().palette ?? 'standard') === id, PALETTES[id][0], strip(swatches({ palette: id }, dark)))).join('')}${radio('palette', 'custom', s().palette === 'custom', 'My own', strip(s().palette === 'custom' ? s().colors : swatches(s(), dark)))}</fieldset>
+        ${s().palette === 'custom' ? `<div class="slots" role="group" aria-label="My own colors">${s().colors.map((x, i) => `<input type="color" data-slot="${i}" value="${x}" aria-label="Color ${i + 1}" title="Color ${i + 1}">`).join('')}</div><p class="hint">The first color is used the most. To color one chart only, use its pencil button.</p>` : ''}
+        <label>Text font${fonts('font')}</label><label>Title and number font${fonts('head', 'Same as the text')}</label>
+        <fieldset><legend>Background</legend>${Object.entries(LOOKS).map(([id, [name, v]]) => radio('look', id, (s().look ?? 'app') === id, name, `<i class="card-look" style="background:${v ? v['--page'] : 'var(--hover)'}"><b style="background:${v ? v['--surface'] : 'var(--surface)'}"></b></i>`)).join('')}</fieldset>
+        <button class="btn" data-plain>Back to standard</button>`;
+      box.scrollTop = top;
+      if (keepAt) $(keepAt, box)?.focus({ preventScroll: true });
+    }
+    box.onchange = (e) => {
+      const el = e.target;
+      if (el.name === 'palette') set(el.value === 'custom' ? { palette: 'custom', colors: s().colors ?? [...swatches(s(), isDark(s(), darkApp()))] } : { palette: el.value });
+      else if (el.name === 'look') set({ look: el.value });
+      else if (el.dataset.font) set({ [el.dataset.font]: el.value });
+      else if (el.dataset.slot) set({ colors: s().colors.map((x, i) => (i === +el.dataset.slot ? el.value : x)) });
+    };
+    box.onclick = (e) => { if (e.target.closest('[data-close]')) styler(); else if (e.target.closest('[data-plain]')) { spec.style = {}; set({}); } };
+    box.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); styler(); } };
+    paint();
+    $('input:checked', box).focus({ preventScroll: true });
+  }
+
+  /* ---------- files and sharing ---------- */
+  const chipText = () => chips().map((x) => x.text);
+  const inView = () => ({ ...data, tiles: seen().map((t) => { const { h, paint, ...rest } = known.get(t.id); return { ...rest, w: t.w, ...(t.h && { h: t.h }), ...(t.paint && { paint: t.paint }) }; }) });
+  const summary = () => [...data.kpis.map((k) => `${k.label}: ${tidy(k.value, k.unit)}`), '', ...inView().tiles.filter((t) => t.caption && !t.error).slice(0, 6).map((t) => `${t.title}. ${t.caption}`), ...(chips().length ? ['', `Only: ${chipText().join('; ')}`] : [])].join('\n').trim();
+  async function makeFile(format, title) {
+    const now = inView(), named = { ...spec, title };
+    if (format === 'png') return wholePicture(named, now, c, chipText());
+    const html = ['html', 'pdf'].includes(format) ? await webPage(named, now, c, chipText()) : '';
+    if (format === 'html') return new Blob([html], { type: 'text/html' });
+    const images = {};
+    if (format === 'docx') for (const t of now.tiles) if (!t.error && !isEmpty(t)) { const p = picture(t, c, t.w >= 8 ? 1000 : 760); images[t.id] = await asUrl(await svgPng(`<g transform="translate(16 16)">${p.body}</g>`, p.W + 32, p.H + 32, 'var(--surface)', fixed(spec.style))); }
+    await saving.catch(() => {});
+    const r = await app.api(`${path}/export`, { method: 'POST', raw: true, json: { format, ...named, filters: st.filters, images, html, colours: plainColours(fixed(spec.style)) } });
+    return r.blob();
   }
 
   /* ---------- choosing a calculation ---------- */
@@ -450,9 +659,10 @@ export async function openStudio(app, lane, ws, here) {
     }
     app.openDialog(`${app.dlgHead(old ? 'Change chart' : 'Add a chart')}<form class="st-edit"><div><div class="st-kinds" role="group" aria-label="Kind of chart">${usable.map((k) => `<button type="button" data-kind="${k}" title="${KINDS[k][1]}">${glyph(k)}${KINDS[k][0]}</button>`).join('')}</div>
       <div class="st-fields"></div><label>Title<input class="field" data-title maxlength="120" placeholder="Made for you if left empty" value="${esc(old?.title ?? '')}"></label>
-      <label>Width<select data-w>${options(Object.entries(sizes), String(t.w))}</select></label></div><div class="st-preview" aria-live="polite"></div>
+      <label>Width<select data-w>${options(Object.entries(sizes), String(t.w))}</select></label><div class="own" hidden><label class="tick"><input type="checkbox" data-own ${t.paint ? 'checked' : ''}><span>Its own color</span></label><input type="color" data-paint value="${t.paint ?? swatches(spec.style, isDark(spec.style, darkApp()))[0]}" aria-label="Color of this chart"></div></div><div class="st-preview" aria-live="polite"></div>
       <div class="dlg-foot">${old ? `<button type="button" class="btn" data-go="remove">${icon('trash')}Remove</button><button type="button" class="btn" data-go="earlier" ${at ? '' : 'disabled'}>Move earlier</button><button type="button" class="btn" data-go="later" ${at < spec.tiles.length - 1 ? '' : 'disabled'}>Move later</button>` : ''}<span class="grow"></span><button type="button" class="btn" data-act="close">Cancel</button><button class="btn primary">${old ? 'Save' : 'Add to dashboard'}</button></div></form>`, true);
     const dlg = app.dialog, box = $('.st-preview', dlg), save = $('.btn.primary', dlg);
+    dress(box, spec.style);
     const show = () => { clearTimeout(timer); timer = setTimeout(preview, 150); };
     async function preview() {
       const mine = ++turn;
@@ -461,7 +671,9 @@ export async function openStudio(app, lane, ws, here) {
       try { got = (await app.api(`${path}/data`, { method: 'POST', json: { tiles: [t], kpis: [], filters: st.filters } })).tiles[0]; } catch (e) { got = { ...t, title: 'Chart', error: e.message }; }
       if (mine !== turn || !dlg.contains(box)) return;
       save.disabled = Boolean(got.error);
-      box.replaceChildren(tileCard({ ...got, w: 12 }, c));
+      $('.own', dlg).hidden = !oneColour(t);
+      const { h, ...rest } = got;
+      box.replaceChildren(tileCard({ ...rest, w: 12, paint: t.paint }, c));
     }
     const redraw = () => { $('.st-fields', dlg).innerHTML = form(); dlg.querySelectorAll('[data-kind]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.kind === t.kind)); if (t.kind === 'donut') t.measure = readMeasure(dlg); show(); };
     dlg.querySelectorAll('[data-kind]').forEach((b) => { b.onclick = () => { t = { ...t, kind: b.dataset.kind }; redraw(); }; });
@@ -470,13 +682,13 @@ export async function openStudio(app, lane, ws, here) {
       if (el.dataset.m) { t.measure = readMeasure(dlg); $('.st-measure', dlg).outerHTML = measureFields(t.measure, t.kind === 'donut'); t.measure = readMeasure(dlg); $(`[data-m="${el.dataset.m}"]`, dlg)?.focus(); }
       else if (k) { if (el.value) t[k] = el.value; else delete t[k]; $('.st-fields', dlg).innerHTML = form(); $(`[data-k="${k}"]`, dlg)?.focus(); }
       else if ('col' in el.dataset) t.cols = [...dlg.querySelectorAll('[data-col]:checked')].map((x) => x.value);
-      else if ('w' in el.dataset) { t.w = +el.value; return; } else return;
+      else if ('w' in el.dataset) { t.w = +el.value; return; } else if ('own' in el.dataset || 'paint' in el.dataset) { if ('paint' in el.dataset) $('[data-own]', dlg).checked = true; if ($('[data-own]', dlg).checked) t.paint = $('[data-paint]', dlg).value; else delete t.paint; } else return;
       show();
     };
     $('[data-title]', dlg).oninput = (e) => { t.title = e.target.value; $('.st-preview h3', dlg)?.replaceChildren(e.target.value || base || 'Title made for you'); };
     $('form', dlg).onsubmit = app.guard(async (e) => {
       e.preventDefault();
-      const clean = Object.fromEntries(['id', 'kind', 'w', 'title', ...parts[t.kind]].filter((k) => t[k]).map((k) => [k, t[k]]));
+      const clean = Object.fromEntries(['id', 'kind', 'w', 'h', 'hide', 'title', ...(oneColour(t) ? ['paint'] : []), ...parts[t.kind]].filter((k) => t[k]).map((k) => [k, t[k]]));
       await keep({ tiles: old ? spec.tiles.map((x) => (x.id === id ? clean : x)) : [...spec.tiles, clean] });
       dlg.close();
       if (!old) $('.tile:last-child')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -492,9 +704,9 @@ export async function openStudio(app, lane, ws, here) {
     app.openDialog(`${app.dlgHead('Key numbers')}<p>The numbers across the top of the dashboard, up to eight.</p><form><label>Dashboard title<input class="field" data-title maxlength="120" value="${esc(spec.title)}"></label><ul class="st-list"></ul><div class="st-add">${measureFields('rows')}<button type="button" class="btn small" data-more>${icon('plus')}Add</button></div><p class="hint" role="status"></p>
       <div class="dlg-foot"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn primary">Save</button></div></form>`);
     const dlg = app.dialog, status = $('.hint', dlg);
-    const paint = () => { $('.st-list', dlg).innerHTML = list.map((k, i) => `<li><span class="grow">${esc(names[k] ?? k)}</span><button type="button" class="icon-btn" data-cut="${i}" aria-label="Remove ${esc(names[k] ?? k)}" title="Remove">${icon('x')}</button></li>`).join(''); };
+    const paint = () => { $('.st-list', dlg).innerHTML = list.map((k, i) => `<li><span class="grow">${esc(names[k] ?? k)}</span><button type="button" class="icon-btn up" data-up="${i}" ${i ? '' : 'disabled'} aria-label="Move ${esc(names[k] ?? k)} earlier" title="Move earlier">${icon('left')}</button><button type="button" class="icon-btn" data-cut="${i}" aria-label="Remove ${esc(names[k] ?? k)}" title="Remove">${icon('x')}</button></li>`).join(''); };
     $('form', dlg).onchange = (e) => { if (e.target.dataset.m) { const k = e.target.dataset.m; $('.st-measure', dlg).outerHTML = measureFields(readMeasure(dlg)); $(`[data-m="${k}"]`, dlg)?.focus(); } };
-    $('.st-list', dlg).onclick = (e) => { const b = e.target.closest('[data-cut]'); if (b) { list.splice(+b.dataset.cut, 1); paint(); } };
+    $('.st-list', dlg).onclick = (e) => { const b = e.target.closest('[data-cut]'); const up = e.target.closest('[data-up]'); if (b) { list.splice(+b.dataset.cut, 1); paint(); } if (up) { const i = +up.dataset.up; [list[i - 1], list[i]] = [list[i], list[i - 1]]; paint(); } };
     $('[data-more]', dlg).onclick = app.guard(async () => {
       const key = readMeasure(dlg);
       if (list.includes(key)) { status.textContent = 'That number is already there.'; return; }
@@ -529,14 +741,19 @@ export async function openStudio(app, lane, ws, here) {
     const d = b.dataset;
     if (d.period) { st.filters.period = d.period; await refresh(); }
     else if (d.edit) editTile(d.edit);
+    else if (d.go) await go(b.closest('.tile').dataset.id, d.go, b.closest('.tile'));
+    else if (d.st === 'arrange') { arranging = !arranging; redraw(); if (!arranging) $('[data-st=arrange]').focus({ preventScroll: true }); }
+    else if (d.st === 'fill') await fill();
+    else if (d.st === 'undo') await undo();
+    else if (d.st === 'style') styler();
+    else if (d.st === 'export') openExport(app, { ws, studio: { title: spec.title, make: makeFile, text: summary } });
     else if (d.dropFilter) { delete st.filters[d.dropFilter[0] === 'd' ? 'dims' : 'ranges'][d.dropFilter.slice(2)]; await refresh(); }
     else if (d.st === 'clear') { st.filters.dims = {}; st.filters.ranges = {}; await refresh(); }
     else if (d.st === 'add') editTile();
     else if (d.st === 'kpis') editKpis();
     else if (d.st === 'setup') setup();
-    else if (d.st === 'png') { b.disabled = true; try { download(`${spec.title.replace(/[^\p{L}\p{N}]+/gu, '-')}.png`, await wholePicture(spec, data, c, chips().map((x) => x.text))); app.toast('Image saved'); } finally { b.disabled = false; } }
   }));
-  lane.addEventListener('change', (e) => { const { dim } = e.target.dataset; if (dim && e.target.type === 'checkbox') pick([dim, e.target.value], true); });
+  lane.addEventListener('change', (e) => { const { dim, showTile } = e.target.dataset; if (showTile) app.guard(alter)(showTile, { hide: !e.target.checked }); if (dim && e.target.type === 'checkbox') pick([dim, e.target.value], true); });
   lane.addEventListener('focusout', (e) => { const d = e.target.closest?.('.drop'); if (d && e.relatedTarget && !d.contains(e.relatedTarget)) d.open = false; });
   lane.addEventListener('pointerdown', (e) => { const d = $('.drop[open]'); if (d && !d.contains(e.target)) d.open = false; });
   lane.addEventListener('keydown', (e) => { const d = $('.drop[open]'); if (e.key === 'Escape' && d) { d.open = false; $('summary', d).focus(); } });

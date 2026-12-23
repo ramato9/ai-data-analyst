@@ -18,7 +18,11 @@ KINDS = {  # what each chart needs; "?" may be left out
     "bar": ("measure", "by"), "donut": ("measure", "by"), "hist": ("col",), "box": ("col", "by"), "scatter": ("x", "y", "color?"),
     "stacked": ("by", "by2"), "heat": ("measure", "by", "by2"), "radar": ("cols",), "meters": (), "table": ("col", "order?"), "trend": ("measure", "by?"),
 }
-SIZES = (4, 6, 8, 12)
+SIZES = range(3, 13)  # columns out of twelve
+PALETTES, LOOKS = {"standard", "ocean", "sunset", "forest", "berry", "custom"}, {"app", "light", "white", "paper", "dark", "navy"}
+FONTS = {"app": "Segoe UI", "segoe": "Segoe UI", "arial": "Arial", "verdana": "Verdana", "trebuchet": "Trebuchet MS", "bahnschrift": "Bahnschrift", "georgia": "Georgia",
+         "times": "Times New Roman", "palatino": "Palatino Linotype", "consolas": "Consolas"}  # the name Office, Power BI and Tableau know it by
+COLOR = re.compile(r"#[0-9a-fA-F]{6}")
 CALCS = {"avg": ("Average {}", "avg({})"), "median": ("Median {}", "median({})"), "sum": ("Total {}", "sum({})"),
          "max": ("Highest {}", "max({})"), "min": ("Lowest {}", "min({})")}
 MAX_TILES, MAX_KPIS, ROWS, SLICES, POINTS = 24, 8, 20, 6, 1200
@@ -39,6 +43,17 @@ def say(v, unit: str = "") -> str:
         return f"{v:,.1f}%"
     out = f"{v:,.0f}" if float(v).is_integer() or abs(v) >= 1000 else f"{v:,.2f}" if unit else f"{v:,.1f}" if abs(v) >= 10 else f"{v:,.2f}"
     return f"-{unit}{out[1:]}" if out.startswith("-") else unit + out
+
+
+def clean_style(style) -> dict:
+    style = style if isinstance(style, dict) else {}
+    out = {k: style[k] for k, known in (("palette", PALETTES), ("look", LOOKS), ("font", FONTS), ("head", FONTS)) if isinstance(style.get(k), str) and style[k] in known}
+    colors = style.get("colors")
+    if isinstance(colors, list) and len(colors) == 8 and all(isinstance(c, str) and COLOR.fullmatch(c) for c in colors):
+        out["colors"] = [c.lower() for c in colors]
+    elif out.get("palette") == "custom":
+        del out["palette"]
+    return out
 
 
 def natural(value: str):
@@ -216,12 +231,18 @@ class Studio(Overview):
         if len(spec["tiles"]) > MAX_TILES:
             raise DataError(f"A dashboard holds up to {MAX_TILES} charts. Remove one first.")
         kpis = [k for k in dict.fromkeys(map(str, spec["kpis"])) if self.measure(k)][:MAX_KPIS]
-        return {"title": str(spec.get("title") or "").strip()[:120] or f"{label(self.table)} dashboard", "kpis": kpis, "tiles": [self.clean_tile(t) for t in spec["tiles"]]}
+        return {"title": str(spec.get("title") or "").strip()[:120] or f"{label(self.table)} dashboard", "kpis": kpis, "tiles": [self.clean_tile(t) for t in spec["tiles"]], "style": clean_style(spec.get("style"))}
 
     def clean_tile(self, t) -> dict:
         if not isinstance(t, dict) or str(t.get("kind")) not in KINDS:
             raise DataError("Choose a kind of chart.")
-        out = {"id": re.sub(r"\W", "", str(t.get("id") or ""))[:12] or uuid.uuid4().hex[:8], "kind": t["kind"], "w": t["w"] if t.get("w") in SIZES else 6}
+        out = {"id": re.sub(r"\W", "", str(t.get("id") or ""))[:12] or uuid.uuid4().hex[:8], "kind": t["kind"], "w": int(t["w"]) if isinstance(t.get("w"), (int, float)) and t["w"] in SIZES else 6}
+        if isinstance(t.get("h"), (int, float)) and math.isfinite(t["h"]):
+            out["h"] = int(min(1000, max(140, t["h"])))
+        if t.get("hide") is True:
+            out["hide"] = True
+        if isinstance(t.get("paint"), str) and COLOR.fullmatch(t["paint"]):
+            out["paint"] = t["paint"].lower()
         if name := str(t.get("title") or "").strip():
             out["title"] = name[:120]
         for need in KINDS[t["kind"]]:

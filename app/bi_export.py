@@ -106,7 +106,7 @@ def to_pbip(title: str, sections: list[Section], ws: Workspace) -> bytes:
     charts = _charts(sections)
     if not charts:
         raise DataError("Power BI export needs at least one chart.")
-    name, taken, tables, visuals, left_out = file_name(title), set(), [], [], []
+    taken, tables, visuals, left_out = set(), [], [], []
     for t, info in ws.tables.items():
         if info["rows"] > MAX_MODEL_ROWS:
             left_out.append(t)
@@ -126,12 +126,23 @@ def to_pbip(title: str, sections: list[Section], ws: Workspace) -> bytes:
                  "width": 1240 if wide else 615, "height": 680 if tall else 335, "tabOrder": slot * 1000}
         visuals.append((i // per_page, _visual(r, table, columns, place)))
 
+    notes = []
+    if left_out:
+        notes = ["", f"Left out because they have more than {MAX_MODEL_ROWS:,} rows: {', '.join(left_out)}. Their charts are included."]
+    pages = [(720, [v for p, v in visuals if p == i]) for i in range(visuals[-1][0] + 1)]
+    return pack_pbip(title, tables, pages, {"name": "Analyst", "dataColors": ["#" + c for c in COLORS]}, notes)
+
+
+def pack_pbip(title: str, tables: list[dict], sheets: list[tuple[int, list[dict]]], theme: dict, more: list[str]) -> bytes:
+    """The project folder. Each page is its height and its visuals."""
+    name = file_name(title)
+
     def platform(kind):
         return {"$schema": SCHEMA + "gitIntegration/platformProperties/2.0.0/schema.json",
                 "metadata": {"type": kind, "displayName": name}, "config": {"version": "2.0", "logicalId": str(uuid.uuid4())}}
     report, model = f"{name}/{name}.Report", f"{name}/{name}.SemanticModel"
     defs = f"{report}/definition"
-    pages = [uuid.uuid4().hex[:20] for _ in range(visuals[-1][0] + 1)]
+    pages = [uuid.uuid4().hex[:20] for _ in sheets]
     files: dict[str, object] = {
         f"{name}/{name}.pbip": {"$schema": SCHEMA + "pbip/pbipProperties/1.0.0/schema.json", "version": "1.0",
                                 "artifacts": [{"report": {"path": f"{name}.Report"}}], "settings": {"enableAutoRecovery": True}},
@@ -145,7 +156,7 @@ def to_pbip(title: str, sections: list[Section], ws: Workspace) -> bytes:
                                                 "reportVersionAtImport": {"visual": "2.7.0", "report": "3.2.0", "page": "2.1.0"}}},
             "resourcePackages": [{"name": "RegisteredResources", "type": "RegisteredResources",
                                   "items": [{"name": "Analyst.json", "path": "Analyst.json", "type": "CustomTheme"}]}]},
-        f"{report}/StaticResources/RegisteredResources/Analyst.json": {"name": "Analyst", "dataColors": ["#" + c for c in COLORS]},
+        f"{report}/StaticResources/RegisteredResources/Analyst.json": theme,
         f"{defs}/pages/pages.json": {"$schema": SCHEMA + "item/report/definition/pagesMetadata/1.0.0/schema.json",
                                      "pageOrder": pages, "activePageName": pages[0]},
         f"{model}/.platform": platform("SemanticModel"),
@@ -154,17 +165,16 @@ def to_pbip(title: str, sections: list[Section], ws: Workspace) -> bytes:
             "culture": "en-US", "defaultPowerBIDataSourceVersion": "powerBI_V3", "sourceQueryCulture": "en-US",
             "tables": tables, "annotations": [{"name": "__PBI_TimeIntelligenceEnabled", "value": "0"}]}},
     }
-    for i, page in enumerate(pages):
+    for i, (page, (height, _)) in enumerate(zip(pages, sheets)):
         files[f"{defs}/pages/{page}/page.json"] = {
             "$schema": SCHEMA + "item/report/definition/page/2.1.0/schema.json", "name": page,
-            "displayName": title[:50] if not i else f"Page {i + 1}", "displayOption": "FitToPage", "height": 720, "width": 1280}
-    for i, v in visuals:
-        files[f"{defs}/pages/{pages[i]}/visuals/{v['name']}/visual.json"] = v
+            "displayName": title[:50] if not i else f"Page {i + 1}", "displayOption": "FitToPage" if height <= 720 else "FitToWidth", "height": height, "width": 1280}
+    for page, (_, visuals) in zip(pages, sheets):
+        for v in visuals:
+            files[f"{defs}/pages/{page}/visuals/{v['name']}/visual.json"] = v
     notes = [f"{title}", "", "1. Unzip this folder first.", f"2. Open {name}.pbip in Power BI Desktop.",
              "3. Click Refresh on the Home tab. The data is packed inside, so no login is needed.",
-             "4. To get a single file, use File > Save as and pick .pbix."]
-    if left_out:
-        notes += ["", f"Left out because they have more than {MAX_MODEL_ROWS:,} rows: {', '.join(left_out)}. Their charts are included."]
+             "4. To get a single file, use File > Save as and pick .pbix.", *more]
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(f"{name}/READ ME FIRST.txt", "\r\n".join(notes))
@@ -263,7 +273,7 @@ def _tableau_sheet(r: Result, sheet: str, ds: str, file: str, columns: list[str]
     mark = {"line": "Line", "area": "Area", "scatter": "Circle"}.get(chart, "Bar")
     color = f"<encodings><color column={quoteattr(refs[1])}/></encodings>" if many else ""
     title = f"<layout-options><title><formatted-text><run>{sheet.replace('&', '&amp;').replace('<', '&lt;')}</run></formatted-text></title></layout-options>"
-    look = "" if many else f"<style><style-rule element='mark'><format attr='mark-color' value='#{COLORS[0].lower()}'/></style-rule></style>"
+    look = "" if many else f"<style><style-rule element='mark'><format attr='mark-color' value='#{(r.color or COLORS[0]).lower()}'/></style-rule></style>"
     view = (f"<worksheet name={quoteattr(sheet)}>{title}<table><view><datasources><datasource caption={quoteattr(sheet)} name='{ds}'/></datasources>"
             f"<datasource-dependencies datasource='{ds}'>{''.join(defs)}{''.join(instances)}</datasource-dependencies>{sort}<aggregation value='{'false' if scatter else 'true'}'/></view>"
             f"<style/><panes><pane><view><breakdown value='auto'/></view><mark class='{mark}'/>{color}{look}</pane></panes>"

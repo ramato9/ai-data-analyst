@@ -43,6 +43,21 @@ class Result:
     columns: list[str]
     rows: list[list]
     chart: dict | None = None
+    color: str = ""  # for a chart in one colour: six hex digits
+    note: str = ""   # a sentence under the chart
+
+
+@dataclass
+class Look:
+    """Colours (six hex digits) and fonts. What is written here is the app's own look."""
+    colors: list[str] = field(default_factory=lambda: COLORS)
+    font: str = "Segoe UI"
+    head: str = "Segoe UI"
+    page: str = "FFFFFF"
+    surface: str = "FFFFFF"
+    ink: str = INK
+    soft: str = SOFT
+    line: str = "E7E7E7"
 
 
 @dataclass
@@ -188,7 +203,8 @@ def image_bytes(images: dict, rid: str) -> bytes | None:
 
 
 # ---------------------------------------------------------------- Word
-def to_docx(title: str, sections: list[Section], code: bool, images: dict) -> bytes:
+def to_docx(title: str, sections: list[Section], code: bool, images: dict, look: Look | None = None) -> bytes:
+    look = look or Look()
     from docx import Document
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.oxml import OxmlElement
@@ -200,7 +216,7 @@ def to_docx(title: str, sections: list[Section], code: bool, images: dict) -> by
         sec.top_margin = sec.bottom_margin = Cm(2)
     for style, size in (("Normal", 11), ("Title", 26), ("Heading 1", 17), ("Heading 2", 13)):
         st = doc.styles[style]
-        st.font.name, st.font.size, st.font.color.rgb = "Segoe UI", Pt(size), RGBColor.from_string(INK)
+        st.font.name, st.font.size, st.font.color.rgb = look.font if style == "Normal" else look.head, Pt(size), RGBColor.from_string(INK)
         fonts = st.element.get_or_add_rPr().get_or_add_rFonts()
         for a in ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme"):
             fonts.attrib.pop(qn(a), None)
@@ -252,12 +268,16 @@ def to_docx(title: str, sections: list[Section], code: bool, images: dict) -> by
             else:
                 write(doc.add_paragraph(style="List Bullet" if kind == "bullet" else None), body)
         for r in s.results:
-            png = image_bytes(images, r.id) if r.chart else None
+            png = image_bytes(images, r.id)
             if png:
+                if r.note:  # the picture of a dashboard chart has no title of its own
+                    doc.add_heading(r.title, 2)
                 doc.add_picture(io.BytesIO(png), width=Cm(16.4))
             else:
                 doc.add_heading(r.title, 2)
                 table([[label(c) for c in r.columns], *r.rows], raw=True)
+            if r.note.strip():
+                doc.add_paragraph(r.note)
         if code and s.code:
             doc.add_heading("How it was worked out", 2)
             for purpose, source in s.code:
@@ -270,7 +290,8 @@ def to_docx(title: str, sections: list[Section], code: bool, images: dict) -> by
 
 
 # ---------------------------------------------------------------- PowerPoint, with charts that stay editable
-def to_pptx(title: str, sections: list[Section], code: bool, images: dict) -> bytes:
+def to_pptx(title: str, sections: list[Section], code: bool, images: dict, look: Look | None = None) -> bytes:
+    look = look or Look()
     from pptx import Presentation
     from pptx.chart.data import CategoryChartData, XyChartData
     from pptx.dml.color import RGBColor
@@ -282,18 +303,21 @@ def to_pptx(title: str, sections: list[Section], code: bool, images: dict) -> by
 
     def slide(heading, size=26):
         s = deck.slides.add_slide(deck.slide_layouts[5])
+        if look.page != "FFFFFF":
+            s.background.fill.solid()
+            s.background.fill.fore_color.rgb = RGBColor.from_string(look.page)
         h = s.shapes.title
         h.left, h.top, h.width, h.height = Inches(.7), Inches(.45), Inches(11.9), Inches(1)
         h.text_frame.word_wrap = True
         h.text_frame.text = heading
-        style(h.text_frame.paragraphs[0], size if len(heading) < 90 else 20, True)
+        style(h.text_frame.paragraphs[0], size if len(heading) < 90 else 20, True, face=look.head)
         return s
 
-    def style(p, size, bold=None, color=INK):
+    def style(p, size, bold=None, color=look.ink, face=look.font):
         from pptx.enum.text import PP_ALIGN
         p.alignment = PP_ALIGN.LEFT
         for r in p.runs:
-            r.font.size, r.font.name, r.font.color.rgb = Pt(size), "Segoe UI", RGBColor.from_string(color)
+            r.font.size, r.font.name, r.font.color.rgb = Pt(size), face, RGBColor.from_string(color)
             if bold is not None:
                 r.font.bold = bold
 
@@ -326,13 +350,13 @@ def to_pptx(title: str, sections: list[Section], code: bool, images: dict) -> by
             for j in range(cols):
                 c = t.cell(i, j)
                 c.text = plain(cell_text(row[j] if j < len(row) else ""))
-                style(c.text_frame.paragraphs[0], 13, i == 0, "FFFFFF" if i == 0 else INK)
+                style(c.text_frame.paragraphs[0], 13, i == 0, "FFFFFF" if i == 0 else look.ink)
                 c.fill.solid()
-                c.fill.fore_color.rgb = RGBColor.from_string("16324F" if i == 0 else "F5F8FA" if i % 2 else "FFFFFF")
+                c.fill.fore_color.rgb = RGBColor.from_string("16324F" if i == 0 else look.surface if look.page != "FFFFFF" else "F5F8FA" if i % 2 else "FFFFFF")
         if more > 0:
             note = s.shapes.add_textbox(Inches(.7), Inches(6.9), Inches(8), Inches(.4)).text_frame
             note.text = f"First {limit} of {more + limit} rows"
-            style(note.paragraphs[0], 12, color=SOFT)
+            style(note.paragraphs[0], 12, color=look.soft)
 
     def chart(r):
         kind = r.chart["type"]
@@ -355,14 +379,29 @@ def to_pptx(title: str, sections: list[Section], code: bool, images: dict) -> by
                 data.add_series(name, values)
             names = list(series)
             shape = {"bar": T.COLUMN_CLUSTERED, "horizontal_bar": T.BAR_CLUSTERED, "stacked_bar": T.COLUMN_STACKED,
-                     "line": T.LINE, "area": T.AREA}[kind]
-        c = slide(r.title).shapes.add_chart(shape, Inches(.7), Inches(1.6), Inches(11.9), Inches(5.4), data).chart
+                     "line": T.LINE, "area": T.AREA, "donut": T.DOUGHNUT, "radar": T.RADAR}[kind]
+        page = slide(r.title)
+        c = page.shapes.add_chart(shape, Inches(.7), Inches(1.6), Inches(11.9), Inches(5 if r.note.strip() else 5.4), data).chart
+        if r.note.strip():
+            under = page.shapes.add_textbox(Inches(.7), Inches(6.7), Inches(11.9), Inches(.5)).text_frame
+            under.word_wrap, under.text = True, r.note
+            style(under.paragraphs[0], 14, color=look.soft)
         c.has_title = False
-        c.font.size, c.font.name = Pt(13), "Segoe UI"
-        c.has_legend = len(names) > 1
+        c.font.size, c.font.name, c.font.color.rgb = Pt(13), look.font, RGBColor.from_string(look.ink)
+        c.has_legend = len(names) > 1 or kind == "donut"
         if c.has_legend:
             c.legend.position, c.legend.include_in_layout = XL_LEGEND_POSITION.TOP, False
-        c.value_axis.major_gridlines.format.line.color.rgb = RGBColor.from_string("E7E7E7")
+        if kind == "donut":
+            c.legend.position, plot = XL_LEGEND_POSITION.RIGHT, c.plots[0]
+            plot.has_data_labels = True
+            plot.data_labels.show_percentage, plot.data_labels.show_value = True, False
+            plot.data_labels.number_format, plot.data_labels.number_format_is_linked = '[<0.04]"";0%', False  # no room for a number on a thin slice
+            for i in range(len(r.rows)):
+                fill = plot.series[0].points[i].format.fill
+                fill.solid()
+                fill.fore_color.rgb = RGBColor.from_string(look.colors[i % 8])
+            return
+        c.value_axis.major_gridlines.format.line.color.rgb = RGBColor.from_string(look.line)
         c.value_axis.format.line.fill.background()
         if kind == "horizontal_bar":
             c.category_axis.reverse_order = True
@@ -370,7 +409,7 @@ def to_pptx(title: str, sections: list[Section], code: bool, images: dict) -> by
         if kind == "scatter":
             for axis, name in ((c.category_axis, r.columns[0]), (c.value_axis, r.columns[1])):
                 axis.axis_title.text_frame.text = label(name)
-                style(axis.axis_title.text_frame.paragraphs[0], 13, color=SOFT)
+                style(axis.axis_title.text_frame.paragraphs[0], 13, color=look.soft)
         elif all(as_date(x) for x in xs):
             days = [as_date(x) for x in xs]
             c.category_axis.tick_labels.number_format = "mmm yyyy" if all(d.day == 1 for d in days) else "d mmm yyyy"
@@ -378,13 +417,18 @@ def to_pptx(title: str, sections: list[Section], code: bool, images: dict) -> by
         plot = c.plots[0]
         if "bar" in kind:
             plot.gap_width = 60
+            if kind == "bar" and len(r.rows) > 14:
+                c.category_axis.tick_labels.font.size = Pt(10)
+                c.category_axis.tick_labels.font.name, c.category_axis.tick_labels.font.color.rgb = look.font, RGBColor.from_string(look.ink)
             if len(names) == 1 and len(r.rows) <= 20:
                 plot.has_data_labels = True
                 plot.data_labels.number_format, plot.data_labels.number_format_is_linked = number_format(r), False
         for i, s in enumerate(plot.series):
-            color = RGBColor.from_string(COLORS[i % 8])
-            if kind == "line":
-                s.format.line.color.rgb, s.format.line.width, s.smooth = color, Pt(2.5), False
+            color = RGBColor.from_string(r.color if r.color and not i else look.colors[i % 8])
+            if kind in ("line", "radar"):
+                s.format.line.color.rgb, s.format.line.width = color, Pt(2.5)
+                if kind == "line":
+                    s.smooth = False
                 s.marker.style = XL_MARKER_STYLE.NONE if len(r.rows) > 12 else XL_MARKER_STYLE.CIRCLE
                 s.marker.format.fill.solid()
                 s.marker.format.fill.fore_color.rgb = color
@@ -401,7 +445,7 @@ def to_pptx(title: str, sections: list[Section], code: bool, images: dict) -> by
     first.shapes.title.top, first.shapes.title.height = Inches(2.6), Inches(1.6)
     sub = first.shapes.add_textbox(Inches(.7), Inches(4.2), Inches(11), Inches(.5)).text_frame
     sub.text = f"{datetime.now():%d %B %Y}".lstrip("0")
-    style(sub.paragraphs[0], 18, color=SOFT)
+    style(sub.paragraphs[0], 18, color=look.soft)
     for s in sections:
         parts = blocks(s.text)
         words(s.title, [b for b in parts if b[0] != "table"])
@@ -424,8 +468,9 @@ def number_format(r: Result) -> str:
 
 
 # ---------------------------------------------------------------- Excel, also with real charts
-def to_xlsx(title: str, sections: list[Section], code: bool, images: dict) -> bytes:
+def to_xlsx(title: str, sections: list[Section], code: bool, images: dict, look: Look | None = None) -> bytes:
     import xlsxwriter
+    look = look or Look()
     out = io.BytesIO()
     book = xlsxwriter.Workbook(out, {"in_memory": True, "strings_to_formulas": False, "strings_to_urls": False, "nan_inf_to_errors": True})
     big, head = book.add_format({"bold": True, "font_size": 18}), book.add_format({"bold": True, "bg_color": "#E8EDF1", "bottom": 1})
@@ -453,7 +498,7 @@ def to_xlsx(title: str, sections: list[Section], code: bool, images: dict) -> by
             used.add(name.lower())
             cover.write_url(at, 0, f"internal:'{name}'!A1", string=f"See sheet: {name}")
             at += 1
-            _sheet(book, book.add_worksheet(name), r, head, day, stamp)
+            _sheet(book, book.add_worksheet(name), r, head, day, stamp, look)
         for purpose, source in s.code if code else []:
             cover.write_string(at, 0, purpose, wrap)
             cover.write_string(at + 1, 0, source[:32000], mono)
@@ -463,7 +508,7 @@ def to_xlsx(title: str, sections: list[Section], code: bool, images: dict) -> by
     return out.getvalue()
 
 
-def _sheet(book, sheet, r: Result, head, day, stamp) -> None:
+def _sheet(book, sheet, r: Result, head, day, stamp, look: Look) -> None:
     # Charts with a series column are written wide, one column per series, as Excel plots them.
     if r.chart and r.chart["type"] != "scatter":
         xs, series = series_of(r)
@@ -495,14 +540,14 @@ def _sheet(book, sheet, r: Result, head, day, stamp) -> None:
         return
     kind = r.chart["type"]
     chart = book.add_chart({"bar": {"type": "column"}, "horizontal_bar": {"type": "bar"}, "stacked_bar": {"type": "column", "subtype": "stacked"},
-                            "line": {"type": "line"}, "area": {"type": "area"}, "scatter": {"type": "scatter"}}[kind])
+                            "line": {"type": "line"}, "area": {"type": "area"}, "scatter": {"type": "scatter"}, "donut": {"type": "doughnut"}, "radar": {"type": "radar"}}[kind])
     count = len(columns) - 1 if kind != "scatter" or not r.chart["series"] else 1
     for j in range(1, count + 1):
-        color = "#" + COLORS[(j - 1) % 8]
-        look = {"line": {"color": color, "width": 2.25}} if kind == "line" else {"marker": {"type": "circle", "fill": {"color": color}, "border": {"color": color}}} if kind == "scatter" else {"fill": {"color": color}, "gap": 60}
-        chart.add_series({"name": [sheet.name, 0, j], "categories": [sheet.name, 1, 0, len(rows), 0], "values": [sheet.name, 1, j, len(rows), j], **look})
-    chart.set_title({"name": r.title, "name_font": {"size": 13}, "overlay": False})
-    chart.set_legend({"position": "top"} if count > 1 else {"none": True})
+        color = "#" + (r.color if r.color and j == 1 else look.colors[(j - 1) % 8])
+        paint = {"points": [{"fill": {"color": "#" + look.colors[i % 8]}} for i in range(len(rows))], "data_labels": {"percentage": True, "num_format": '[<0.04]"";0%'}} if kind == "donut" else {"line": {"color": color, "width": 2.25}} if kind in ("line", "radar") else {"marker": {"type": "circle", "fill": {"color": color}, "border": {"color": color}}} if kind == "scatter" else {"fill": {"color": color}, "gap": 60}
+        chart.add_series({"name": [sheet.name, 0, j], "categories": [sheet.name, 1, 0, len(rows), 0], "values": [sheet.name, 1, j, len(rows), j], **paint})
+    chart.set_title({"name": r.title, "name_font": {"size": 13, "name": look.head}, "overlay": False})
+    chart.set_legend({"position": "right" if kind == "donut" else "top"} if count > 1 or kind == "donut" else {"none": True})
     chart.set_y_axis({"major_gridlines": {"visible": True, "line": {"color": "#E7E7E7"}}} if kind != "horizontal_bar" else {"reverse": True})
     chart.set_size({"width": 820, "height": 440})
     sheet.insert_chart(1, len(columns) + 1, chart)
