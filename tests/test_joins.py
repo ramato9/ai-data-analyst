@@ -196,5 +196,54 @@ def test_routes(monkeypatch, ws, store):
     ws.save_query("Q", "SELECT 1 AS n")
     assert c.get(path).json()["queries"][0]["name"] == "Q"
     assert '"status": "done"' in c.post(f"{path}/ask", json={"question": "Run Q", "tool": "manage_queries", "args": {"purpose": "p", "action": "run", "name": "Q"}}).text.replace('":"', '": "')
+    body = {"left": "orders", "right": "customers", "how": "left"}
+    first = c.post(f"{path}/joins/look", json=body).json()
+    assert first["total"] == 899 and len(first["groups"]) == 50
+    assert c.post(f"{path}/joins/look", json={**body, "key": first["groups"][0]["key"], "state": "both"}).json()["sides"][1]["table"] == "customers"
+    assert c.post(f"{path}/joins/look", json={**body, "how": "nope"}).status_code == 400
     for tool, args in (("run_sql", {"sql": "SELECT 1"}), ("manage_queries", {"action": "delete", "name": "Q"})):
         assert c.post(f"{path}/ask", json={"question": "x", "tool": tool, "args": args}).status_code == 400
+
+
+# ---------------------------------------------------------------- looking inside a join
+def look(ws, how, left="sales", right="buyers", on=(), **k):
+    return joins.Join(ws, left, right, how, list(on)).look(**k)
+
+
+@pytest.mark.parametrize("how", ["inner", "left", "right", "full", "semi", "anti"])
+def test_groups_add_up_to_the_join(shop, how):
+    r = look(shop, how)
+    j = joins.Join(shop, "sales", "buyers", how, [])
+    assert sum(g["rows"] for g in r["groups"]) == sum(s["rows"] for s in r["states"].values()) == j.rows(how) and r["total"] == len(r["groups"])
+
+
+def test_a_match_shows_the_rows_on_both_sides(shop):
+    r = look(shop, "full")
+    assert {(g["key"][0], g["state"], g["left"], g["right"], g["about"]) for g in r["groups"]} == {
+        ("10", "both", 2, 1, "Ana"), ("11", "both", 1, 1, "Bo"), ("12", "right", 0, 1, "Cy"), ("99", "left", 1, 0, ""), (None, "left", 1, 0, "")}
+    j = joins.Join(shop, "sales", "buyers", "full", [])
+    ana = j.one(["10"], "both")["sides"]
+    assert [s["table"] for s in ana] == ["sales", "buyers"] and [len(s["rows"]) for s in ana] == [2, 1]
+    assert [len(s["rows"]) for s in j.one([None], "left")["sides"]] == [1] and j.one(["12"], "right")["sides"][0]["rows"][0][1] == "Cy"
+    assert [g["key"] for g in look(shop, "full", show="right")["groups"]] == [["12"]]
+
+
+def test_search_finds_a_match_by_any_column(shop):
+    assert [g["key"] for g in look(shop, "left", search="ana")["groups"]] == [["10"]]  # a name in the other table
+    assert [g["key"] for g in look(shop, "left", search="X")["groups"]] == [[None]] and look(shop, "left", search="zzz")["total"] == 0
+    for odd in ("O'Neil", "%", "'); DROP TABLE sales; --", "\\"):
+        assert look(shop, "full", search=odd)["total"] == 0 and look(shop, "cross", search=odd)["total"] == 0
+    for how, n in (("cross", 5), ("union", 1), ("asof", 2)):
+        assert look(shop, how, search="Ana")["total"] == n, how
+    r = look(shop, "cross", limit=4)
+    assert len(r["rows"]) == 4 and r["total"] == 15
+    assert look(shop, "self", "staff", "")["total"] == 2
+
+
+def test_loose_and_two_column_joins_can_be_opened(shop):
+    j = joins.Join(shop, "sales", "codes", "inner", [], ignore_case=True)
+    assert {g["key"][0] for g in j.look()["groups"]} == {"a", "b", "c"} and len(j.one(["b"], "both")["sides"][0]["rows"]) == 1
+    two = joins.Join(shop, "sales", "buyers", "left", ["buyer_id = id", "day"])
+    assert len(two.look()["groups"][0]["key"]) == 2
+    with pytest.raises(DataError):
+        two.one(["10"], "both")

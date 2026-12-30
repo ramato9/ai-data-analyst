@@ -745,3 +745,42 @@ dialog.find .dlg{padding:0}
 .q-list summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--ink-2)}
 @media (max-width:640px){.join-pick{grid-template-columns:1fr}.join-pick .icon-btn{justify-self:center}.joins{grid-template-columns:1fr 1fr}.analysis,.join-card{padding:16px}.an-issues small{display:none}}
 @media (max-width:430px){.top .tabs button{padding:3px 5px;font-size:13px}.top .tabs{gap:0}}
+
+/* ---------- looking inside a join ---------- */
+.joins{grid-auto-flow:dense}
+.join .open-hint{display:inline-flex;align-items:center;gap:3px;margin-top:auto;padding-top:8px;font-style:normal;font-size:13px;font-weight:600;color:var(--sql)}
+.open-hint svg.i,.peek summary svg.i,.jlink>button>svg.i{width:15px;height:15px;transition:transform .2s var(--ease)}
+[aria-expanded=true]>.open-hint svg.i,.peek details[open]>summary>svg.i,.jlink>[aria-expanded=true]>svg.i:first-child{transform:rotate(90deg)}
+.join[aria-expanded=true]{border-color:var(--sql);background:var(--sql-bg)}
+.peek{grid-column:1/-1;min-width:0;padding:16px;border:1px solid var(--line-strong);border-radius:14px;background:var(--sunken);animation:peek-in .25s var(--ease)}
+@keyframes peek-in{from{opacity:0;transform:translateY(-6px)}}
+.peek>header{display:flex;align-items:center;gap:8px}.peek>header>div{flex:1;min-width:0}
+.peek>header b{display:block;font-weight:600}.peek>header small{font-size:13.5px;color:var(--ink-2);margin:0}
+.peek-find{display:flex;align-items:center;gap:9px;margin:12px 0 0;padding:0 12px;border:1px solid var(--line-strong);border-radius:11px;background:var(--surface)}
+.dlg .peek-find,.dlg form>label.peek-find{display:flex;margin-top:12px}.dlg .peek-find input{width:auto;margin:0;padding:0;border:0;background:none;box-shadow:none}
+.peek-find:focus-within{border-color:var(--sql);box-shadow:0 0 0 1px var(--sql)}
+.peek-find svg.i{width:17px;height:17px;flex:none;color:var(--ink-3)}
+.peek-find input{flex:1;min-width:0;min-height:42px;border:0;outline:0;background:none;color:var(--ink);font:inherit}
+.peek-kinds{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.peek-kinds:empty{display:none}
+.peek-kinds button{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--surface);font-size:13.5px;font-weight:550;color:var(--ink-2)}
+.peek-kinds i{margin-left:7px;font-style:normal;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.peek-kinds [aria-pressed=true]{border-color:var(--sql);background:var(--sql-bg);color:var(--sql)}
+.peek-count{margin:10px 0 6px;font-size:13.5px;color:var(--ink-2)}.peek-count:empty{display:none}
+.peek-list{max-height:460px;overflow:auto;transition:opacity .15s}.peek-list[aria-busy]{opacity:.5;min-height:60px}
+.peek-list>.btn{margin:12px 0 2px}
+.peek details{border:1px solid var(--line);border-radius:11px;background:var(--surface)}.peek details+details{margin-top:6px}
+.peek summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 12px;cursor:pointer;list-style:none}.peek summary::-webkit-details-marker{display:none}
+.peek summary:hover{color:var(--sql)}.peek summary>svg.i{flex:none;color:var(--ink-3)}
+.peek summary b{font-weight:600;overflow-wrap:anywhere}.peek summary em{color:var(--ink-3)}
+.peek .about{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--ink-2)}
+.meet{display:flex;align-items:center;gap:7px;flex:none;font-size:13.5px;font-variant-numeric:tabular-nums}
+.meet i{font-style:normal;font-weight:600}.meet small{margin-left:4px;font-size:13px;font-weight:400;color:var(--ink-2)}
+.meet u{width:26px;height:0;border-top:2px solid var(--s1)}.meet.left u,.meet.right u{border-top:2px dashed var(--warn)}
+.peek-rows{padding:0 12px 12px}.peek-rows h4{margin:8px 0 0;font-size:14px;font-weight:600}.peek-rows h4 small{margin-left:8px;font-weight:400;color:var(--ink-2)}.peek-rows .grid{max-height:240px}
+.peek-none{margin:10px 0 4px;font-size:14px;color:var(--ink-2)}
+.jlinks{margin-top:6px}.jlink{margin-top:8px}.jlink .peek{margin-top:6px}
+.jlink>button{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;width:100%;min-height:46px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-align:left;font-size:14.5px}
+.jlink>button:hover,.jlink>[aria-expanded=true]{border-color:var(--sql)}.jlink>button b{font-weight:600}.jlink>button>i{display:grid;color:var(--ink-3)}.jlink>button>i svg.i{width:16px;height:16px}
+.jlink>button span{color:var(--ink-2)}.jlink>button small{margin-left:auto;font-size:13.5px;color:var(--ink-2)}
+.tie{cursor:pointer}.tie .near{fill:none;stroke:transparent;stroke-width:22;pointer-events:stroke}.tie:hover .wire{stroke-width:4}
+@media (max-width:640px){.peek{padding:12px}.meet small{display:none}.peek>header{flex-wrap:wrap}.peek>header>div{flex:1 1 60%}.peek>header [data-close]{order:1}.peek>header [data-run]{order:2;flex:1 1 100%}.jlink>button small{margin-left:24px;width:100%}}

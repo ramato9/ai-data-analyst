@@ -27,6 +27,10 @@ def kind(col_type: str) -> str:
     t = col_type.upper()
     return "number" if re.match(r"(TINY|SMALL|BIG|HUGE|U\w*)?INT|DOUBLE|FLOAT|REAL|DECIMAL", t) else "date" if t.startswith(("DATE", "TIMESTAMP")) else "text"
 
+# Which values each type keeps: matched in both tables, or only in one.
+GROUPED = {"inner": ("both",), "semi": ("both",), "anti": ("left",), "left": ("both", "left"), "right": ("both", "right"), "full": ("both", "left", "right")}
+MAX_FOUND = 100_000  # counting further than this helps nobody
+
 
 def singular(name: str) -> str:
     n = name.lower()
@@ -285,3 +289,85 @@ class Join:
             out.append(f"Careful: one row of {self.left} can match up to {c['most']:,} rows of {self.right}, so its values repeat. "
                        f"Don't add up {self.left} columns after this join.")
         return out
+
+    # ---------- looking inside ----------
+    def look(self, search: str = "", show: str = "", limit: int = 50) -> dict:
+        """Where the rows meet: one line per value that is matched on, with how many rows each table has for it.
+        Types without such a value (cross, as-of, union, self) give their rows. `search` looks through every column of both tables."""
+        limit, search = min(max(limit, 1), 500), " ".join(search.split())[:100]
+        return self._groups(search, show, limit) if self.how in GROUPED else self._plain(search, limit)
+
+    def _plain(self, search: str, limit: int) -> dict:
+        sql = f"SELECT * FROM (\n{self.sql()}\n) t"
+        if search and self.how == "cross":
+            return self._crossed(search, limit)
+        if search:
+            columns = self.ws.query(sql, 1)["columns"]
+            sql += f" WHERE {_has('t', columns, search)}"
+        found = self.ws.query(sql, limit)
+        total = self.rows(self.how) if not search else self.ws.query(f"SELECT count(*) FROM (SELECT 1 FROM ({sql}) LIMIT {MAX_FOUND + 1})", 1)["rows"][0][0]
+        return {"columns": found["columns"], "rows": found["rows"], "total": min(total, MAX_FOUND) if search else total, "more": bool(search) and total > MAX_FOUND}
+
+    def _crossed(self, search: str, limit: int) -> dict:
+        """Every pair where either row has the text. Each table is searched once, not once per pair, which could be billions."""
+        hits, sizes = [], [self.ws.tables[t]["rows"] for t in (self.left, self.right)]
+        for t in (self.left, self.right):
+            test = _has("t", [c["name"] for c in self.ws.tables[t]["columns"]], search)
+            hits.append((test, self.ws.query(f"SELECT count(*) FROM {quote(t)} t WHERE {test}", 1)["rows"][0][0]))
+        total = hits[0][1] * sizes[1] + hits[1][1] * sizes[0] - hits[0][1] * hits[1][1]
+        at = 0 if hits[0][1] else 1  # pairs of the side that has it; the count covers both
+        name = quote((self.left, self.right)[at])
+        parts = self.sql().split("\nFROM ")[0]
+        sides = [f"(SELECT * FROM {name} t WHERE {hits[at][0]} LIMIT {limit + 1})" if i == at else f"(SELECT * FROM {quote(t)} LIMIT {limit + 1})" for i, t in enumerate((self.left, self.right))]
+        found = self.ws.query(f"{parts}\nFROM {sides[0]} l\nCROSS JOIN {sides[1]} r", limit)
+        return {"columns": found["columns"], "rows": found["rows"], "total": total, "more": False}
+
+    def _groups(self, search: str, show: str, limit: int) -> dict:
+        names = [f"k{i}" for i in range(len(self.pairs))]
+        keys = self._keys("t.", "t.")
+
+        def side(table: str, at: int) -> str:
+            columns = [c["name"] for c in self.ws.tables[table]["columns"]]
+            told = next((c for c in columns if re.search(r"name|title|label", c, re.I) and c not in [p[at] for p in self.pairs]), None)
+            return (f"SELECT {', '.join(f'{k[at]} AS {n}' for k, n in zip(keys, names))}, count(*) AS n, "
+                    f"{f'CASE WHEN count(DISTINCT t.{quote(told)}) = 1 THEN CAST(min(t.{quote(told)}) AS VARCHAR) END' if told else 'NULL'} AS told, "
+                    f"{f'bool_or({_has(chr(116), columns, search)})' if search else 'true'} AS hit FROM {quote(table)} t GROUP BY {', '.join(str(i + 1) for i in range(len(names)))}")
+        state = "CASE WHEN l.n IS NULL THEN 'right' WHEN r.n IS NULL THEN 'left' ELSE 'both' END"
+        gives = {"semi": "l.n", "anti": "l.n"}.get(self.how, "coalesce(l.n, 1) * coalesce(r.n, 1)")
+        base = f"""WITH l AS ({side(self.left, 0)}), r AS ({side(self.right, 1)}), g AS (
+            SELECT {state} AS state, {', '.join(f'{_shown(f"coalesce(l.{n}, r.{n})")} AS {n}' for n in names)}, {', '.join(f'coalesce(l.{n}, r.{n}) AS o{n}' for n in names)},
+                   coalesce(l.n, 0) AS ln, coalesce(r.n, 0) AS rn, {gives} AS gives, l.told AS ltold, r.told AS rtold
+            FROM l FULL JOIN r ON {' AND '.join(f'l.{n} = r.{n}' for n in names)}
+            WHERE (coalesce(l.hit, false) OR coalesce(r.hit, false)) AND {state} IN ({', '.join(f"'{s}'" for s in GROUPED[self.how])}))"""
+        states = {s: {"values": v, "rows": int(n)} for s, v, n in self.ws.query(f"{base} SELECT state, count(*), CAST(sum(gives) AS BIGINT) FROM g GROUP BY 1", 5)["rows"]}
+        only = f"WHERE state = '{show}'" if show in GROUPED[self.how] else ""
+        rows = self.ws.query(f"{base} SELECT state, {', '.join(names)}, ln, rn, CAST(gives AS BIGINT), ltold, rtold FROM g {only} ORDER BY {', '.join('o' + n for n in names)}, state", limit)
+        k = len(names)
+        return {"states": {s: states.get(s, {"values": 0, "rows": 0}) for s in GROUPED[self.how]},
+                "groups": [{"state": r[0], "key": r[1:k + 1], "left": r[k + 1], "right": r[k + 2], "rows": r[k + 3], "about": next((t for t in r[k + 4:] if t), "")} for r in rows["rows"]],
+                "total": states.get(show, {"values": 0})["values"] if only else sum(s["values"] for s in states.values())}
+
+    def one(self, key: list, state: str) -> dict:
+        """The rows of both tables behind one value."""
+        if len(key) != len(self.pairs):
+            raise DataError("That match is not in this join.")
+
+        def rows(table: str, at: int) -> dict:
+            tests = [f"{_shown(k[at])} = {_text(v)}" if v is not None else f"{k[at]} IS NULL" for k, v in zip(self._keys("t.", "t."), key)]
+            r = self.ws.query(f"SELECT * FROM {quote(table)} t WHERE {' AND '.join(tests)}", 50)
+            return {"table": table, "columns": r["columns"], "rows": r["rows"], "more": r["truncated"]}
+        return {"sides": [rows(t, i) for i, (t, s) in enumerate(((self.left, "left"), (self.right, "right"))) if state in ("both", s)]}
+
+
+def _shown(sql: str) -> str:
+    """A value as text. A column of whole numbers with gaps can be stored as decimals, but 10.0 is 10."""
+    return f"regexp_replace(CAST({sql} AS VARCHAR), '^(-?[0-9]+)[.]0$', '\\1')"
+
+
+def _text(value) -> str:
+    return "'" + str(value).replace("'", "''") + "'"
+
+
+def _has(alias: str, columns: list[str], search: str) -> str:
+    """Any of the columns contains the text, in capitals or not."""
+    return f"contains(lower(concat_ws(chr(31), {', '.join(f'CAST({alias}.{quote(c)} AS VARCHAR)' for c in columns)})), {_text(search.lower())})"

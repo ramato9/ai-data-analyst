@@ -169,7 +169,7 @@ def _join(ws: Workspace, call: JoinTables, cancel) -> ToolResult:
     j = joins.Join(ws, call.left, call.right, call.how, call.on, call.nearest, call.ignore_case)
     options, notes = j.options(), j.notes()
     keys = f" on {j.keys_text()}" if j.pairs else ""
-    view = {"join": {"left": j.left, "right": j.right, "how": j.how, "on": j.keys_text(), "pairs": [f"{a} = {b}" for a, b in j.pairs], "guessed": j.guessed,
+    view = {"join": {"left": j.left, "right": j.right, "how": j.how, "on": j.keys_text(), "pairs": [f"{a} = {b}" for a, b in j.pairs], "loose": j.loose, "guessed": j.guessed,
                      "options": options, "notes": notes, "counts": j.counts}}
     warn = "\n".join(f"- {n}" for n in notes)
     if j.how == "compare":

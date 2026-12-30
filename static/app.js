@@ -413,11 +413,13 @@ function turnView(turn) {
   }
   return el;
 }
+const lookInto = (id) => (json) => api(`/workspaces/${id}/joins/look`, { method: 'POST', json });
 /* What a join, a saved query or a complete analysis shows below the answer. */
 function resultViews(turn) {
+  const look = lookInto(S.ws.id);
   const out = [], done = turn.steps.filter((s) => s.ok), last = (tool, test = () => true) => done.filter((s) => s.tool === tool && test(s)).at(-1);
   const report = last('analyze_data'), joined = last('join_tables'), ran = last('manage_queries', (s) => s.view.rows);
-  if (report) out.push(analysisView(report.view.analysis));
+  if (report) out.push(analysisView(report.view.analysis, look, guard(ask)));
   for (const s of [joined, ran]) if (s?.view.rows?.length) {
     const el = document.createElement('figure');
     el.className = 'chart rows';
@@ -425,7 +427,7 @@ function resultViews(turn) {
     el.innerHTML = `<div class="chart-head"><h3>${esc(s === joined ? 'The joined rows' : s.args.name || 'Saved queries')}</h3><div class="chart-tools">${s.view.sql ? pinButton(turn.id, s) : ''}</div></div>${grid(s.view.columns, s.view.rows)}<p class="note">${count > shown || s.view.truncated ? `First ${num(shown)} rows${s.view.total ? ` of ${num(count)}` : ''}` : plural(count, 'row')}</p>`;
     out.push(el);
   }
-  if (joined) out.push(joinCard(joined.view, guard(ask)));
+  if (joined) out.push(joinCard(joined.view, guard(ask), look));
   return out;
 }
 function footView(turn) {
@@ -713,7 +715,7 @@ function fill(text) {
 }
 const actions = {
   analyze: () => ask({ question: 'Give me a complete analysis of all my data', tool: 'analyze_data', args: { purpose: 'Analyze every table' } }),
-  join: () => free() && openJoins(exporter, S.ws, guard(ask)), queries: openQueries,
+  join: () => free() && openJoins(exporter, S.ws, guard(ask), lookInto(S.ws.id)), queries: openQueries,
   new: () => free() && show(null),
   transform: () => free() && !S.adding && openTransform(transformer),
   nav: () => { $('#app').classList.add('open'); $('#scrim').hidden = false; },

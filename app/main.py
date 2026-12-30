@@ -487,6 +487,21 @@ def check_join(wid: str, body: dict = Body(default={})):
     return {"left": j.left, "right": j.right, "on": j.keys_text(), "pairs": [f"{a} = {b}" for a, b in j.pairs], "how": j.how, "options": j.options(), "notes": j.notes(), "counts": j.counts}
 
 
+@app.post("/api/workspaces/{wid}/joins/look")
+def look_into_join(wid: str, body: dict = Body(...)):
+    """Where the rows of a join meet, with search. It only reads, so it also works while an answer is being made."""
+    ws = workspace(wid)
+    on = [str(p) for p in body.get("on") or []][:8] if isinstance(body.get("on"), list) else []
+    how = str(body.get("how", ""))
+    if how not in joins.TYPES:
+        raise DataError("There is no such type of join.")
+    j = joins.Join(ws, str(body.get("left", "")), str(body.get("right", "")), how, on, ignore_case=bool(body.get("ignore_case")))
+    if isinstance(body.get("key"), list):
+        return j.one([None if k is None else str(k) for k in body["key"]], str(body.get("state", "")))
+    limit = body.get("limit")
+    return j.look(str(body.get("search", "")), str(body.get("show", "")), limit if isinstance(limit, int) else 50)
+
+
 # ---------------------------------------------------------------- asking
 def make_chat(provider: str, model: str, messages: list[dict]):
     kind = ClaudeChat if provider == "claude" else OllamaChat
