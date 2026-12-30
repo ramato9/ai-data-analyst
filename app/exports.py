@@ -78,9 +78,9 @@ def collect(ws: Workspace, kind: str, ids: list[str]) -> list[Section]:
         if t["status"] != "done" or (ids and t["id"] not in ids):
             continue
         charts = [r for s in t["steps"] if s["ok"] and s["view"].get("chart") and (r := _result(s["id"], "", s["view"]))]
-        tables = [r for s in t["steps"] if s["ok"] and s["tool"] == "run_sql" and (r := _result(s["id"], s["args"].get("purpose", "Result"), s["view"]))]
-        code = [(s["args"].get("purpose", ""), s["args"].get("sql") or s["args"].get("code", "")) for s in t["steps"]
-                if s["ok"] and (s["args"].get("sql") or s["args"].get("code"))]
+        tables = [r for s in t["steps"] if s["ok"] and s["view"].get("rows") and (r := _result(s["id"], s["args"].get("purpose", "Result"), s["view"]))]
+        code = [(s["args"].get("purpose", ""), text) for s in t["steps"]
+                if s["ok"] and (text := s["args"].get("sql") or s["args"].get("code") or s["view"].get("sql"))]
         out.append(Section(t["question"], t["answer"], charts or tables[-1:], code))
     return out
 

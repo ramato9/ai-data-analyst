@@ -1,8 +1,11 @@
 """Model clients. Each one runs a single conversation and streams one reply at a time."""
 from __future__ import annotations
 
+import asyncio
+import functools
 import json
 import os
+import ssl
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -132,11 +135,17 @@ _thinkers: set[str] = set()  # local models that would think at length unless to
 _can_call_tools: dict[str, bool] = {}  # by model digest, which never changes meaning
 
 
+@functools.lru_cache(maxsize=1)
+def certificates() -> ssl.SSLContext:
+    """Loaded once: it takes most of a second, and everything else would wait each time."""
+    return httpx.create_ssl_context()
+
+
 async def ollama_models() -> list[dict]:
     """Installed models that can call tools."""
     out = []
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(45, connect=3)) as client:
+        async with httpx.AsyncClient(verify=await asyncio.to_thread(certificates), timeout=httpx.Timeout(45, connect=3)) as client:
             tags = (await client.get(f"{ollama_host()}/api/tags")).json().get("models", [])
             for tag in tags:
                 digest = tag.get("digest") or tag["name"]
@@ -167,7 +176,7 @@ class OllamaChat:
         if self.model in _thinkers:
             body["think"] = False  # on an ordinary laptop, thinking adds minutes per step
         try:
-            async with httpx.AsyncClient(timeout=httpx.Timeout(600, connect=5)) as client:
+            async with httpx.AsyncClient(verify=await asyncio.to_thread(certificates), timeout=httpx.Timeout(600, connect=5)) as client:
                 async with client.stream("POST", f"{ollama_host()}/api/chat", json=body) as r:
                     if r.status_code != 200:
                         detail = (await r.aread()).decode(errors="replace")[:300]

@@ -19,8 +19,11 @@ Upload a file or connect a database, ask a question in plain words, and get an a
 - **Make the dashboard yours.** Push or pull the edge of any chart to resize it: its neighbors make room as you go, and Ctrl+Z takes it back. Click Arrange to drag charts into place, or hide the ones you don't need, with undo. Colors and fonts sets the palette (or your own eight colors), the text and title fonts and the background, and any single chart can have its own color.
 - **Take the dashboard with you.** Export it as a picture, PDF, web page, PowerPoint, Word, Excel, CSV, Power BI project or Tableau workbook, in your colors, fonts and layout. In Power BI and Tableau it stays a live report: click a bar and the other charts follow.
 - **Ask in plain words.** The analyst writes the SQL or Python, runs it, and explains the result.
+- **Join tables in every way.** Inner, left, right, full, semi, anti, cross, as-of, union and self joins. The app finds the matching columns, counts what each type would give on your data, and warns about unmatched or repeated rows before you join. Type it in the chat or use Join tables, and keep the result as a new table. Clear commands like "left join orders with customers" run at once, without a model.
+- **Manage queries by typing.** "Save that query as Top categories", "run Top categories", "rename it", "delete it", "bring it back". You can also ask for a cleaned or filtered copy of a table. Your original tables never change.
+- **Get a complete analysis of a database.** One request covers every table: how they connect, missing and duplicate data, broken links between tables, far-off values, key numbers, what stands out, and charts. It takes a few seconds and needs no model.
 - **Save charts from answers.** Pin any chart or query result under Saved. Swap in a newer file and everything updates.
-- **Read** CSV, Excel, Parquet, JSON, SQLite, DuckDB, Power BI (`.pbix`) and Tableau (`.twbx`, `.tdsx`, `.hyper`) files, or connect to PostgreSQL and MySQL.
+- **Read** CSV, Excel, Parquet, JSON, SQL dumps (`.sql` from MySQL, PostgreSQL, SQL Server or SQLite), SQLite, DuckDB, Power BI (`.pbix`) and Tableau (`.twbx`, `.tdsx`, `.hyper`) files, or connect to PostgreSQL and MySQL.
 - **Transform almost any file.** Drop in a PDF, a scan or photo of a table, a Word or PowerPoint file, a web page, nested JSON or XML, a log, an email or a ZIP. The tables inside are found and cleaned, every change is listed, and you can open the result as a dataset or download it as Excel, CSV, JSON or Parquet. No model is involved. Scans and photos use the text reader built into Windows.
 - **Export** to PDF, Word, PowerPoint, a web page, Excel, CSV, images, Power BI (`.pbip`) and Tableau (`.twbx`). Charts in PowerPoint, Excel, Power BI and Tableau stay editable.
 - **Share** by email or Teams chat, or post the summary in a Teams, Slack or Discord channel.
@@ -55,7 +58,7 @@ To publish it on [Render](https://render.com): New, Blueprint, pick this reposit
 ## How it works
 
 ```
-question -> agent (plans, picks tools) -> run_sql | run_python | create_chart
+question -> agent (plans, picks tools) -> run_sql | join_tables | analyze_data | manage_queries | run_python | create_chart
                ^                                       |
                +---- looks at results, may go again ---+
                                   |
@@ -65,7 +68,11 @@ question -> agent (plans, picks tools) -> run_sql | run_python | create_chart
 | File | What it does |
 |---|---|
 | `app/agent.py` | The agent loop, the prompt, and the re-check |
-| `app/tools.py` | The four tools, their input rules and limits |
+| `app/tools.py` | The tools, their input rules and limits |
+| `app/commands.py` | Recognizes clear commands, so they run at once without a model |
+| `app/joins.py` | Finds how tables link, counts every type of join, writes its SQL |
+| `app/analysis.py` | The complete analysis of all tables |
+| `app/sqlfile.py` | Reads the tables in a `.sql` file without running the file |
 | `app/checks.py` | Looks up every figure of the answer in the tool results |
 | `app/llm.py` | Claude (Anthropic SDK) and Ollama clients |
 | `app/workspace.py` | Loads data into DuckDB, column profiles, read-only queries |

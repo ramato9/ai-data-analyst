@@ -6,8 +6,8 @@ import hashlib
 import re
 import threading
 
+from .joins import links
 from .suggest import ID_LIKE, MONEY
-from .tools import execute
 from .workspace import DataError, Workspace, one, quote
 
 AVERAGE = re.compile(r"price|rate|rating|ratio|percent|pct|avg|average|mean|median|score|age$|days|hours|minutes|discount|margin|temp|speed|index", re.I)
@@ -77,6 +77,12 @@ class Overview:
                 self.joins.append(f"LEFT JOIN {quote(other)} {alias} ON f.{quote(key)} = {alias}.{quote(key)}")
                 self.dims.update(self._dims_of(other, table, alias))
                 break
+            else:  # orders.customer_id finds customers.id
+                k = next((k for k in links(self.ws, (self.table, other)) if k["table"] == self.table), None)
+                if k:
+                    alias = f"j{len(self.joins)}"
+                    self.joins.append(f"LEFT JOIN {quote(other)} {alias} ON f.{quote(k['column'])} = {alias}.{quote(k['to_column'])}")
+                    self.dims.update(self._dims_of(other, table, alias))
 
     def _measures(self, numbers: list[str]) -> dict[str, dict]:
         money = lambda c: self.unit if MONEY.search(c) and "discount" not in c else ""  # noqa: E731
@@ -179,6 +185,7 @@ class Overview:
         kpis = [{"id": k, "label": ms[k]["label"], "unit": ms[k]["unit"], "value": now[i], "before": then[i],
                  "line": [row[i + 1] for row in lines]} for i, k in enumerate(keys)]
 
+        from .tools import execute  # here, because the tools use this page too
         cards, notes = [], []
 
         def card(key, title, kind, sql, x, y, wide=False, **extra):

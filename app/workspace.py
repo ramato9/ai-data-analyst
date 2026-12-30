@@ -31,10 +31,12 @@ DATA_DIR = ROOT / "data" / ("website" if public.on() else "workspaces")
 MAX_UPLOAD_BYTES = 300 * 1024 * 1024
 MAX_IMPORT_ROWS = 1_000_000  # per table, when copying from a live database
 MAX_IMPORT_TABLES = 60
+MAX_SAVED_ROWS = 2_000_000  # a cross join can be endless
+MAX_QUERIES = 100
 QUERY_TIMEOUT = 30.0
 FILE_TYPES = {
     ".csv", ".tsv", ".txt", ".xlsx", ".xls", ".parquet", ".json", ".jsonl", ".ndjson",
-    ".db", ".sqlite", ".sqlite3", ".duckdb",
+    ".db", ".sqlite", ".sqlite3", ".duckdb", ".sql",
     ".pbix", ".pbit", ".twbx", ".tdsx", ".twb", ".tds", ".hyper",
 }
 
@@ -144,9 +146,11 @@ class Workspace:
 
     # ---------- connections ----------
     @contextmanager
-    def writer(self):
+    def writer(self, sealed: bool = False):
+        """`sealed` cuts it off from files and the network, for SQL that a model wrote."""
         with self.lock:
-            con = duckdb.connect(str(self.db), config=public.DATABASE if public.on() else {})
+            con = duckdb.connect(str(self.db), config={**({"enable_external_access": "false", "lock_configuration": "true"} if sealed else {}),
+                                                       **(public.DATABASE if public.on() else {})})
             try:
                 yield con
             finally:
@@ -167,8 +171,8 @@ class Workspace:
                 con.close()
 
     # ---------- querying ----------
-    def query(self, sql: str, limit: int = 200, cancel: threading.Event | None = None,
-              timeout: float = QUERY_TIMEOUT) -> dict:
+    @staticmethod
+    def one_select(sql: str):
         try:
             statements = duckdb.extract_statements(sql)
         except duckdb.Error as e:
@@ -177,35 +181,46 @@ class Workspace:
             raise DataError("Send exactly one SQL statement.")
         if statements[0].type != duckdb.StatementType.SELECT:
             raise DataError("Only read-only SELECT queries are allowed.")
+        return statements[0]
 
+    @staticmethod
+    @contextmanager
+    def watched(con, cancel: threading.Event | None = None, timeout: float = QUERY_TIMEOUT):
+        """Whatever runs inside ends when the user stops it or it takes too long."""
+        finished = threading.Event()
+        why: list[str] = []
+
+        def watch():
+            deadline = time.monotonic() + timeout
+            while not finished.wait(0.05):
+                if cancel and cancel.is_set():
+                    why.append("Stopped.")
+                elif time.monotonic() > deadline:
+                    why.append(f"The query took longer than {timeout:g} seconds and was stopped.")
+                if why:
+                    con.interrupt()
+                    return
+
+        watcher = threading.Thread(target=watch, daemon=True)
+        watcher.start()
+        try:
+            yield
+        except duckdb.Error as e:
+            raise DataError(why[0] if why else str(e)) from None
+        finally:
+            finished.set()
+            watcher.join()
+
+    def query(self, sql: str, limit: int = 200, cancel: threading.Event | None = None,
+              timeout: float = QUERY_TIMEOUT) -> dict:
+        statement = self.one_select(sql)
         with self.reader() as con:
-            finished = threading.Event()
-            why: list[str] = []
-
-            def watch():
-                deadline = time.monotonic() + timeout
-                while not finished.wait(0.05):
-                    if cancel and cancel.is_set():
-                        why.append("Stopped.")
-                    elif time.monotonic() > deadline:
-                        why.append(f"The query took longer than {timeout:g} seconds and was stopped.")
-                    if why:
-                        con.interrupt()
-                        return
-
-            watcher = threading.Thread(target=watch, daemon=True)
             started = time.perf_counter()
-            watcher.start()
-            try:
-                cur = con.execute(statements[0])
+            with self.watched(con, cancel, timeout):
+                cur = con.execute(statement)
                 columns = [d[0] for d in cur.description]
                 types = [str(d[1]) for d in cur.description]
                 rows = cur.fetchmany(limit + 1)
-            except duckdb.Error as e:
-                raise DataError(why[0] if why else str(e)) from None
-            finally:
-                finished.set()
-                watcher.join()
         return {
             "columns": columns,
             "types": types,
@@ -229,7 +244,7 @@ class Workspace:
     def add_file(self, path: Path, original: str) -> list[str]:
         ext = Path(original).suffix.lower()
         if ext not in FILE_TYPES:
-            raise DataError(f"{ext or 'This file type'} is not supported. Use CSV, Excel, Power BI, Tableau, Parquet, JSON, SQLite or DuckDB.")
+            raise DataError(f"{ext or 'This file type'} is not supported. Use CSV, Excel, Power BI, Tableau, Parquet, JSON, SQL, SQLite or DuckDB.")
         if public.on() and ext in public.BLOCKED_FILES:
             raise DataError(f"{ext} files can only be opened when you run the app on your own computer. Use CSV, Excel, JSON, Parquet or SQLite here.")
         stem = Path(original).stem
@@ -252,8 +267,10 @@ class Workspace:
                     created = self._load_power_bi(con, path, original)
                 elif ext in (".twbx", ".tdsx", ".twb", ".tds", ".hyper"):
                     created = self._load_tableau(con, path, original)
+                elif ext == ".sql":
+                    created = self._load_sql(con, path, original)
                 else:
-                    created = self._load_sqlite(con, path)
+                    created = self._load_sqlite(con, path, original)
                 for name in created:
                     if name not in self.tables:
                         self._register(con, name, original)
@@ -406,25 +423,52 @@ class Workspace:
         kept = [f for f in self.meta.get("formulas", []) if f["source"] != source]
         self.meta["formulas"] = kept + [{**f, "kind": kind, "source": source} for f in formulas]
 
-    def _load_sqlite(self, con, path: Path) -> list[str]:
+    def _load_sql(self, con, path: Path, original: str) -> list[str]:
+        from .sqlfile import to_sqlite
+        with tempfile.TemporaryDirectory(dir=self.folder, ignore_cleanup_errors=True) as tmp:
+            short, keys = to_sqlite(path, Path(tmp) / "script.db")
+            return self._load_sqlite(con, Path(tmp) / "script.db", original, short, keys)
+
+    def _load_sqlite(self, con, path: Path, original: str, short: set[str] = frozenset(), keys: list[tuple] = ()) -> list[str]:
         src = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
         try:
             names = [r[0] for r in src.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
             if not names:
                 raise DataError("This database has no tables.")
-            created = []
+            created, renamed, keys = [], {}, list(keys)
             for table in names[:MAX_IMPORT_TABLES]:
                 frame = pd.read_sql_query(f"SELECT * FROM {quote(table)} LIMIT {MAX_IMPORT_ROWS + 1}", src)
-                partial = len(frame) > MAX_IMPORT_ROWS
+                partial = len(frame) > MAX_IMPORT_ROWS or table in short
                 name = clean_name(table, self._taken(con))
                 self._frame_to_table(con, frame.head(MAX_IMPORT_ROWS), name)
                 self._parse_iso_dates(con, name)
-                self._register(con, name, path.name, partial=partial)
+                self._declared_types(con, name, {r[1]: r[2].upper() for r in src.execute(f"PRAGMA table_info({quote(table)})")})
+                self._register(con, name, original, partial=partial)
                 created.append(name)
+                renamed[table.lower()] = name
+                keys += [(table, r[3], r[2], r[4] or r[3]) for r in src.execute(f"PRAGMA foreign_key_list({quote(table)})")]
+            self.meta["keys"] = self.meta.get("keys", []) + [
+                {"table": renamed[a.lower()], "column": c, "to": renamed[b.lower()], "to_column": d}
+                for a, c, b, d in keys if a.lower() in renamed and b.lower() in renamed]
             return created
         finally:
             src.close()
+
+    def _declared_types(self, con, name: str, declared: dict[str, str]) -> None:
+        """Whole numbers with gaps arrive as decimals, and yes/no as 0 and 1. The database says what they were."""
+        for col, kind, *_ in con.execute(f"DESCRIBE {quote(name)}").fetchall():
+            c, was = quote(col), declared.get(col, "")
+            if kind == "DOUBLE" and "INT" in was:
+                want, wrong = "BIGINT", f"{c} <> floor({c}) OR abs({c}) > 9e15"
+            elif was.startswith("BOOL") and kind in ("BIGINT", "DOUBLE"):
+                want, wrong = "BOOLEAN", f"{c} NOT IN (0, 1)"
+            elif kind == '"NULL"':  # an empty column has no type of its own
+                want, wrong = "BIGINT" if "INT" in was else "VARCHAR", "false"
+            else:
+                continue
+            if one(con, f"SELECT count({c}), count(*) FILTER ({wrong}) FROM {quote(name)}")[1] == 0:
+                con.execute(f"ALTER TABLE {quote(name)} ALTER {c} TYPE {want}")
 
     def _parse_iso_dates(self, con, name: str) -> None:
         """SQLite has no date type, so ISO dates arrive as text."""
@@ -504,6 +548,95 @@ class Workspace:
         self.save()
         return name
 
+    # ---------- results and queries kept by name ----------
+    def save_result(self, name: str, sql: str, cancel: threading.Event | None = None, source: str = "Created by the analyst") -> str:
+        """Keep the rows of a query as a table of its own. The tables it reads are not changed."""
+        self.one_select(sql)
+        name = clean_name(name, {n for n, t in self.tables.items() if not (t["derived"] and t.get("sql"))}, "result")  # only over what can come back
+        sql = sql.strip().rstrip(";")
+        with self.writer(sealed=True) as con:
+            with self.watched(con, cancel):
+                con.execute("BEGIN")
+                con.execute(f"CREATE TABLE new_result_ AS SELECT * FROM (\n{sql}\n) LIMIT {MAX_SAVED_ROWS + 1}")
+                rows = one(con, "SELECT count(*) FROM new_result_")[0]
+                if rows > MAX_SAVED_ROWS:
+                    con.execute("ROLLBACK")
+                    raise DataError(f"That gives more than {MAX_SAVED_ROWS:,} rows, which is too many to save. Filter or group it first.")
+                con.execute(f"DROP TABLE IF EXISTS {quote(name)}")
+                con.execute(f"ALTER TABLE new_result_ RENAME TO {quote(name)}")
+                con.execute("COMMIT")
+            self._remember(name)
+            self._register(con, name, source, derived=True)
+        if not re.search(rf"\b{re.escape(name)}\b", sql, re.I):  # one that reads itself can't be made again
+            self.tables[name]["sql"] = sql
+        self.save()
+        return name
+
+    def _remember(self, name: str) -> None:
+        """What a removed or replaced query or result was, so it can come back."""
+        gone = self.meta.setdefault("removed", [])
+        if q := self.queries.get(name):
+            gone.append({"name": name, "query": q})
+        elif self.tables.get(name, {}).get("sql"):
+            gone.append({"name": name, "table": self.tables[name]["sql"]})
+        del gone[:-20]
+
+    @property
+    def queries(self) -> dict:
+        return self.meta.setdefault("queries", {})
+
+    def save_query(self, name: str, sql: str, purpose: str = "") -> str:
+        name = " ".join(name.split())[:80]
+        if not name:
+            raise DataError("Give the query a name.")
+        self.query(sql, 1)  # only one that works is worth keeping
+        name = next((n for n in self.queries if n.lower() == name.lower()), name)
+        if name not in self.queries and len(self.queries) >= MAX_QUERIES:
+            raise DataError(f"You can keep up to {MAX_QUERIES} queries. Delete one first.")
+        self._remember(name)
+        self.queries[name] = {"sql": sql.strip().rstrip(";"), "purpose": purpose[:200], "created": time.time()}
+        self.save()
+        return name
+
+    def forget(self, name: str) -> str:
+        """Remove a saved query or result. Tables with the user's own data are never removed this way."""
+        if name in self.queries:
+            self._remember(name)
+            del self.queries[name]
+            self.save()
+            return "query"
+        table = self.tables.get(name)
+        if table and table["derived"] and table.get("sql"):
+            self._remember(name)
+            self.drop_table(name)
+            return "table"
+        if table:
+            raise DataError(f"{name} can only be removed by hand, because it can't be brought back: click it in the sidebar, then Remove table.")
+        raise DataError(f"There is no saved query or result called {name}.")
+
+    def bring_back(self, name: str) -> str:
+        gone = self.meta.get("removed", [])
+        item = next((g for g in reversed(gone) if not name or g["name"].lower() == name.lower()), None)
+        if not item:
+            raise DataError("There is nothing with that name to bring back.")
+        gone.remove(item)
+        if "query" in item:
+            self._remember(item["name"])
+            self.queries[item["name"]] = item["query"]
+            self.save()
+            return item["name"]
+        return self.save_result(item["name"], item["table"])
+
+    def _remake(self) -> None:
+        """Saved results follow the tables they were made from. One that no longer works keeps its old rows."""
+        for name in [n for n, t in self.tables.items() if t.get("sql")]:
+            try:
+                self.save_result(name, self.tables[name]["sql"], source=self.tables[name]["source"])
+                self.meta["removed"].pop()  # a refresh is not something to undo
+            except DataError:
+                continue
+        self.save()
+
     def replace_table(self, name: str, path: Path, original: str) -> None:
         """Swap in newer data under the same name, so saved charts keep working."""
         if name not in self.tables or self.tables[name]["derived"]:
@@ -527,7 +660,9 @@ class Workspace:
                 con.execute(f"ALTER TABLE {quote(fits[0])} RENAME TO {quote(name)}")
                 con.execute("COMMIT")
             self.tables[name] = self.tables.pop(fits[0])
+            self.meta["keys"] = [k for k in self.meta.get("keys", []) if k["table"] in self.tables and k["to"] in self.tables]
             self.save()
+            self._remake()
 
     def drop_table(self, name: str) -> None:
         if name not in self.tables:

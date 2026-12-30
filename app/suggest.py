@@ -31,6 +31,7 @@ def suggestions(ws: Workspace) -> list[str]:
     tables = [(n, t) for n, t in ws.tables.items() if not t["derived"]]
     if not tables:
         return []
+    linked = len(tables) > 1
     name, table = max(tables, key=lambda item: item[1]["rows"])
     roles: dict[str, list[str]] = {"number": [], "date": [], "category": []}
     for col in table["columns"]:
@@ -49,4 +50,6 @@ def suggestions(ws: Workspace) -> list[str]:
         out.append(f"How does {nice(roles['category'][1])} differ across {nice(roles['category'][0])}?")
     out.append(f"What are the most important things to know about {nice(name)}?")
     out.append("Are there missing values, duplicates or outliers I should worry about?")
+    if linked:
+        out.insert(1, f"Join {tables[0][0]} with {tables[1][0]}: what does each type of join give?")
     return out[:4]

@@ -13,9 +13,12 @@ MAX_CARDS = 40
 def add(ws: Workspace, turn_id: str, step_id: str) -> None:
     """Save a step of an answer. It is looked up here, so the browser never sends SQL to run."""
     step = next((s for t in ws.chat() if t["id"] == turn_id for s in t["steps"] if s["id"] == step_id), None)
-    if not step or not step["ok"] or step["tool"] not in ("create_chart", "run_sql"):
+    if not step or not step["ok"] or not (step["tool"] in ("create_chart", "run_sql") or step["view"].get("sql") and step["view"].get("rows")):
         raise DataError("This result can't be saved to the dashboard.")
-    keep(ws, step_id, step["tool"], step["args"], step["view"])
+    if step["tool"] in ("create_chart", "run_sql"):
+        return keep(ws, step_id, step["tool"], step["args"], step["view"])
+    view = {k: v for k, v in step["view"].items() if k in ("columns", "types", "rows", "truncated", "ms")}  # a join or a saved query is kept as its query
+    keep(ws, step_id, "run_sql", {"purpose": step["args"].get("purpose", "Result"), "sql": step["view"]["sql"]}, view)
 
 
 def keep(ws: Workspace, step_id: str, tool: str, args: dict, view: dict, wide: bool = False) -> None:

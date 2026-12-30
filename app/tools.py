@@ -1,4 +1,4 @@
-"""The four things the agent can do: plan, query, run Python, draw a chart."""
+"""What the agent can do: plan, query, join tables, analyze everything, keep queries, run Python, draw a chart."""
 from __future__ import annotations
 
 import threading
@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
-from . import public
+from . import analysis, joins, public
 from .sandbox import run_python
 from .workspace import DataError, Workspace
 
@@ -50,11 +50,49 @@ class CreateChart(BaseModel):
         return [v] if isinstance(v, str) else v
 
 
+class JoinTables(BaseModel):
+    purpose: str = Purpose
+    left: str = Field(description="First table.")
+    right: str = Field(default="", description="Second table. Leave empty to join a table with itself.")
+    how: Literal["compare", "inner", "left", "right", "full", "semi", "anti", "cross", "asof", "union", "self"] = Field(
+        default="compare", description="compare shows the row count of every type without joining: use it when the user did not say which type, or asks for all types. "
+        "inner: matches only. left, right, full: keep unmatched rows. semi, anti: rows of left with, or without, a match. cross: all combinations. "
+        "asof: the latest earlier row by date. union: stack rows. self: a table with itself.")
+    on: list[str] = Field(default=[], description='Matching columns, such as ["customer_id"] or ["buyer = id"]. Leave empty to find them automatically.')
+    nearest: str = Field(default="", description='Only for asof: the two date columns, such as "order_date = price_date".')
+    ignore_case: bool = Field(default=False, description="Ignore capitals and extra spaces when matching text.")
+    save_as: str = Field(default="", description="Name for a new table that keeps the result. Only if the user wants to keep it.")
+
+    @field_validator("on", mode="before")
+    @classmethod
+    def _one_or_many(cls, v):
+        return [p for p in v.split(",") if p.strip()] if isinstance(v, str) else v or []
+
+
+class AnalyzeData(BaseModel):
+    purpose: str = Purpose
+
+
+class ManageQueries(BaseModel):
+    purpose: str = Purpose
+    action: Literal["save", "run", "list", "rename", "delete", "restore", "save_table"] = Field(
+        description="save: keep a query by name, or replace it. run: run a saved one. list: show all. rename. delete: a saved query or result. "
+        "restore: bring back what was deleted or replaced. save_table: keep the rows of a query as a new table, for example a cleaned copy.")
+    name: str = Field(default="", description="Name of the query or table.")
+    sql: str = Field(default="", description="For save and save_table: one DuckDB SELECT. Leave empty to use the last query that worked.")
+    new_name: str = Field(default="", description="Only for rename.")
+
+
 TOOLS: dict[str, tuple[type[BaseModel], str]] = {
     "make_plan": (MakePlan, "Share a short plan with the user before a question that needs several steps. "
                             "Call it together with your first query. Skip it when one query is enough."),
     "run_sql": (RunSQL, f"Run a read-only DuckDB SQL query on the dataset. You see at most {MODEL_ROWS} rows, "
                         "so aggregate instead of listing raw rows."),
+    "join_tables": (JoinTables, "Join two tables, with any type of join. Matches are checked first and problems are reported. "
+                                "Use it when the user asks to join, combine, match or stack tables. For other questions that need several tables, write the JOIN in run_sql."),
+    "analyze_data": (AnalyzeData, "A complete analysis of all tables at once: links, data problems, key numbers, what stands out, and charts. "
+                                  "Use it when the user wants a complete or general analysis, a summary of the data, or its quality checked. Call it alone, then write the answer."),
+    "manage_queries": (ManageQueries, "Save, run, list, rename, delete or restore the user's named queries and results. Use it only when the user asks for one of these."),
     "run_python": (RunPython, "Run Python for statistics, forecasting, clustering or anything awkward in SQL. "
                               "Each call starts fresh. Ready to use: sql(query) returns a DataFrame, pd, np, and "
                               "save_table(df, 'name') which keeps a result as a table for later SQL and charts. scipy, "
@@ -96,7 +134,7 @@ def as_text_table(columns: list[str], rows: list[list], limit: int = MODEL_ROWS)
     return "\n".join(lines)
 
 
-def execute(ws: Workspace, name: str, args: dict, cancel: threading.Event) -> ToolResult:
+def execute(ws: Workspace, name: str, args: dict, cancel: threading.Event, steps: list[dict] = ()) -> ToolResult:
     if name not in TOOLS:
         return ToolResult(False, f"There is no tool called {name}. Available: {', '.join(TOOLS)}.")
     try:
@@ -113,9 +151,98 @@ def execute(ws: Workspace, name: str, args: dict, cancel: threading.Event) -> To
             r = run_python(ws, call.code, cancel)
             text = r["output"].strip() or "(The code ran but printed nothing. Use print() to see results.)"
             return ToolResult(True, text, {"output": r["output"], "saved": r["saved"], "ms": r["ms"]})
+        if isinstance(call, JoinTables):
+            return _join(ws, call, cancel)
+        if isinstance(call, AnalyzeData):
+            work = analysis.Analysis(ws, cancel)
+            found = work.build()
+            return ToolResult(True, analysis.as_text(found) + "\nThe user already sees this as a report with charts. Write a short summary of what matters most.",
+                              {"analysis": found, "charts": work.charts, "say": analysis.report(found)})
+        if isinstance(call, ManageQueries):
+            return _manage(ws, call, cancel, steps)
         return _chart(ws, call, cancel)
     except DataError as e:
         return ToolResult(False, f"Error: {e}", {"error": str(e)})
+
+
+def _join(ws: Workspace, call: JoinTables, cancel) -> ToolResult:
+    j = joins.Join(ws, call.left, call.right, call.how, call.on, call.nearest, call.ignore_case)
+    options, notes = j.options(), j.notes()
+    keys = f" on {j.keys_text()}" if j.pairs else ""
+    view = {"join": {"left": j.left, "right": j.right, "how": j.how, "on": j.keys_text(), "pairs": [f"{a} = {b}" for a, b in j.pairs], "guessed": j.guessed,
+                     "options": options, "notes": notes, "counts": j.counts}}
+    warn = "\n".join(f"- {n}" for n in notes)
+    if j.how == "compare":
+        lines = "\n".join(f"- **{o['name']}**: {analysis.plural(o['rows'], 'row')}. It gives {o['keeps']}." for o in options)
+        view["say"] = f"**{j.left}** and **{j.right}** can be joined{keys}. This is what each type gives:\n\n{lines}" + (f"\n\n### Before you join\n\n{warn}" if warn else "")
+        return ToolResult(True, view["say"] + "\nNothing was joined yet. The user sees this as cards and can pick one.", view)
+    sql, title = j.sql(), joins.TYPES[j.how][0]
+    result = ws.query(sql, SCREEN_ROWS, cancel)
+    total = j.rows(j.how)
+    said = f"**{title}** of {j.left}" + (f" and {j.right}" if j.how != "self" else " with itself") + f"{keys}: **{analysis.plural(total, 'row')}** and {len(result['columns'])} columns."
+    if call.save_as.strip():
+        saved = ws.save_result(call.save_as, sql, cancel, f"{title} of {j.left} and {j.right}")
+        view["saved"] = [saved]
+        said += f" Saved as the table **{saved}**, so you can now ask questions about it."
+    view.update(result, sql=sql, total=total, say=said + (f"\n\n{warn}" if warn else ""))
+    return ToolResult(True, f"{view['say']}\nFirst rows:\n{as_text_table(result['columns'], result['rows'], 8)}\nThe query was:\n{sql}", view)
+
+
+def _manage(ws: Workspace, call: ManageQueries, cancel, steps) -> ToolResult:
+    flat = lambda s: "".join(c for c in s.lower() if c.isalnum())  # noqa: E731
+    known = [*ws.queries, *(n for n, t in ws.tables.items() if t["derived"])]
+
+    def pick(names) -> str:
+        if hit := next((n for n in names if flat(n) == flat(call.name)), None):
+            return hit
+        raise DataError(f"There is nothing saved as {call.name or 'that'}. Saved: {', '.join(names) or 'nothing yet'}.")
+
+    if call.action == "list":
+        rows = [["query", n, q["purpose"], q["sql"]] for n, q in ws.queries.items()] + [
+            ["table", n, f"{t['rows']:,} rows", t.get("sql", "")] for n, t in ws.tables.items() if t["derived"]]
+        return ToolResult(True, as_text_table(["kind", "name", "about", "sql"], rows) if rows else "Nothing is saved yet.", {
+            "columns": ["kind", "name", "about"], "rows": [r[:3] for r in rows],
+            "say": f"You have {analysis.plural(len(rows), 'saved item')}. Type “run” and a name to use one." if rows else "Nothing is saved yet. After an answer, type “save that as” and a name."})
+    if call.action in ("save", "save_table"):
+        sql = call.sql.strip() or last_query(ws, steps)
+        if not call.name.strip():
+            raise DataError("Give it a name.")
+        if call.action == "save_table":
+            name = ws.save_result(call.name, sql, cancel)
+            return ToolResult(True, f"Saved as the table {name}, with {ws.tables[name]['rows']:,} rows. The original tables were not changed.", {"saved": [name], "sql": sql})
+        name = ws.save_query(call.name, sql, call.purpose)
+        return ToolResult(True, f'Saved the query as "{name}". The user can run it any time by typing its name.',
+                          {"saved": [name], "sql": sql, "say": f"Saved as **{name}**. Type “run {name}” to use it again."})
+    if call.action == "run":
+        name = pick(known)
+        q = ws.queries.get(name)
+        sql = q["sql"] if q else f'SELECT * FROM "{name}"'
+        out = _sql(ws, RunSQL(purpose=call.purpose, sql=sql), cancel)
+        total = ws.query(f"SELECT count(*) FROM (\n{sql.strip().rstrip(';')}\n)", 1, cancel)["rows"][0][0] if out.view["truncated"] else len(out.view["rows"])
+        return ToolResult(True, f"{out.text}\nThe query was:\n{sql}", {**out.view, "sql": sql, "total": total, "say": f"**{name}** gives **{analysis.plural(total, 'row')}**."})
+    if call.action == "rename":
+        name = pick(list(ws.queries))
+        new = " ".join(call.new_name.split())[:80]
+        if not new or any(flat(n) == flat(new) and n != name for n in ws.queries):
+            raise DataError("Give it a new name that is not used yet.")
+        ws.meta["queries"] = {new if n == name else n: q for n, q in ws.queries.items()}
+        ws.save()
+        return ToolResult(True, f'"{name}" is now called "{new}".', {"saved": [new]})
+    if call.action == "delete":
+        name = pick(known)
+        what = ws.forget(name)
+        return ToolResult(True, f'Deleted the saved {what} "{name}". It can be brought back by asking to restore it.', {"saved": [name]})
+    name = ws.bring_back(call.name.strip())
+    return ToolResult(True, f'"{name}" is back.', {"saved": [name]})
+
+
+def last_query(ws: Workspace, steps) -> str:
+    """The latest query that worked, in this answer or the ones before."""
+    for step in reversed([*(s for t in ws.chat() for s in t["steps"]), *steps]):
+        sql = step["args"].get("sql") or step["view"].get("sql")
+        if step["ok"] and sql and step["tool"] in ("run_sql", "join_tables", "manage_queries", "create_chart"):
+            return sql
+    raise DataError("There is no earlier query to save. Write one first.")
 
 
 def _sql(ws: Workspace, call: RunSQL, cancel) -> ToolResult:

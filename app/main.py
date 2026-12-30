@@ -17,7 +17,7 @@ from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import agent, dashboard, exports, public, share, studio, studio_export, transform
+from . import agent, commands, dashboard, exports, joins, public, share, studio, studio_export, transform
 from .llm import CLAUDE_MODELS, ClaudeChat, OllamaChat, claude_ready, ollama_models
 from .samples import DEMO, pokemon, sample_store
 from .overview import Overview
@@ -164,7 +164,8 @@ async def save_settings(body: dict = Body(...)):
 # ---------------------------------------------------------------- workspaces
 def detail(ws: Workspace) -> dict:
     return {**ws.summary(), "tables": ws.tables, "formulas": ws.meta.get("formulas", []), "chat": ws.chat(), "busy": ws.busy,
-            "pins": {c["step"]: c["id"] for c in ws.board()}, "suggestions": suggestions(ws)}
+            "pins": {c["step"]: c["id"] for c in ws.board()}, "suggestions": suggestions(ws),
+            "queries": [{"name": n, "purpose": q["purpose"], "sql": q["sql"]} for n, q in ws.queries.items()]}
 
 
 @app.get("/api/workspaces")
@@ -474,6 +475,18 @@ async def share_message(body: dict = Body(...)):
     return {"service": await share.post(url, str(body.get("title", "")), str(body.get("text", "")))}
 
 
+# ---------------------------------------------------------------- joining tables
+@app.post("/api/workspaces/{wid}/joins")
+def check_join(wid: str, body: dict = Body(default={})):
+    """How two tables fit together, for the join picker. Without tables: every link in the dataset."""
+    ws = idle(workspace(wid))
+    if not body.get("left"):
+        return {"links": joins.links(ws)}
+    on = [str(p) for p in body.get("on") or []][:8] if isinstance(body.get("on"), list) else []
+    j = joins.Join(ws, str(body["left"]), str(body.get("right", "")), "compare", on, ignore_case=bool(body.get("ignore_case")))
+    return {"left": j.left, "right": j.right, "on": j.keys_text(), "pairs": [f"{a} = {b}" for a, b in j.pairs], "how": j.how, "options": j.options(), "notes": j.notes(), "counts": j.counts}
+
+
 # ---------------------------------------------------------------- asking
 def make_chat(provider: str, model: str, messages: list[dict]):
     kind = ClaudeChat if provider == "claude" else OllamaChat
@@ -490,18 +503,26 @@ async def ask(wid: str, request: Request, body: dict = Body(...)):
         raise DataError("That question is too long.")
     if not ws.tables:
         raise DataError("Add some data first.")
+    tool, args = str(body.get("tool") or ""), body.get("args") if isinstance(body.get("args"), dict) else {}
+    if tool and (tool not in agent.DIRECT or tool == "manage_queries" and args.get("action") != "run"):
+        raise DataError("That can't be run directly.")
+    if not tool and (command := commands.understand(ws, question)):
+        tool, args = command
     public.take_slot()
     ws.busy = True  # claimed before the first await, so two requests cannot both pass
     cancel = stops[wid] = threading.Event()  # finding the model can take a while, and Stop must already work then
     try:
-        choice = await model_status()
-        if not choice["provider"]:
-            raise DataError("Choose a model in Settings first.")
-        if public.on() and not public.prefs(settings)["key"]:
-            public.count_question()
         turns = ws.chat()
-        turn = agent.new_turn(question, choice["model"])
-        chat = await asyncio.to_thread(make_chat, choice["provider"], choice["model"], agent.build_messages(ws, turns, question))
+        if tool:
+            turn = agent.new_turn(question, "")
+        else:
+            choice = await model_status()
+            if not choice["provider"]:
+                raise DataError("Choose a model in Settings first.")
+            if public.on() and not public.prefs(settings)["key"]:
+                public.count_question()
+            turn = agent.new_turn(question, choice["model"])
+            chat = await asyncio.to_thread(make_chat, choice["provider"], choice["model"], await asyncio.to_thread(agent.build_messages, ws, turns, question))
         if await request.is_disconnected():
             cancel.set()
     except BaseException:
@@ -517,7 +538,7 @@ async def ask(wid: str, request: Request, body: dict = Body(...)):
                 turn["status"] = "stopped"
                 queue.put_nowait({"type": "done", "turn": turn})
                 return
-            async for event in agent.run(ws, chat, turn, cancel):
+            async for event in agent.run_direct(ws, turn, tool, args, cancel) if tool else agent.run(ws, chat, turn, cancel):
                 queue.put_nowait(event)
         except asyncio.CancelledError:
             queue.put_nowait({"type": "done", "turn": turn})

@@ -5,6 +5,7 @@ import { isMetrics, metrics } from './report.js';
 import { overviewView, skeleton } from './overview.js';
 import { openStudio } from './studio.js';
 import { openTransform } from './transform.js';
+import { analysisView, joinCard, openJoins } from './joins.js';
 
 const $ = (s, root = document) => root.querySelector(s);
 const S = { spaces: [], ws: null, status: null, live: null, open: new Set(), adding: '', view: 'chat', cards: null, ov: {} };
@@ -61,6 +62,7 @@ function drawSidebar() {
         <button class="more" data-more="${w.id}" aria-label="Options for ${esc(w.name)}">${icon('more')}</button></div>`).join('')}
       ${S.ws ? `<div class="side-head">Tables<button data-act="add" aria-label="Add data" title="Add data">${icon('plus')}</button></div>${list(false) || '<p class="muted" style="padding:0 8px;font-size:14px">No tables yet</p>'}` : ''}
       ${made ? `<div class="side-head">Saved results</div>${made}` : ''}
+      ${S.ws?.queries?.length ? `<div class="side-head">Saved queries</div>${S.ws.queries.map((q) => `<button class="row" data-query="${esc(q.name)}" title="${esc(q.purpose || 'Run this query')}">${icon('keepq')}<span class="grow">${esc(q.name)}</span></button>`).join('')}` : ''}
       ${S.ws?.formulas?.length ? `<button class="row" data-act="formulas" style="margin-top:10px">${icon('formula')}<span class="grow">Report formulas</span><span class="n">${S.ws.formulas.length}</span></button>` : ''}
     </div>
     <div class="side-foot"><button class="row model" data-act="settings" title="Model settings"><i class="dot ${name ? 'ok' : 'off'}"></i><span class="grow">${esc(name ?? (S.status ? 'Choose a model' : 'Looking for a model…'))}</span></button>
@@ -72,7 +74,7 @@ const closeNav = () => { $('#app').classList.remove('open'); $('#scrim').hidden 
 
 /* ---------- main area ---------- */
 const topBar = (title, extra = '') => `<header class="top"><button class="icon-btn menu" data-act="nav" aria-label="Open menu">${icon('menu')}</button><h1 class="grow">${esc(title)}</h1>${extra}</header>`;
-const addButtons = () => `<button class="dropzone" data-act="browse"><span class="tile">${icon('upload')}</span><div><b>Drop files here, or choose them</b><span>${SITE ? `CSV, Excel, Parquet, JSON or SQLite, up to ${SITE} MB each` : 'CSV, Excel, Power BI, Tableau, Parquet, JSON, SQLite or DuckDB, up to 300 MB each'}</span></div></button>`;
+const addButtons = () => `<button class="dropzone" data-act="browse"><span class="tile">${icon('upload')}</span><div><b>Drop files here, or choose them</b><span>${SITE ? `CSV, Excel, SQL, SQLite, Parquet or JSON, up to ${SITE} MB each` : 'CSV, Excel, SQL, SQLite, DuckDB, Power BI, Tableau, Parquet or JSON, up to 300 MB each'}</span></div></button>`;
 const modelBanner = () => (modelName() || !S.status ? '' : `<div class="banner"><p>${SITE ? 'New questions need a Claude API key. Everything else works without one.' : "No AI model is set up yet, so questions can't be answered."}</p><button class="btn small" data-act="settings">${SITE ? 'Add a key' : 'Set up a model'}</button></div>`);
 
 // Real figures from the sample store, so the picture shows what the app really does.
@@ -113,7 +115,7 @@ function drawMain() {
   }
   if (matchMedia('(min-width: 861px)').matches) $('textarea', main).focus({ preventScroll: true });
 }
-const composer = `<div class="composer"><form><textarea rows="1" aria-label="Your question" placeholder="Ask a question about your data"></textarea><button class="send" aria-label="Ask">${icon('send')}</button></form></div>`;
+const composer = `<div class="composer"><div class="quick"><button data-act="analyze">${icon('gauge2')}Complete analysis</button><button data-act="join">${icon('link')}Join tables</button><button data-act="queries">${icon('keepq')}Manage queries</button></div><form><textarea rows="1" aria-label="Your question" placeholder="Type what you want to do with your data"></textarea><button class="send" aria-label="Ask">${icon('send')}</button></form></div>`;
 // Which buttons make sense depends on what there is to export or clear.
 function tools() {
   const n = Object.keys(S.ws.pins).length, { view } = S, board = view === 'board';
@@ -272,7 +274,7 @@ function drawComposer() {
   b.type = live ? 'button' : 'submit';
   b.dataset.act = live ? 'stop' : '';
   b.disabled = !live && !box.value.trim();
-  box.placeholder = live ? 'You can type the next question while you wait' : S.view === 'chat' && S.ws.chat.length ? 'Ask a follow-up' : 'Ask a question about your data';
+  box.placeholder = live ? 'You can type the next question while you wait' : S.view === 'chat' && S.ws.chat.length ? 'Ask a follow-up' : 'Type what you want to do with your data';
 }
 const pane = () => $('.scroll', main);
 const nearEnd = () => { const p = pane(); return p && p.scrollHeight - p.scrollTop - p.clientHeight < 140; };
@@ -286,6 +288,7 @@ function scrollDown(now) {
 
 /* ---------- one step of the trace ---------- */
 const TOOL = {
+  join_tables: ['link', 'Join'], analyze_data: ['gauge2', 'Analysis'], manage_queries: ['keepq', 'Saved query'],
   make_plan: ['plan', 'Plan'], run_sql: ['table', 'Query'], run_python: ['code', 'Python'], create_chart: ['chart', 'Chart'],
 };
 function stepView(step, turn) {
@@ -299,7 +302,8 @@ function stepView(step, turn) {
     return li;
   }
   const rows = view.chart?.rows ?? view.rows;
-  const fact = running ? '' : step.ok === false ? 'failed' : [rows && plural(rows.length, 'row') + (view.truncated ? '+' : ''), duration((step.seconds ?? 0) * 1000)].filter(Boolean).join(', ');
+  const total = view.total ?? view.join?.total;
+  const fact = running ? '' : step.ok === false ? 'failed' : [total !== undefined ? plural(total, 'row') : rows && plural(rows.length, 'row') + (view.truncated ? '+' : ''), duration((step.seconds ?? 0) * 1000)].filter(Boolean).join(', ');
   li.innerHTML = `<span class="node">${running ? '<span class="spin"></span>' : icon(step.ok === false ? 'alert' : glyph)}</span>
     <button class="step-head" aria-expanded="false" title="Show the ${label.toLowerCase()} and its result"><span class="name">${esc(args.purpose || label)}</span><span class="fact">${label}${fact ? ', ' + fact : ''}</span></button><div class="body" hidden></div>`;
   $('.step-head', li).onclick = () => toggleStep(li, step, undefined, turn);
@@ -310,12 +314,12 @@ function toggleStep(li, step, open, turn) {
   if (!body) return;
   open ??= body.hidden;
   if (open && !body.innerHTML) {
-    const { args, view } = step, code = args.sql ?? args.code ?? '';
-    body.innerHTML = `${code ? `<div class="code"><pre><code>${highlight(String(code), args.sql ? 'sql' : 'python')}</code></pre><button class="icon-btn copy" aria-label="Copy code" title="Copy code">${icon('copy')}</button></div>` : ''}
+    const { args, view } = step, code = args.sql || args.code || view.sql || '', isSql = !!(args.sql || view.sql);
+    body.innerHTML = `${code ? `<div class="code"><pre><code>${highlight(String(code), isSql ? 'sql' : 'python')}</code></pre><button class="icon-btn copy" aria-label="Copy code" title="Copy code">${icon('copy')}</button></div>` : ''}
       ${view.error ? `<div class="err">${esc(view.error)}</div>` : ''}
       ${view.columns ? (view.rows.length ? grid(view.columns, view.rows) : '<p class="note">No rows</p>') : ''}
       ${view.truncated ? `<p class="note">Showing the first ${view.rows.length} rows</p>` : ''}
-      ${turn && step.tool === 'run_sql' && view.rows?.length ? `<p class="keep">${pinButton(turn, step)}<span>Keep this result with your saved charts</span></p>` : ''}
+      ${turn && isSql && step.tool !== 'create_chart' && view.rows?.length ? `<p class="keep">${pinButton(turn, step)}<span>Keep this result with your saved charts</span></p>` : ''}
       ${view.output?.trim() ? `<div class="out" tabindex="0">${esc(view.output.trim())}</div>` : ''}`;
     $('.copy', body)?.addEventListener('click', guard(async () => { await navigator.clipboard.writeText(String(code)); toast('Code copied'); }));
   }
@@ -398,6 +402,7 @@ function turnView(turn) {
     });
     el.append(a);
   }
+  if (turn.status === 'done') resultViews(turn).forEach((x) => el.append(x));
   if (turn.status === 'done') turn.steps.filter((s) => s.view?.chart).forEach((s) => el.append(chartCard(s.view.chart, pinButton(turn.id, s))));
   if (turn.status === 'done') el.append(footView(turn));
   else {
@@ -408,6 +413,21 @@ function turnView(turn) {
   }
   return el;
 }
+/* What a join, a saved query or a complete analysis shows below the answer. */
+function resultViews(turn) {
+  const out = [], done = turn.steps.filter((s) => s.ok), last = (tool, test = () => true) => done.filter((s) => s.tool === tool && test(s)).at(-1);
+  const report = last('analyze_data'), joined = last('join_tables'), ran = last('manage_queries', (s) => s.view.rows);
+  if (report) out.push(analysisView(report.view.analysis));
+  for (const s of [joined, ran]) if (s?.view.rows?.length) {
+    const el = document.createElement('figure');
+    el.className = 'chart rows';
+    const count = s.view.total ?? s.view.rows.length, shown = Math.min(s.view.rows.length, 200);
+    el.innerHTML = `<div class="chart-head"><h3>${esc(s === joined ? 'The joined rows' : s.args.name || 'Saved queries')}</h3><div class="chart-tools">${s.view.sql ? pinButton(turn.id, s) : ''}</div></div>${grid(s.view.columns, s.view.rows)}<p class="note">${count > shown || s.view.truncated ? `First ${num(shown)} rows${s.view.total ? ` of ${num(count)}` : ''}` : plural(count, 'row')}</p>`;
+    out.push(el);
+  }
+  if (joined) out.push(joinCard(joined.view, guard(ask)));
+  return out;
+}
 function footView(turn) {
   const f = document.createElement('div');
   f.className = 'foot';
@@ -415,22 +435,21 @@ function footView(turn) {
   const badge = !total ? '' : turn.unmatched.length
     ? `<span class="badge warn" title="Figures marked with a wavy line were not found in any result. Check them yourself.">${icon('alert')}${turn.figures.length} of ${total} figures traced</span>`
     : `<span class="badge" title="Every figure in this answer was found in a query result. This does not prove the query was the right one: click a figure to see its source.">${icon('check')}${total === 1 ? 'Figure' : `All ${total} figures`} traced to results</span>`;
-  f.innerHTML = `${badge}<button data-copy>${icon('copy')}Copy answer</button><span>${esc(turn.model)}, ${num(turn.tokens_in + turn.tokens_out)} tokens</span>`;
+  f.innerHTML = `${badge}<button data-copy>${icon('copy')}Copy answer</button><span>${turn.model ? `${esc(turn.model)}, ${num(turn.tokens_in + turn.tokens_out)} tokens` : 'Worked out by the app, without a model'}</span>`;
   $('[data-copy]', f).onclick = guard(async () => { await navigator.clipboard.writeText(turn.answer); toast('Answer copied'); });
   return f;
 }
 
 /* ---------- asking ---------- */
 const PHASE = { plan: 'Reading your question', interpret: 'Looking at the results', check: 'Checking the figures' };
-const WRITING = { make_plan: 'Making a plan', run_sql: 'Writing a query', run_python: 'Writing Python', create_chart: 'Preparing a chart' };
+const WRITING = { make_plan: 'Making a plan', run_sql: 'Writing a query', run_python: 'Writing Python', create_chart: 'Preparing a chart', join_tables: 'Joining the tables', analyze_data: 'Analyzing all your data', manage_queries: 'Opening your saved queries' };
+const RUNNING = { run_python: 'Running Python', join_tables: 'Counting the matches', analyze_data: 'Reading every table and checking the data' };
 
-async function ask(question) {
-  question = question.trim();
+/** A question in plain words, or a request from a button that already knows which tool it needs. */
+async function ask(request) {
+  const direct = typeof request === 'object' ? request : null, question = (direct?.question ?? request).trim();
   if (!question || !S.ws) return;
   if (S.live) return toast('Wait for the current answer, or stop it.');
-  await statusReady;
-  if (!modelName()) return openSettings();
-  if (S.live) return;
   setView('chat');
   const ws = S.ws, el = document.createElement('article');
   el.className = 'turn';
@@ -466,14 +485,14 @@ async function ask(question) {
       const old = $('#step-' + step.id, list), fresh = stepView(step);
       old ? old.replaceWith(fresh) : list.append(fresh);
       thinking = '';
-      if (step.ok === null) what.textContent = step.tool === 'run_python' ? 'Running Python' : 'Running the query';
+      if (step.ok === null) what.textContent = RUNNING[step.tool] ?? 'Running the query';
       paint();
     },
     tables: () => refresh(ws.id),
     done: (e) => { turn = e.turn; },
   };
   try {
-    const r = await api(`/workspaces/${ws.id}/ask`, { method: 'POST', json: { question }, raw: true });
+    const r = await api(`/workspaces/${ws.id}/ask`, { method: 'POST', json: direct ?? { question }, raw: true });
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = '';
     for (;;) {
@@ -486,6 +505,7 @@ async function ask(question) {
     }
   } catch (e) {
     turn = { question, steps: [], answer: '', figures: [], unmatched: [], status: 'error', error: e.message || 'The connection was lost.' };
+    if (turn.error.startsWith('Choose a model')) openSettings();
   }
   turn ??= { question, steps: [], answer: '', figures: [], unmatched: [], status: 'error', error: 'The connection was lost before the answer was finished.' };
   S.live = null;
@@ -503,7 +523,7 @@ async function ask(question) {
 /* ---------- datasets ---------- */
 async function refresh(id) {
   const fresh = await api('/workspaces/' + id);
-  if (S.ws?.id === id) { S.ws.tables = fresh.tables; S.ws.formulas = fresh.formulas; drawSidebar(); }
+  if (S.ws?.id === id) { S.ws.tables = fresh.tables; S.ws.formulas = fresh.formulas; S.ws.queries = fresh.queries; drawSidebar(); }
 }
 async function loadSpaces() { S.spaces = await api('/workspaces'); }
 function show(ws, keep) {
@@ -645,7 +665,7 @@ function openFind() {
       ...S.ws.suggestions.map((q) => ({ label: q, glyph: 'spark', hint: 'Ask', run: () => ask(q) })),
       ...Object.keys(S.ws.tables).map((t) => ({ label: t, glyph: 'table', hint: 'Table', run: () => openTable(t) }))] : []),
     ...S.spaces.filter((w) => w.id !== S.ws?.id).map((w) => ({ label: w.name, glyph: 'db', hint: 'Dataset', run: () => openSpace(w.id) })),
-    act('New dataset', 'plus', 'new'), act('Transform a file', 'wand', 'transform'), ...(S.ws ? [act('Add data', 'upload', 'add')] : []), act('Choose the AI model', 'spark', 'settings'), act('Switch light or dark theme', isDark() ? 'sun' : 'moon', 'theme'),
+    ...(S.ws && Object.keys(S.ws.tables).length ? [act('Complete analysis', 'gauge2', 'analyze'), act('Join tables', 'link', 'join'), act('Manage queries', 'keepq', 'queries')] : []), act('New dataset', 'plus', 'new'), act('Transform a file', 'wand', 'transform'), ...(S.ws ? [act('Add data', 'upload', 'add')] : []), act('Choose the AI model', 'spark', 'settings'), act('Switch light or dark theme', isDark() ? 'sun' : 'moon', 'theme'),
   ];
   openDialog(`<div class="find-box">${icon('search')}<input role="combobox" aria-expanded="true" aria-controls="found" aria-label="Find a page, table, dataset or action" placeholder="Find, or type a question" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="found" id="found" role="listbox" aria-label="Results"></div>`);
   dialog.className = 'find';
@@ -675,7 +695,25 @@ function openFind() {
 const exporter = { api, toast, openDialog, dlgHead, dialog, guard, status: (s) => (s ? (S.status = s) : S.status) };
 const transformer = { api, toast, openDialog, dlgHead, dialog, guard, current: () => S.ws,
   kept: async (r) => { await loadSpaces(); show(r.workspace); toast(`Added ${r.added.join(', ')}`); } };
+const runQuery = (name) => ask({ question: `Run my saved query “${name}”`, tool: 'manage_queries', args: { purpose: `Run ${name}`, action: 'run', name } });
+function openQueries() {
+  const { queries } = S.ws, say = (text) => `<button type="button" data-say="${esc(text)}">${esc(text)}</button>`, name = queries[0]?.name ?? 'Monthly revenue';
+  openDialog(`${dlgHead('Manage queries')}<p>You manage them by typing in the chat. Pick a sentence to start from, then change it as you like.</p>
+    ${queries.length ? `<h3>Your saved queries</h3><div class="q-list">${queries.map((q) => `<details><summary>${icon('keepq')}<b>${esc(q.name)}</b><span>${esc(q.purpose)}</span><button type="button" class="btn small" data-query="${esc(q.name)}">Run</button></summary><div class="code"><pre><code>${highlight(q.sql, 'sql')}</code></pre></div></details>`).join('')}</div>` : ''}
+    <h3>What you can type</h3><div class="says">${[`Save the last query as ${name}`, `Run ${name}`, `Rename ${name} to Sales report`, `Delete the query ${name}`, `Bring back the query ${name}`, 'Show all my saved queries', 'Make a cleaned copy without empty rows and save it as clean_data'].map(say).join('')}</div>`, true);
+  dialog.querySelectorAll('[data-say]').forEach((b) => { b.onclick = () => { dialog.close(); fill(b.dataset.say); }; });
+  dialog.querySelectorAll('[data-query]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); dialog.close(); }; });
+}
+function fill(text) {
+  setView('chat');
+  const box = $('.composer textarea', main);
+  box.value = text;
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+  box.focus();
+}
 const actions = {
+  analyze: () => ask({ question: 'Give me a complete analysis of all my data', tool: 'analyze_data', args: { purpose: 'Analyze every table' } }),
+  join: () => free() && openJoins(exporter, S.ws, guard(ask)), queries: openQueries,
   new: () => free() && show(null),
   transform: () => free() && !S.adding && openTransform(transformer),
   nav: () => { $('#app').classList.add('open'); $('#scrim').hidden = false; },
@@ -714,6 +752,7 @@ document.addEventListener('click', guard(async (e) => {
   if (d.newer) { newer.dataset.table = d.newer; return newer.click(); }
   if (d.table) return await openTable(d.table);
   if (d.ask) return await ask(d.ask);
+  if (d.query) { closeNav(); return await runQuery(d.query); }
   if (d.measure) return await setOverview({ measure: d.measure });
   if (d.period) return await setOverview({ period: d.period });
   if (d.pick) return await setOverview(pickOf(d.dim, d.pick));

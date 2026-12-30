@@ -7,7 +7,7 @@ import threading
 import time
 import uuid
 
-from . import checks, public
+from . import checks, commands, joins, public
 from .llm import ModelError
 from .tools import execute, tool_schemas
 from .workspace import Workspace
@@ -21,6 +21,8 @@ How to work
 - Look things up; never guess a figure. Every number in your answer must come from a tool result. If you need a difference, share or growth rate, compute it in SQL or Python instead of in your head.
 - For questions that need several steps, call make_plan together with your first query. For simple ones, go straight to the query.
 - Use DuckDB SQL. Useful functions: date_trunc('month', d), strftime(d, '%Y-%m'), quantile_cont(x, 0.5), corr(x, y). Put double quotes around column names with spaces or capitals.
+- If the user asks for a complete or general analysis, call analyze_data. If they ask to join, combine or match tables, call join_tables. If they want to keep, run, list, rename, delete or restore a query, call manage_queries.
+- The user works only by typing. When they ask you to clean, filter or change data, build the result as a new table with manage_queries (save_table); the original tables never change.
 - Before joining, think about whether the join repeats rows. Handle missing values on purpose, and mention them when they change the result.
 - Look at each result before moving on. If it is empty, implausible or contradicts an earlier one, investigate and query again.
 - If a tool returns an error, read it, fix the cause and retry.
@@ -76,6 +78,10 @@ def describe_dataset(ws: Workspace) -> str:
         if len(t["columns"]) > 80:
             lines.append(f'  - ...and {len(t["columns"]) - 80} more columns (use DESCRIBE "{name}")')
         parts.append("\n".join(lines))
+    if len(parts) > 1 and (found := joins.links(ws)):
+        parts.append("How the tables connect:\n" + "\n".join(f'- "{k["table"]}"."{k["column"]}" = "{k["to"]}"."{k["to_column"]}" ({k["kind"]})' for k in found[:40]))
+    if ws.queries:
+        parts.append("Queries the user saved (run them with manage_queries):\n" + "\n".join(f'- "{n}": {q["purpose"]}' for n, q in list(ws.queries.items())[:40]))
     if formulas := ws.meta.get("formulas"):
         parts.append("Definitions from the user's own reports. They are DAX or Tableau formulas: use their meaning, "
                      "written as DuckDB SQL.\n" + "\n".join(f'- {f["name"]} ({f["kind"]}): {" ".join(f["formula"].split())[:300]}' for f in formulas[:40]))
@@ -88,7 +94,7 @@ def build_messages(ws: Workspace, turns: list[dict], question: str) -> list[dict
     for turn in turns[-HISTORY_TURNS:]:
         if not turn.get("answer"):
             continue
-        queries = [s["args"].get("sql", "") for s in turn["steps"] if s["ok"] and s["args"].get("sql")]
+        queries = [q for s in turn["steps"] if s["ok"] and (q := s["args"].get("sql") or s["view"].get("sql"))]
         note = "\n\n<queries_used>\n" + "\n---\n".join(queries[-4:]) + "\n</queries_used>" if queries else ""
         messages.append({"role": "user", "content": turn["question"] + note})
         messages.append({"role": "assistant", "content": turn["answer"]})
@@ -106,7 +112,8 @@ def suggest_chart(steps: list[dict]) -> dict | None:
         return None
     for step in reversed(steps):
         rows, cols = step["view"].get("rows") or [], step["view"].get("columns") or []
-        if step["tool"] != "run_sql" or not step["ok"] or step["view"].get("truncated") or not 3 <= len(rows) <= 200:
+        sql = step["args"].get("sql") or step["view"].get("sql")
+        if step["tool"] not in ("run_sql", "manage_queries") or not sql or not step["ok"] or step["view"].get("truncated") or not 3 <= len(rows) <= 200:
             continue
         kinds = []
         for i in range(len(cols)):
@@ -129,7 +136,7 @@ def suggest_chart(steps: list[dict]) -> dict | None:
         kind = "line" if over_time else "horizontal_bar" if len(labels) == 1 and (len(points) > 7 or max(map(len, points)) > 14) else "bar"
         return {"purpose": "Added by the app because this result is easier to see than to read", "chart_type": kind,
                 "title": f"{name[numbers[0]].capitalize()} by {name[x]}" + (f" and {name[labels[1]]}" if len(labels) == 2 else ""),
-                "sql": step["args"]["sql"], "x": cols[x], "y": [cols[numbers[0]]],
+                "sql": sql, "x": cols[x], "y": [cols[numbers[0]]],
                 "series": cols[labels[1]] if len(labels) == 2 else "", "unit": ""}
     return None
 
@@ -138,6 +145,55 @@ def new_turn(question: str, model: str) -> dict:
     return {"id": uuid.uuid4().hex[:10], "question": question, "model": model, "steps": [], "answer": "",
             "figures": [], "unmatched": [], "rechecked": [], "status": "running", "error": "",
             "tokens_in": 0, "tokens_out": 0, "ms": 0, "created": time.time()}
+
+
+async def extra_charts(ws: Workspace, turn: dict, wanted: list[dict], cancel: threading.Event):
+    """Charts that belong to a step, added as steps of their own so they can be saved and exported like any other."""
+    for args in wanted:
+        result = await asyncio.to_thread(execute, ws, "create_chart", args, cancel)
+        if cancel.is_set():
+            raise asyncio.CancelledError
+        if result.ok:
+            step = {"id": uuid.uuid4().hex[:8], "tool": "create_chart", "args": args, "ok": True, "view": result.view, "seconds": round(result.view["ms"] / 1000, 2)}
+            turn["steps"].append(step)
+            yield {"type": "step", "step": step}
+
+
+DIRECT = {"join_tables", "analyze_data", "manage_queries"}
+
+
+async def run_direct(ws: Workspace, turn: dict, tool: str, args: dict, cancel: threading.Event):
+    """A button that knows exactly what it wants needs no model: the answer comes from the result itself."""
+    started = time.perf_counter()
+    yield {"type": "start", "id": turn["id"], "model": turn["model"]}
+    try:
+        step = {"id": uuid.uuid4().hex[:8], "tool": tool, "args": args, "ok": None, "view": {}}
+        yield {"type": "step", "step": dict(step)}
+        began = time.perf_counter()
+        result = await asyncio.to_thread(execute, ws, tool, args, cancel)
+        if cancel.is_set():
+            raise asyncio.CancelledError
+        step.update(ok=result.ok, view=result.view, seconds=round(time.perf_counter() - began, 2))
+        turn["steps"].append(step)
+        yield {"type": "step", "step": step}
+        if result.view.get("saved"):
+            yield {"type": "tables"}
+        if result.ok:
+            async for event in extra_charts(ws, turn, result.view.get("charts", []), cancel):
+                yield event
+            said = result.view.get("say", result.text)
+            matched, missing = checks.trace(said, [(step["id"], checks.numbers_in(f"{result.text}\n{said}"))])
+            turn.update(answer=said, figures=matched, unmatched=missing, status="done")
+        else:
+            turn.update(status="error", error=result.view.get("error", result.text))
+    except asyncio.CancelledError:
+        turn["status"] = "stopped"
+        raise
+    finally:
+        turn["ms"] = round((time.perf_counter() - started) * 1000)
+        if turn["status"] == "running":
+            turn.update(status="error", error="Something went wrong while answering.")
+    yield {"type": "done", "turn": turn}
 
 
 async def run(ws: Workspace, chat, turn: dict, cancel: threading.Event):
@@ -173,7 +229,7 @@ async def run(ws: Workspace, chat, turn: dict, cancel: threading.Event):
                     step = {"id": uuid.uuid4().hex[:8], "tool": call.name, "args": call.args, "ok": None, "view": {}}
                     yield {"type": "step", "step": dict(step)}  # a copy: it is filled in below
                     began = time.perf_counter()
-                    result = await asyncio.to_thread(execute, ws, call.name, call.args, cancel)
+                    result = await asyncio.to_thread(execute, ws, call.name, call.args, cancel, turn["steps"])
                     if cancel.is_set():  # otherwise the stop looks like a failed step and the model is called again
                         raise asyncio.CancelledError
                     step.update(ok=result.ok, view=result.view, seconds=round(time.perf_counter() - began, 2))
@@ -184,6 +240,8 @@ async def run(ws: Workspace, chat, turn: dict, cancel: threading.Event):
                     yield {"type": "step", "step": step}
                     if result.view.get("saved"):
                         yield {"type": "tables"}
+                    async for event in extra_charts(ws, turn, result.view.get("charts", []), cancel):
+                        yield event
                 chat.add_results(results, LAST_ROUND if round_no == MAX_ROUNDS - 1 else "")
                 continue
 
@@ -204,15 +262,18 @@ async def run(ws: Workspace, chat, turn: dict, cancel: threading.Event):
                 chat.add_user(RECHECK.format(figures=", ".join(missing[:15])))
                 continue
             if args := suggest_chart(turn["steps"]):  # smaller models often forget to draw one
-                result = await asyncio.to_thread(execute, ws, "create_chart", args, cancel)
-                if cancel.is_set():
-                    raise asyncio.CancelledError
-                if result.ok:
-                    step = {"id": uuid.uuid4().hex[:8], "tool": "create_chart", "args": args, "ok": True, "view": result.view,
-                            "seconds": round(result.view["ms"] / 1000, 2)}
-                    turn["steps"].append(step)
-                    yield {"type": "step", "step": step}
-            turn.update(answer=reply.text.strip(), figures=matched, unmatched=missing, status="done")
+                async for event in extra_charts(ws, turn, [args], cancel):
+                    yield event
+            answer, asked = reply.text.strip(), commands.also_save(turn["question"])
+            kept = any(s["ok"] and s["view"].get("saved") for s in turn["steps"])
+            if asked and not kept and any(s["ok"] and s["tool"] == "run_sql" for s in turn["steps"]):
+                result = await asyncio.to_thread(execute, ws, "manage_queries", asked, cancel, [s for s in turn["steps"] if s["tool"] == "run_sql"])
+                step = {"id": uuid.uuid4().hex[:8], "tool": "manage_queries", "args": asked, "ok": result.ok, "view": result.view, "seconds": 0}
+                turn["steps"].append(step)
+                yield {"type": "step", "step": step}
+                yield {"type": "tables"}
+                answer += "\n\n" + (f"Saved as **{result.view['saved'][0]}**." if result.ok else f"It could not be saved: {result.text}")
+            turn.update(answer=answer, figures=matched, unmatched=missing, status="done")
             break
     except ModelError as e:
         turn.update(status="error", error=str(e))
